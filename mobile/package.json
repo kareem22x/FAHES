@@ -2,6 +2,15 @@
   "name": "fahes-mobile",
   "main": "expo-router/entry",
   "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web",
+    "lint": "expo lint",
+    "typecheck": "tsc --noEmit"
+  },
   "dependencies": {
     "@clerk/clerk-expo": "^2.20.1",
     "@expo-google-fonts/alexandria": "^0.4.2",
@@ -44,14 +53,5 @@
     "eslint": "^9.39.5",
     "eslint-config-expo": "^57.0.2",
     "typescript": "~6.0.3"
-  },
-  "scripts": {
-    "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
-    "web": "expo start --web",
-    "lint": "expo lint",
-    "typecheck": "tsc --noEmit"
-  },
-  "private": true
+  }
 }

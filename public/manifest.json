@@ -36,6 +36,13 @@
   ],
   "shortcuts": [
     {
+      "name": "فحص فوري — لايف",
+      "short_name": "فحص فوري",
+      "description": "اطلب فاحصًا وتابع وصوله لحظة بلحظة",
+      "url": "/live",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
       "name": "طلب فحص جديد",
       "short_name": "فحص جديد",
       "description": "أنشئ طلب فحص سيارة جديدًا",

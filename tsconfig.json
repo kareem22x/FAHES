@@ -36,6 +36,8 @@
     "build",
     "deepseek-harness",
     "deepseek-harness/**",
+    "barqbot",
+    "barqbot/**",
     "design-backup",
     "design-backup/**",
     "mobile",

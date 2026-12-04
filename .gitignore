@@ -13,6 +13,10 @@ __v0_jsx-dev-runtime.ts
 # Local tooling: an unrelated checkout that lives inside this folder.
 # Kept out of lint/typecheck/Tailwind scans and out of version control.
 deepseek-harness/
+# A second, separate Next.js project living in the same folder. Its own
+# node_modules and lockfile are meaningless to this repo, and committing them
+# would add tens of thousands of files to the Vercel build.
+barqbot/
 .shots*/
 .opencode/
 dev-server.log

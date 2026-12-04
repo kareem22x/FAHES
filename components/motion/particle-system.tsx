@@ -1,7 +1,7 @@
 'use client'
 
 import { motion, useMotionValue, useTransform, useSpring } from 'motion/react'
-import { useEffect, useRef, useState } from 'react'
+import { useMemo, useRef } from 'react'
 
 interface Particle {
   id: number
@@ -11,6 +11,35 @@ interface Particle {
   speedX: number
   speedY: number
   opacity: number
+  duration: number
+}
+
+/**
+ * Stable pseudo-random value in [0, 1).
+ *
+ * Particle positions used to come from `Math.random()` during render, which the
+ * React compiler rejects: a re-render produced a different sky. This is
+ * deterministic, so the server and the client agree and the layout is stable.
+ */
+function scatter(seed: number): number {
+  const value = Math.sin(seed * 12.9898) * 43758.5453
+  return value - Math.floor(value)
+}
+
+function createParticles(count: number): Particle[] {
+  return Array.from({ length: count }, (_, i) => {
+    const seed = i + 1
+    return {
+      id: i,
+      x: scatter(seed) * 100,
+      y: scatter(seed + 37.2) * 100,
+      size: scatter(seed + 71.7) * 4 + 2,
+      speedX: (scatter(seed + 103.1) - 0.5) * 0.3,
+      speedY: (scatter(seed + 157.9) - 0.5) * 0.3,
+      opacity: scatter(seed + 211.3) * 0.5 + 0.2,
+      duration: 10 + scatter(seed + 269.4) * 10,
+    }
+  })
 }
 
 /**
@@ -26,27 +55,11 @@ export default function ParticleSystem({
   className?: string
   color?: string
 }) {
-  const [particles, setParticles] = useState<Particle[]>([])
+  const particles = useMemo(() => createParticles(count), [count])
   const containerRef = useRef<HTMLDivElement>(null)
-  
+
   const mouseX = useMotionValue(0)
   const mouseY = useMotionValue(0)
-
-  useEffect(() => {
-    const newParticles: Particle[] = []
-    for (let i = 0; i < count; i++) {
-      newParticles.push({
-        id: i,
-        x: Math.random() * 100,
-        y: Math.random() * 100,
-        size: Math.random() * 4 + 2,
-        speedX: (Math.random() - 0.5) * 0.3,
-        speedY: (Math.random() - 0.5) * 0.3,
-        opacity: Math.random() * 0.5 + 0.2,
-      })
-    }
-    setParticles(newParticles)
-  }, [count])
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!containerRef.current) return
@@ -130,7 +143,7 @@ function Particle({
         y: [0, particle.speedY * 100, 0],
       }}
       transition={{
-        duration: 10 + Math.random() * 10,
+        duration: particle.duration,
         repeat: Infinity,
         ease: 'linear',
       }}
@@ -148,13 +161,20 @@ export function FloatingParticles({
   count?: number
   className?: string
 }) {
-  const particles = Array.from({ length: count }, (_, i) => ({
-    id: i,
-    x: Math.random() * 100,
-    size: Math.random() * 6 + 3,
-    delay: Math.random() * 5,
-    duration: 8 + Math.random() * 7,
-  }))
+  const particles = useMemo(
+    () =>
+      Array.from({ length: count }, (_, i) => {
+        const seed = i + 1
+        return {
+          id: i,
+          x: scatter(seed + 17.3) * 100,
+          size: scatter(seed + 53.1) * 6 + 3,
+          delay: scatter(seed + 89.7) * 5,
+          duration: 8 + scatter(seed + 127.9) * 7,
+        }
+      }),
+    [count],
+  )
 
   return (
     <div className={`floating-particles ${className}`} style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none' }}>

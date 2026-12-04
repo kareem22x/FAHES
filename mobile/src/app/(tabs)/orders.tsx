@@ -1,5 +1,5 @@
 import { FlashList } from '@shopify/flash-list'
-import { Car } from 'lucide-react-native'
+import { Car, ShieldAlert } from 'lucide-react-native'
 import { useCallback, useMemo } from 'react'
 import { RefreshControl, StyleSheet, View } from 'react-native'
 
@@ -9,6 +9,7 @@ import { EmptyState, ErrorState, SkeletonList } from '@/components/ui/states'
 import { AppText } from '@/components/ui/text'
 import { useSession } from '@/lib/auth'
 import { useCustomerRequests } from '@/hooks/use-requests'
+import { useRole } from '@/lib/role'
 import { isActiveStatus } from '@/lib/status'
 import { useTheme } from '@/theme'
 
@@ -38,12 +39,20 @@ import { useTheme } from '@/theme'
 
 export default function OrdersScreen() {
   const t = useTheme()
-  const { displayName, isSignedIn } = useSession()
-  // ⚠️ `isSignedIn` لا `true`. المجموعة محروسة في `_layout` فالقيمة ستكون
-  // `true` دائمًا عند الرسم — لكن تمرير `true` حرفيًّا كان يجعل الخطّاف يندفع
-  // إلى الشبكة بلا جلسة إن نُقلت الشاشة خارج المجموعة يومًا، وينتهي إلى
-  // «انتهت الجلسة» بدل أن يبقى ساكنًا.
-  const { requests, loading, refreshing, error, retryable, refresh } = useCustomerRequests(isSignedIn)
+  const { displayName } = useSession()
+  const { capabilities } = useRole()
+
+  /**
+   * 🩸 **`can.readOwnRequests` لا `isSignedIn`.**
+   *
+   * كان هنا `useCustomerRequests(isSignedIn)` — أي النداء يقع لكل دور،
+   * والخادم يجيب `401` لكل من ليس `customer` (انظر
+   * `app/api/customer/requests/route.ts`). والنتيجة أن الفاحص والمدير يريان
+   * «تعذّر إكمال العملية» على شاشة لا تخصّهما أصلًا. والصواب ألّا يقع النداء:
+   * خطأ شبكة على ميزة ليست لك عطب، وحالة صريحة تعلّمه الحقيقة.
+   */
+  const canRead = capabilities.can.readOwnRequests
+  const { requests, loading, refreshing, error, retryable, refresh } = useCustomerRequests(canRead)
 
   /** الجارية أولًا، ثم الأحدث داخل كل مجموعة. */
   const sorted = useMemo(() => {
@@ -66,6 +75,19 @@ export default function OrdersScreen() {
     ),
     [],
   )
+
+  // حرس الدور قبل كل شيء: لا تحميل، ولا خطأ — حالة صريحة.
+  if (!canRead) {
+    return (
+      <Screen>
+        <EmptyState
+          icon={<ShieldAlert color={t.colors.textMuted} size={44} strokeWidth={1.5} />}
+          title="طلبات العملاء تخصّ واجهة العميل"
+          body="حسابك مسجَّل بواجهة أخرى، فلا تظهر هنا طلبات. استخدم القائمة الجانبية للاطّلاع على دورك."
+        />
+      </Screen>
+    )
+  }
 
   // أول تحميل: هيكل بشكل الطلبات نفسها — لا مؤشّر دوّار.
   // الهيكل يقول «هذا ما سيظهر»، والمؤشّر يقول «انتظر» فقط.

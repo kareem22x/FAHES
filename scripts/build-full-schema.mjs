@@ -33,6 +33,8 @@ const DESCRIPTIONS = {
   15: 'حزمة الدعم الفني + بوابة الجوال',
   16: 'بوابة رمز التحقق (OTP) للجوال',
   17: 'حقول طلب الفاحص الجديدة (الاسم الثلاثي، الهوية، الجوال، العمر، الخبرة، الشهادات)',
+  18: 'الدفع الإلكتروني (Moyasar) + تسوية الدفع',
+  19: 'البث المباشر: فاحصون بموقع PostGIS + طلبات فورية + قبول ذرّي',
 }
 
 const files = readdirSync(MIGRATIONS_DIR)
@@ -73,7 +75,7 @@ const header = `-- ${rule}
 --     لا ينجو منه. يعمل ضمن \`pnpm build\`.
 --
 --  ℹ️  التشغيل في محرر SQL يلفّ الملف في معاملة واحدة. إن أردت تشغيله على مراحل،
---      كل قسم يبدأ بسطر \`--  NN/17 — <اسم الملف>\` وهو مستقل وقابل للتشغيل وحده
+--      كل قسم يبدأ بسطر \`--  NN/${String(files.length).padStart(2, '0')} — <اسم الملف>\` وهو مستقل وقابل للتشغيل وحده
 --      بالترتيب.
 --
 --  المحتويات (${files.length} ترحيلًا، بالترتيب):
@@ -111,7 +113,7 @@ with expected(table_name) as (
     ('user_profiles'), ('inspections'), ('inspection_offers'), ('inspection_reports'),
     ('inspection_media'), ('audit_events'), ('inspector_applications'), ('otp_challenges'),
     ('rate_limits'), ('system_settings'), ('support_tickets'), ('support_messages'),
-    ('support_canned_responses'), ('field_actions')
+    ('support_canned_responses'), ('field_actions'), ('inspectors'), ('inspection_requests')
 )
 select
   'الجداول المفقودة' as الفحص,

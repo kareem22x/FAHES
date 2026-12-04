@@ -119,6 +119,15 @@ const nextConfig = {
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(self)' },
         ],
       },
+      // The live dispatch preview uses the evidence camera and stamps each
+      // photo with a real reading, so it needs both sensors. Mirrors `/live`
+      // in `permissionsPolicy()` in proxy.ts.
+      {
+        source: '/live/:path*',
+        headers: [
+          { key: 'Permissions-Policy', value: 'camera=(self), microphone=(), geolocation=(self)' },
+        ],
+      },
       // Cache static assets aggressively
       {
         source: '/public/:path*',

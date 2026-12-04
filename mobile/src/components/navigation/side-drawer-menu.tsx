@@ -1,15 +1,7 @@
 import { useUser } from '@clerk/clerk-expo'
 import { Image } from 'expo-image'
-import { usePathname, useRouter } from 'expo-router'
-import {
-  Bell,
-  ChevronLeft,
-  ClipboardList,
-  LogOut,
-  MapPin,
-  Settings,
-  type LucideIcon,
-} from 'lucide-react-native'
+import { usePathname, useRouter, type Href } from 'expo-router'
+import { ChevronLeft, LogOut, type LucideIcon } from 'lucide-react-native'
 import { useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 
@@ -17,41 +9,72 @@ import { GlassSurface } from '@/components/ui/glass'
 import { AppText } from '@/components/ui/text'
 import { haptic } from '@/lib/haptics'
 import { useSession } from '@/lib/auth'
+import { ROLE_LABEL, SURFACE_LABEL, iconFor, type AppSurface } from '@/lib/capabilities'
+import { useRole } from '@/lib/role'
 import { useTheme } from '@/theme'
 
 import { useSideDrawer } from './side-drawer'
 
 /**
- * محتوى القائمة الجانبية: البروفايل ثم وجهات التنقّل.
+ * محتوى القائمة الجانبية: البروفايل، ثم الوجهات، ثم تبديل الواجهة للمالك.
  *
  * ── `useUser` لا نسخة ثانية من البيانات ───────────────────────────────────
  *
  * الصورة والبريد يأتيان من **Clerk** مباشرةً (`useUser`)، وهو نفس مصدر
  * الهوية على الويب — فلا يوجد حقل «اسم» ثانٍ في قاعدة بياناتنا يمكن أن
- * يتباعد عن Clerk. و`useSession` تُستعمل للإخراج فقط، لأنها تغلّف `signOut`
- * في مكان واحد.
+ * يتباعد عن Clerk. و`useSession` تُستعمل للإخراج فقط.
  *
- * ── الوجهات هي التبويبات نفسها ────────────────────────────────────────────
+ * ── 🩸 الوجهات تأتي من الخادم لا من قائمة مكتوبة هنا ──────────────────────
  *
- * القائمة لا تُنشئ تنقّلًا ثانيًا: كل بند يقود إلى تبويب قائم. هذا مقصود —
- * قائمة تُوصل إلى وجهات لا وجود لها في الشريط السفلي تُنتج مسارين للوصول
- * إلى الشاشة نفسها، وهما يتباعدان عند أول تعديل.
+ * كانت القائمة ثابتة بأربعة بنود (الرئيسية · طلباتي · التنبيهات · الإعدادات)
+ * تُعرض لكل حساب. وكان ذلك **عطبًا لا تبسيطًا**: الفاحص كان يرى «طلباتي»
+ * فيفتحها فينادي `GET /api/customer/requests` الذي يرفضه `401` ⇒ «تعذّر إكمال
+ * العملية». والقائمة تُوصّل إلى تبويبات `(tabs)/_layout` ترسمها من نفس
+ * `capabilities` — فلو اختلفا لكان في التطبيق تنقّلان يتناقضان: قائمة تقود
+ * إلى تبويب مُخفى. مصدر واحد الآن.
+ *
+ * ── تبديل الواجهة ─────────────────────────────────────────────────────────
+ *
+ * يظهر للمالك وحده، وهو النظير الوظيفي لكوكي `fahes_surface` على الويب:
+ * الاختيار محليّ ويُرسَل `?surface=`، والخادم يُحقّقه بمسند الملكية الحيّة.
  */
 
 type Destination = {
   label: string
-  /** المسار كما يعيده `usePathname` — لا صيغة `href`. */
   path: string
-  href: '/(tabs)' | '/(tabs)/orders' | '/(tabs)/notifications' | '/(tabs)/account'
+  href: Href
   icon: LucideIcon
 }
 
-const DESTINATIONS: readonly Destination[] = [
-  { label: 'الرئيسية', path: '/', href: '/(tabs)', icon: MapPin },
-  { label: 'طلباتي', path: '/orders', href: '/(tabs)/orders', icon: ClipboardList },
-  { label: 'التنبيهات', path: '/notifications', href: '/(tabs)/notifications', icon: Bell },
-  { label: 'الإعدادات', path: '/account', href: '/(tabs)/account', icon: Settings },
-] as const
+/**
+ * المسارات صريحة لا مُشتقّة بـ`` `/(tabs)/${segment}` ``.
+ *
+ * السبب `typedRoutes: true` في `app.json`: مسار مُشتقّ بـtemplate string يفقد
+ * النوع الحرفي فيرفضه `tsc`. والبديل (تحويل نوع) يُخفي الخطأ الحقيقي — وهو
+ * مسار لم يُنشأ بعد.
+ */
+const HREF_BY_SEGMENT: Record<string, Href> = {
+  index: '/(tabs)',
+  jobs: '/(tabs)/jobs',
+  orders: '/(tabs)/orders',
+  wallet: '/(tabs)/wallet',
+  console: '/(tabs)/console',
+  gate: '/(tabs)/gate',
+  notifications: '/(tabs)/notifications',
+  account: '/(tabs)/account',
+}
+
+/** ما يعيده `usePathname` — لا صيغة `href`. */
+const PATH_BY_SEGMENT: Record<string, string> = {
+  index: '/',
+  jobs: '/jobs',
+  orders: '/orders',
+  wallet: '/wallet',
+  console: '/console',
+  gate: '/gate',
+  notifications: '/notifications',
+  account: '/account',
+}
 
 /** أول حرفين من الاسم — بديل الصورة حين لا صورة للحساب. */
 function initialsOf(name: string | null | undefined): string {
@@ -67,15 +90,30 @@ export function SideDrawerMenu() {
   const { close } = useSideDrawer()
   const { displayName, phone, signOut } = useSession()
   const { user } = useUser()
+  const { me, capabilities, degraded, setSurface } = useRole()
 
   const [busy, setBusy] = useState(false)
+  const [switching, setSwitching] = useState<AppSurface | null>(null)
 
   const email = user?.primaryEmailAddress?.emailAddress ?? null
   // ⚠️ الصورة تُشترط بوجود رابط فعلي: `source={{ uri: '' }}` ليس صورة ناقصة
   // بل طلب بلا عنوان — وفي الويب يجعل المتصفّح يعيد تحميل الصفحة كصورة.
   const imageUrl = user?.imageUrl?.trim() || null
 
-  const go = (href: Destination['href']) => {
+  // الوجهات من الخادم. ما لا مسار له (معرّف شاشة جديد لم يُبنَ بعد) يُسقَط
+  // بدل أن يُرسم زرًّا لا يقود إلى شيء.
+  const destinations: Destination[] = capabilities.tabs
+    .filter((tab) => HREF_BY_SEGMENT[tab.segment] !== undefined)
+    .map((tab) => ({
+      label: tab.title,
+      path: PATH_BY_SEGMENT[tab.segment] ?? `/${tab.segment}`,
+      href: HREF_BY_SEGMENT[tab.segment],
+      icon: iconFor(tab.icon),
+    }))
+
+  const switchable = capabilities.surfaces.filter((surface) => surface !== 'pending')
+
+  const go = (href: Href) => {
     haptic.select()
     // `navigate` لا `push`: الوجهات تبويبات قائمة، و`push` كان سيُكدّس
     // نسخة جديدة في كل فتحة فيمتلئ سجلّ الرجوع بنسخ الشاشة نفسها.
@@ -91,6 +129,18 @@ export function SideDrawerMenu() {
       await signOut()
     } finally {
       setBusy(false)
+    }
+  }
+
+  const handleSwitch = async (surface: AppSurface) => {
+    if (switching || surface === capabilities.surface) return
+    haptic.select()
+    setSwitching(surface)
+    try {
+      await setSurface(surface)
+      close()
+    } finally {
+      setSwitching(null)
     }
   }
 
@@ -126,13 +176,13 @@ export function SideDrawerMenu() {
 
       {/* ── الوجهات ─────────────────────────────────────────────────────── */}
       <View style={{ gap: t.space[1] }}>
-        {DESTINATIONS.map((destination) => {
+        {destinations.map((destination) => {
           const active = pathname === destination.path
           const Icon = destination.icon
 
           return (
             <Pressable
-              key={destination.href}
+              key={destination.path}
               accessibilityRole="button"
               accessibilityLabel={destination.label}
               accessibilityState={{ selected: active }}
@@ -174,6 +224,48 @@ export function SideDrawerMenu() {
 
       <View style={styles.spacer} />
 
+      {/* ── تبديل الواجهة — للمالك وحده ─────────────────────────────────── */}
+      {switchable.length > 1 ? (
+        <View style={{ marginBottom: t.space[3] }}>
+          <AppText variant="caption" tone="muted" style={{ marginBottom: t.space[2] }}>
+            الواجهة المعروضة
+          </AppText>
+          <View style={[styles.surfaces, { gap: t.space[2] }]}>
+            {switchable.map((surface) => {
+              const active = capabilities.surface === surface
+              return (
+                <Pressable
+                  key={surface}
+                  accessibilityRole="button"
+                  accessibilityLabel={`التبديل إلى واجهة ${SURFACE_LABEL[surface]}`}
+                  accessibilityState={{ selected: active }}
+                  disabled={Boolean(switching)}
+                  onPress={() => handleSwitch(surface)}
+                  android_ripple={{ color: t.colors.borderLight }}
+                  style={({ pressed }) => [
+                    styles.surfaceChip,
+                    {
+                      borderRadius: t.radius.pill,
+                      borderColor: active ? t.colors.accent : t.colors.border,
+                      backgroundColor: active ? t.colors.accent : 'transparent',
+                      opacity: pressed ? 0.85 : switching ? 0.5 : 1,
+                    },
+                  ]}
+                >
+                  <AppText
+                    variant="caption"
+                    weight={active ? 'bold' : 'semibold'}
+                    tone={active ? 'onAccent' : 'default'}
+                  >
+                    {SURFACE_LABEL[surface]}
+                  </AppText>
+                </Pressable>
+              )
+            })}
+          </View>
+        </View>
+      ) : null}
+
       {/* ── الإخراج ─────────────────────────────────────────────────────── */}
       <Pressable
         accessibilityRole="button"
@@ -199,9 +291,23 @@ export function SideDrawerMenu() {
 
       <View style={[styles.footer, { paddingTop: t.space[4] }]}>
         <GlassSurface radius={t.radius.pill} intensity={20} style={styles.badge}>
-          <AppText variant="caption" tone="muted">
-            فاحص
-          </AppText>
+          {/*
+            ⚠️ لا نعرض دورًا لم نقرأه بعد.
+            
+            كان السطر `ROLE_LABEL[me?.role ?? capabilities.role]` — وعند غياب
+            `me` يسقط إلى البديل الذي دوره `'customer'`، فيقول **«عميل · عميل»**
+            لحساب لم نقرأ دوره أصلًا. وهذا أسوأ من الفراغ: المستخدم يقرأ دورًا
+            كاذبًا بثقة. الصواب: حالة صريحة حتى يصل القرار.
+          */}
+          {me ? (
+            <AppText variant="caption" tone="muted">
+              {ROLE_LABEL[me.role]} · {SURFACE_LABEL[capabilities.surface]}
+            </AppText>
+          ) : (
+            <AppText variant="caption" tone="muted">
+              {degraded ? 'تعذّر تحديد الصلاحيات' : 'جارٍ تحديد الصلاحيات…'}
+            </AppText>
+          )}
         </GlassSurface>
       </View>
     </View>
@@ -223,6 +329,8 @@ const styles = StyleSheet.create({
   item: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 },
   itemLabel: { flex: 1, minWidth: 0 },
   spacer: { flex: 1 },
+  surfaces: { flexDirection: 'row', flexWrap: 'wrap' },
+  surfaceChip: { paddingHorizontal: 14, paddingVertical: 7, borderWidth: 1 },
   footer: { flexDirection: 'row', justifyContent: 'center' },
   badge: { paddingHorizontal: 14, paddingVertical: 6 },
 })

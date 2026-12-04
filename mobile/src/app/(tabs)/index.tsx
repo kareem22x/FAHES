@@ -13,7 +13,6 @@ import { Button } from '@/components/ui/button'
 import { SearchBar } from '@/components/ui/search-bar'
 import { AppText } from '@/components/ui/text'
 import { useCustomerRequests } from '@/hooks/use-requests'
-import { useSession } from '@/lib/auth'
 import { env } from '@/lib/env'
 import { haptic } from '@/lib/haptics'
 import {
@@ -22,6 +21,7 @@ import {
   toggleInspectionService,
 } from '@/lib/inspection-services'
 import { HOME_LATITUDE, HOME_LONGITUDE, HOME_ZOOM } from '@/lib/maps/bounds'
+import { useRole } from '@/lib/role'
 import { formatPrice, isActiveStatus, isPaid, statusOf } from '@/lib/status'
 import { acceptedOffer, vehicleLabel } from '@/lib/types'
 import { useTheme } from '@/theme'
@@ -63,8 +63,17 @@ export default function HomeScreen() {
   const t = useTheme()
   const insets = useSafeAreaInsets()
   const router = useRouter()
-  const { isSignedIn } = useSession()
-  const { requests } = useCustomerRequests(isSignedIn)
+  const { capabilities } = useRole()
+  /**
+   * 🩸 **بوابة الدور على النداء نفسه.**
+   *
+   * كان `useCustomerRequests(isSignedIn)` — أي نداء `GET /api/customer/requests`
+   * لكل دور. والخادم يجيب `401` لكل من ليس عميلًا، فكان الفاحص/المدير يرى
+   * «تعذّر إكمال العملية» على هذه الشاشة أيضًا. الشاشة مُخفاة عنهم في الشريط
+   * (`href: null`) لكن **مخفاة ليست محميّة**: رابط مباشر أو `router.navigate`
+   * يصل إليها. فالحرس على النداء لا على التبويب.
+   */
+  const { requests } = useCustomerRequests(capabilities.can.readOwnRequests)
 
   const [selected, setSelected] = useState<readonly string[]>([DEFAULT_INSPECTION_SERVICE])
 

@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "fahes",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
     "ios": {
       "icon": "./assets/expo.icon",
       "bundleIdentifier": "com.fahes.app",
@@ -22,7 +22,7 @@
     "android": {
       "package": "com.fahes.app",
       "adaptiveIcon": {
-        "backgroundColor": "#0b1220",
+        "backgroundColor": "#f5f8fd",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -46,7 +46,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#0b1220",
+          "backgroundColor": "#f5f8fd",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }

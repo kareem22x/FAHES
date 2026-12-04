@@ -9,6 +9,10 @@ export default defineConfig([
     'build/**',
     'node_modules/**',
     'deepseek-harness/**',
+    // A separate NestJS + Next project that happens to sit in this folder.
+    // Its code does not compile under this repo's tsconfig/eslint rules and
+    // must never enter this build.
+    'barqbot/**',
     '.shots*/**',
     'next-env.d.ts',
     // The React Native app is a separate toolchain with its own lint config.

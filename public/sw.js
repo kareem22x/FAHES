@@ -71,6 +71,71 @@ self.addEventListener('activate', (event) => {
   )
 })
 
+/* ── Web Push ──────────────────────────────────────────────────────────────
+ * Server-sent notifications for the dispatch surface. The payload is written
+ * by our own backend, but it is still parsed defensively: a malformed push
+ * must not throw inside the worker, because a rejected push event is silently
+ * dropped and the inspector never learns a job arrived.
+ *
+ * `data.url` is validated against this origin before it is ever opened, so a
+ * compromised push cannot turn a notification tap into navigation off-site.
+ */
+self.addEventListener('push', (event) => {
+  let payload = {}
+  if (event.data) {
+    try {
+      payload = event.data.json()
+    } catch {
+      payload = { body: event.data.text() }
+    }
+  }
+
+  const title = typeof payload.title === 'string' ? payload.title : 'فاحص — تحديث على طلبك'
+  const target = typeof payload.url === 'string' && payload.url.startsWith('/') ? payload.url : '/live'
+
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body: typeof payload.body === 'string' ? payload.body : 'لديك تحديث جديد على طلب الفحص.',
+      icon: '/icons/icon-192.png',
+      badge: '/icons/icon-192.png',
+      dir: 'rtl',
+      lang: 'ar',
+      tag: typeof payload.tag === 'string' ? payload.tag : 'fahes-request',
+      renotify: true,
+      requireInteraction: payload.requireInteraction === true,
+      vibrate: [120, 60, 120],
+      data: { url: target },
+      actions: [{ action: 'open', title: 'فتح' }],
+    }),
+  )
+})
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+
+  const raw = event.notification.data?.url
+  const target = new URL(typeof raw === 'string' ? raw : '/live', self.location.origin)
+  if (target.origin !== self.location.origin) return
+
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+
+      // Prefer an already-open tab on the target path: focusing it keeps the
+      // in-app live state instead of mounting a second copy of the app.
+      for (const client of windows) {
+        const url = new URL(client.url)
+        if (url.origin === target.origin && url.pathname === target.pathname) {
+          await client.focus()
+          return
+        }
+      }
+
+      await self.clients.openWindow(target.href)
+    })(),
+  )
+})
+
 self.addEventListener('fetch', (event) => {
   const { request } = event
 

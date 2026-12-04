@@ -13,6 +13,7 @@ import './globals.css'
 import './motion.css'
 import './refresh.css'
 import './design-system.css'
+import './site-v2.css'
 import 'swiper/css'
 import 'yet-another-react-lightbox/styles.css'
 

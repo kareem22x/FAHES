@@ -64,6 +64,10 @@ const CONTENT_SECURITY_POLICY = [
  *                                 implemented in `tickets-panel.tsx` and was
  *                                 being refused by this very policy, so the
  *                                 feature had never worked.
+ *   `/live/*`                   — the live dispatch preview. The evidence
+ *                                 camera needs a real sensor feed and its
+ *                                 watermark is only meaningful with real
+ *                                 coordinates, so both are granted here.
  *
  * Microphone stays denied everywhere: nothing in this product records audio.
  */
@@ -72,9 +76,10 @@ function permissionsPolicy(pathname: string) {
   const isInspectorWorkflow = pathname.startsWith('/inspector/dashboard/')
   const isSupport = pathname === '/support' || pathname.startsWith('/support/')
   const isAdminSupport = pathname === '/admin/support' || pathname.startsWith('/admin/support/')
+  const isLive = pathname === '/live' || pathname.startsWith('/live/')
 
-  const camera = isField || isInspectorWorkflow
-  const geolocation = isField || isSupport || isAdminSupport
+  const camera = isField || isInspectorWorkflow || isLive
+  const geolocation = isField || isSupport || isAdminSupport || isLive
 
   if (!camera && !geolocation) return 'camera=(), microphone=(), geolocation=()'
 

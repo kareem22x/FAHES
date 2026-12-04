@@ -1,101 +1,87 @@
 import { Redirect } from 'expo-router'
 import { Tabs } from 'expo-router/js-tabs'
-import { Bell, ClipboardList, MapPin, User } from 'lucide-react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { Screen } from '@/components/ui/screen'
 import { LoadingState } from '@/components/ui/states'
 import { useSession } from '@/lib/auth'
+import { iconFor } from '@/lib/capabilities'
 import { haptic } from '@/lib/haptics'
+import { useRole } from '@/lib/role'
 import { sessionGate } from '@/lib/session-gate'
 import { TAB_BAR_CONTENT_HEIGHT, useTheme } from '@/theme'
 
 /**
- * شريط التبويبات — أربعة أزرار، وهي كل تنقّل التطبيق الأساسي.
+ * شريط التبويبات — **يتغيّر بحسب الدور**.
  *
- * ── لماذا `expo-router/js-tabs` لا `expo-router` ──────────────────────────
+ * ── من يقرّر أيّ تبويب يظهر ───────────────────────────────────────────────
  *
- * لأن التصدير من جذر الحزمة **مُهجور** بنصّ صريح في `exports.d.ts`:
+ * الخادم. `useRole()` تحمل `capabilities.tabs` القادمة من `GET /api/me`، وهي
+ * المبنية على `lib/app-capabilities.ts` ومُختبَرة في `lib/app-capabilities.test.ts`.
+ * السبب مباشر: التبويب الذي لا يملكه الدور يقود إلى مسار يجيب `401`/`403` —
+ * أي إلى «تعذّر إكمال العملية» بالضبط. فالمجموعة تُشتقّ حيث تُقرَّر الصلاحية.
  *
- *     @deprecated Use `import { Tabs } from 'expo-router/js-tabs'` instead.
- *     export { Tabs } from './layouts/Tabs';
+ * ── 🩸 ترتيب الإعلان = ترتيب الشريط ───────────────────────────────────────
  *
- * وهو نفس المكوّن حرفيًّا (`js-tabs.js` = `require('./build/layouts/Tabs')`)،
- * فالتغيير يمحو تحذير إهلاك بلا أي فرق في السلوك — ولو بقي لكان أول ما
- * يُصلَح عند الترقية القادمة مع احتمال نسيانه.
+ * `expo-router` يرتّب التبويبات بترتيب إعلان `<Tabs.Screen>` في هذا الملف،
+ * **لا** بترتيب المصفوفة القادمة من الخادم. ولهذا تُعلَن **كل** الأسماء هنا
+ * بترتيب واحد يخدم الأدوار كلها، ويُخفى ما ليس في `tabs` بـ`href: null`:
+ *
+ *     عميل    : index · orders · notifications · account
+ *     فاحص    : jobs · wallet · notifications · account
+ *     إدارة   : console · notifications · account
+ *     بوابة   : gate · account
+ *
+ * الترتيب `index · jobs · orders · wallet · console · gate · notifications ·
+ * account` يُنتج المقاطع الأربعة صحيحة لكل دور بلا فرز — فإعادة الترتيب
+ * تعني أن دورًا واحدًا على الأقل سيظهر تبويباته بغير ترتيبه المقصود.
  *
  * ── 🩸 لماذا هذا الملف يحرس المجموعة كلها ─────────────────────────────────
  *
- * لم يكن يحرس شيئًا. الشاشات تفترض وجود جلسة، وبوابة الدخول كانت في
- * `app/index.tsx` عند مسار الجذر `/` وحده. فأي وصول مباشر إلى `/orders`
- * (رابط، أو `router.replace`، أو إعادة تحميل في الويب) يتخطّى البوابة:
- * `useCustomerRequests(true)` بلا جلسة ⇒ `getToken()` تُرجع `null` ⇒ خطأ
- * «انتهت الجلسة» **غير قابل لإعادة المحاولة** ⇒ `ErrorState` بلا زرّ ⇒ شاشة
- * مسدودة لا بيانات فيها ولا طريق إلى الدخول.
+ * الشاشات تفترض وجود جلسة. لو كانت البوابة في الشاشة الأولى فقط، لأدّى أي
+ * وصول مباشر إلى `/orders` (رابط، `router.replace`، إعادة تحميل في الويب)
+ * إلى `getToken()` تُرجع `null` ⇒ خطأ **غير قابل لإعادة المحاولة** ⇒ شاشة
+ * مسدودة. والحرس هنا لا في كل شاشة: قاعدة واحدة تُسأل مرّة واحدة.
  *
- * والحرس هنا لا في كل شاشة: قاعدة واحدة تُسأل مرّة واحدة.
+ * ⚠️ **الترتيب مهم**: `sessionGate` تفحص `isLoaded` أولًا (انظر
+ * `lib/session-gate.ts`). والتحويل بـ`<Redirect>` لا بتأثير.
  *
- * ⚠️ **الترتيب مهم**: `sessionGate` تفحص `isLoaded` أولًا. لو فحصنا
- * `isSignedIn` قبله لقذفنا مستخدمًا مسجَّلًا إلى الدخول عند كل إقلاع، لأن
- * Clerk يقرأ الجلسة المحفوظة بشكل غير متزامن.
- *
- * ── ولماذا `<Redirect>` لا `router.replace` في تأثير ──────────────────────
- *
- * `<Redirect>` يعمل **أثناء الرسم** فيُنتج انتقالًا واحدًا بلا إطار وسيط. أما
- * `router.replace` داخل `useEffect` فيرسم الشاشة الحالية أولًا ثم يستبدلها —
- * فيرى المستخدم وميضًا لشاشة فارغة ثم قفزة.
- *
- * ── ولماذا صار `/` هو التبويب الأوّل ──────────────────────────────────────
- *
- * كان `app/index.tsx` بوابةً عند `/`، ولإضافة شاشة رئيسية للتطبيق كان لا بدّ
- * من مسارين يتنازعان `/`. فحُذفت البوابة: `/` صار شاشة `(tabs)/index`،
- * والحرس — الذي كان فيها — موجود هنا أصلًا. فالمستخدم المسجَّل يرى الخريطة
- * مباشرةً بلا خطوة تحويل، وغير المسجَّل يُحوَّل من هنا.
- *
- * ── اللمسات ───────────────────────────────────────────────────────────────
- *
- * `listeners.tabPress` لا `tabBarButton`: الأخير يفرض إعادة كتابة منطق
- * الضغط كاملًا (الحالة النشطة، القفز، الوصولية) وهو موضع تُكسر فيه الشريط.
- * أما `listeners` فيُضيف إحساسًا إلى ضغطة الملّاح نفسها — لا بديل عنها.
+ * ⚠️ **ولا يُرسم شريط قبل قرار الدور.** رسم شريط العميل لحظة ثم تبديله إلى
+ * شريط الفاحص وميضٌ يُقرأ كعطب. ننتظر `useRole().loading`.
  */
 
 /**
- * ارتفاع محتوى الشريط بلا الهوامش الآمنة، وارتفاع سطر التسمية.
+ * ارتفاع سطر التسمية.
  *
- * ── 🩸 الأعطال مُقاسة لا مُقدَّرة ──────────────────────────────────────────
- *
- * كان الشريط بارتفاع 60 وحشوة 6/6، فيبقى لعنصر التبويب 47px، منها **5px
- * حشوة أعلى و5px أسفل** (حشوة يفرضها عنصر التبويب نفسه — قياس، لا وثائق)
- * ⇒ **37px متاحة**. والمحتوى يحتاج **45px**: أيقونة 28 (مقيسة) + تسمية 17.
- *
- * ولأن التسمية عنصر مرن بـ`flex-shrink: 1` افتراضيًّا، لم تتجاوز الحاوية ولم
- * تُقصّ من أسفلها — بل **انضغطت** إلى **9px**. النتيجة: «طلباتي» و«حسابي»
- * مقطوعتان من أسفلها، بلا أي خطأ ولا تحذير، و`tsc` و`eslint` و`build` ناجحة.
- *
- * ── الحساب ────────────────────────────────────────────────────────────────
- *
- *   ارتفاع عنصر التبويب = TAB_BAR_CONTENT_HEIGHT − حشوة الشريط − 1 (حدّ علوي)
- *   المتاح للمحتوى      = ارتفاع العنصر − 10 (حشوة العنصر 5+5)
- *   المطلوب             = 28 (أيقونة) + 2 (فاصل) + 17 (تسمية) = 47
- *
- *   70 − 5 − 5 − 1 = 59 ⇒ المتاح 49 ⇒ **فائض 2**
- *
- * ⚠️ **لا تُصغّر هذه الأرقام بلا إعادة قياس على جهاز.** الفائض 2px مقصود:
- * جهاز بإعداد تكبير خطّ يستهلكه، والانضغاط صامت.
- *
- * ⚠️ و`tabBarItemStyle` **لم تُنفَّذ** على عنصر التبويب عند تجربتها (بقيت
- * الحشوة 5px و`justifyContent` على `flex-start`)، فلا يُبنى عليها.
+ * 🩸 بلا `lineHeight` صريح يرسم صندوق النصّ بارتفاع السطر الافتراضي للخطّ
+ * (9px مع Alexandria) فتُقصّ النوازل العربية من أسفل — بلا أي خطأ.
  */
 const LABEL_LINE_HEIGHT = 17
+
+/**
+ * كل تبويبات التطبيق بترتيب الشريط. التسمية والأيقونة هنا **بديلان** يُستعملان
+ * للتبويب المُخفي (والمخفي لا يُرى) ولو أرسل الخادم اسمًا مجهولًا.
+ */
+const ALL_TABS = [
+  { segment: 'index', title: 'الرئيسية', icon: 'map-pin' },
+  { segment: 'jobs', title: 'المهام', icon: 'briefcase' },
+  { segment: 'orders', title: 'طلباتي', icon: 'clipboard-list' },
+  { segment: 'wallet', title: 'المحفظة', icon: 'wallet' },
+  { segment: 'console', title: 'الإدارة', icon: 'shield' },
+  { segment: 'gate', title: 'بوابة الدخول', icon: 'lock' },
+  { segment: 'notifications', title: 'التنبيهات', icon: 'bell' },
+  { segment: 'account', title: 'حسابي', icon: 'user' },
+] as const
 
 export default function TabsLayout() {
   const t = useTheme()
   const insets = useSafeAreaInsets()
   const { isLoaded, isSignedIn } = useSession()
+  const { capabilities, loading: roleLoading } = useRole()
 
   const gate = sessionGate(isLoaded, isSignedIn)
 
-  if (gate === 'loading') {
+  if (gate === 'loading' || roleLoading) {
     return (
       <Screen>
         <LoadingState label="جارٍ التحقق من الجلسة…" />
@@ -104,6 +90,8 @@ export default function TabsLayout() {
   }
 
   if (gate === 'signed-out') return <Redirect href="/sign-in" />
+
+  const visible = new Map(capabilities.tabs.map((tab) => [tab.segment, tab]))
 
   return (
     <Tabs
@@ -115,11 +103,10 @@ export default function TabsLayout() {
           backgroundColor: t.colors.surface,
           borderTopColor: t.colors.border,
           // الارتفاع 70 لا الافتراضي (~49): التسمية العربية تحتاج سطرًا أطول،
-          // والأهم أنه يبقي هدف اللمس فوق 44 نقطة. الحساب أعلاه.
+          // والأهم أنه يبقي هدف اللمس فوق 44 نقطة.
           //
-          // ⚠️ `insets.bottom` يُضاف إلى الارتفاع **وإلى** الحشوة السفلية معًا،
-          // فيبقى محتوى الشريط ثابتًا على كل جهاز. تثبيت `height` بلا الهامش
-          // كان يُنتج شريطًا يغطّي شريط إيماءات أندرويد.
+          // ⚠️ `insets.bottom` يُضاف إلى الارتفاع **وإلى** الحشوة السفلية
+          // معًا، فيبقى محتوى الشريط ثابتًا على كل جهاز.
           height: TAB_BAR_CONTENT_HEIGHT + insets.bottom,
           paddingTop: 5,
           paddingBottom: 5 + insets.bottom,
@@ -128,44 +115,30 @@ export default function TabsLayout() {
         tabBarLabelStyle: {
           fontFamily: t.font.semibold,
           fontSize: t.fontSize['2xs'],
-          // 🩸 بلا `lineHeight` صريح يرسم صندوق النصّ بارتفاع السطر الافتراضي
-          // للخطّ (9px مع Alexandria) فتُقصّ النوازل من أسفل.
           lineHeight: LABEL_LINE_HEIGHT,
         },
       }}
     >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'الرئيسية',
-          tabBarIcon: ({ color, size }) => <MapPin color={color} size={size} strokeWidth={2.2} />,
-        }}
-        listeners={{ tabPress: () => haptic.tap() }}
-      />
-      <Tabs.Screen
-        name="orders"
-        options={{
-          title: 'طلباتي',
-          tabBarIcon: ({ color, size }) => <ClipboardList color={color} size={size} strokeWidth={2.2} />,
-        }}
-        listeners={{ tabPress: () => haptic.tap() }}
-      />
-      <Tabs.Screen
-        name="notifications"
-        options={{
-          title: 'التنبيهات',
-          tabBarIcon: ({ color, size }) => <Bell color={color} size={size} strokeWidth={2.2} />,
-        }}
-        listeners={{ tabPress: () => haptic.tap() }}
-      />
-      <Tabs.Screen
-        name="account"
-        options={{
-          title: 'حسابي',
-          tabBarIcon: ({ color, size }) => <User color={color} size={size} strokeWidth={2.2} />,
-        }}
-        listeners={{ tabPress: () => haptic.tap() }}
-      />
+      {ALL_TABS.map((fallback) => {
+        const tab = visible.get(fallback.segment)
+        const Icon = iconFor(tab?.icon ?? fallback.icon)
+
+        return (
+          <Tabs.Screen
+            key={fallback.segment}
+            name={fallback.segment}
+            options={{
+              title: tab?.title ?? fallback.title,
+              // `null` يُخفي التبويب من الشريط ويُبقي المسار قائمًا — وهو
+              // المطلوب: `/(tabs)/orders` يبقى صالحًا لعميل يقف في واجهة
+              // الفاحص ثم يعود، بدل أن يصير مسارًا مفقودًا.
+              href: tab ? undefined : null,
+              tabBarIcon: ({ color, size }) => <Icon color={color} size={size} strokeWidth={2.2} />,
+            }}
+            listeners={{ tabPress: () => haptic.tap() }}
+          />
+        )
+      })}
     </Tabs>
   )
 }

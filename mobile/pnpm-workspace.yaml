@@ -1,0 +1,33 @@
+# عزل مساحة العمل — هذا الملف **إلزامي** لتثبيت التطبيق.
+#
+# 🩸 لماذا: pnpm 12 يكتشف جذر مساحة العمل **بالصعود** من الدليل الحالي حتى
+# يجد `pnpm-workspace.yaml`. الجذر `fahes/` يملك واحدًا (لأسباب `allowBuilds`
+# الخاصة بنشر الويب على Vercel — لا حقل `packages` فيه أصلًا)، فكان `pnpm
+# install` داخل `mobile/` يُحلَّ إلى قفل الجذر ويثبّت **٨ حزم فقط** من
+# `../pnpm-lock.yaml` ثم يُبلّغ `exit 0` — بلا أي حزمة من تبعيات التطبيق.
+#
+# وجود هذا الملف يجعل `mobile/` جذر مساحة عمل مستقلًّا يوقف الصعود،
+# فيُنشئ قفله الخاص ويُثبّت تبعياته كاملة.
+packages:
+  - '.'
+
+# ── سكربتات البناء المعلنة ────────────────────────────────────────────────
+#
+# pnpm ≥ 11 يُفشل التثبيت عند أي سكربت بناء غير معلن (ERR_PNPM_IGNORED_BUILDS).
+# القرار لكل حزمة:
+#
+#   * `bufferutil` / `utf-8-validate` — مسرّعات WebSocket أصلية **اختيارية**:
+#     حزمة `ws` تسقط إلى تنفيذ JS الخالص عند غيابهما بلا نقص وظيفي، وبناؤهما
+#     يتطلب أدوات NPM الأصلية على كل جهاز بناء. ⇒ false.
+#   * `@clerk/shared` / `browser-tabs-lock` — postinstall لا ينتج شيئًا يحتاجه
+#     التطبيق. ⇒ false.
+#   * `core-js` — لافتة تمويل فقط. ⇒ false.
+#   * `unrs-resolver` — إضافة ESLint للاستيراد؛ سكربتها هو الذي كان يفشل على
+#     Vercel في مشروع الويب. ⇒ false.
+allowBuilds:
+  '@clerk/shared': false
+  browser-tabs-lock: false
+  bufferutil: false
+  core-js: false
+  unrs-resolver: false
+  utf-8-validate: false

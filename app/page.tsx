@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import MotionCard from '@/components/motion-card'
 import BrandMark from '@/components/brand-mark'
 import SiteHeader from '@/components/site-header'
 import ScrollProgress from '@/components/scroll-progress'
@@ -7,7 +6,6 @@ import TiltFrame from '@/components/tilt-frame'
 import FaqAccordion from '@/components/faq-accordion'
 import CitiesSection from '@/components/cities-section'
 import CountUp from '@/components/count-up'
-import Advanced3DCard from '@/components/motion/advanced-3d-card'
 import FloatingParticles from '@/components/motion/particle-system'
 import { SUPPORTED_CITIES } from '@/lib/locations/saudi-cities'
 import {
@@ -15,13 +13,13 @@ import {
   BadgeCheck,
   CarFront,
   Check,
-  ChevronDown,
   ClipboardCheck,
   Clock3,
   FileText,
   MapPin,
   ShieldCheck,
   Star,
+  TriangleAlert,
 } from 'lucide-react'
 
 const steps = [
@@ -65,6 +63,12 @@ const stats = [
   { value: 60, suffix: '', label: 'دقيقة', note: 'متوسط مدة الفحص الميداني' },
 ]
 
+const reportChecks = [
+  { label: 'الهيكل والبوية', state: 'سليم', good: true },
+  { label: 'المحرك والقير', state: 'سليم', good: true },
+  { label: 'الإطارات', state: 'تحتاج متابعة', good: false },
+] as const
+
 export default function Page() {
   return (
     <main className="site-shell">
@@ -83,61 +87,72 @@ export default function Page() {
       <section className="site-hero">
         <div className="site-hero-aurora" aria-hidden="true" />
         <div className="site-hero-veil" aria-hidden="true" />
-        <FloatingParticles count={25} className="hero-particles" aria-hidden="true" />
+        <FloatingParticles count={22} className="hero-particles" aria-hidden="true" />
 
         <div className="site-container site-hero-grid">
           <div className="site-hero-copy hero-stagger">
-            <div className="site-eyebrow site-eyebrow-light"><span className="site-live-dot" /> فحص سيارات في المنطقة الشرقية</div>
-            <h1>سيارتك بالشرقية؟<br /><span className="hero-shimmer">نفحصها عنك.</span></h1>
+            <div className="site-eyebrow site-eyebrow-light">فحص سيارات في المنطقة الشرقية</div>
+            <h1>فحص سيارات احترافي<br /><span>في المنطقة الشرقية</span></h1>
             <p className="site-hero-description">
-              لا يهم وين أنت. نرسل فاحصًا إلى موقع السيارة في مدن ومحافظات الشرقية، ونرسل لك تقريرًا واضحًا يساعدك تقرر قبل الشراء.
+              اطلب فاحصًا إلى موقع السيارة، وتابع طلبك واستلم تقريرًا مفصلًا بالصور والملاحظات لمساعدتك على اتخاذ قرار الشراء.
             </p>
             <div className="site-hero-actions">
               <Link href="/requests/new" className="site-button site-button-light shine magnetic-button">اطلب فحص سيارتك <ArrowLeft size={18} /></Link>
               <Link href="/become-inspector" className="site-text-link">انضم كفاحص <ArrowLeft size={16} /></Link>
             </div>
             <div className="site-hero-proof">
-              <div className="site-proof-avatars" aria-hidden="true"><MapPin size={18} /></div>
+              <div className="site-proof-avatars" aria-hidden="true"><MapPin size={19} /></div>
               <p><strong>مدن ومحافظات الشرقية</strong><span>حدد موقع السيارة عند الطلب</span></p>
               <span className="site-proof-divider" />
-              <p className="site-rating"><strong><Star size={13} fill="currentColor" /> طلب · عرض · تقرير</strong><span>تابعها من حسابك</span></p>
+              <p className="site-rating"><strong><Star size={14} fill="currentColor" /> طلب · عرض · تقرير</strong><span>تابعها من حسابك</span></p>
             </div>
           </div>
 
           <div className="site-hero-art" data-reveal="zoom" aria-label="معاينة تقرير فحص سيارة">
             <TiltFrame className="site-hero-frame">
-              <div className="site-art-glow" />
-              <div className="site-art-grid" />
-              <div className="site-hero-spot" aria-hidden="true" />
+              <div className="site-art-glow" aria-hidden="true" />
+              <div className="site-art-grid" aria-hidden="true" />
 
               <div className="tilt-layer tilt-layer-top">
-                <div className="site-float-note site-float-note-top animate-floaty">
+                <div className="site-float-note site-float-note-top">
                   <span className="site-note-icon"><BadgeCheck size={19} /></span>
                   <span><strong>فاحص معتمد</strong><small>تم التحقق من بياناته</small></span>
                   <Check size={17} className="site-note-check" />
                 </div>
               </div>
 
-              <MotionCard className="site-report-card">
+              <article className="site-report-card">
                 <div className="site-report-head">
                   <div><span className="site-report-kicker">خدمة فاحص</span><strong>فحص ميداني للسيارة</strong></div>
-                  <span className="site-report-status"><span /> حسب الموعد</span>
+                  <span className="site-report-status"><span /> مكتمل</span>
                 </div>
                 <div className="site-car-visual">
-                  <div className="site-car-orbit site-car-orbit-one" />
-                  <div className="site-car-orbit site-car-orbit-two" />
-                  <span className="site-car-icon"><CarFront size={100} strokeWidth={1.05} /></span>
-                  <span className="site-car-spark site-car-spark-one">✳</span>
-                  <span className="site-car-spark site-car-spark-two">✳</span>
+                  <div className="site-car-orbit site-car-orbit-one" aria-hidden="true" />
+                  <div className="site-car-orbit site-car-orbit-two" aria-hidden="true" />
+                  <span className="site-car-icon"><CarFront size={92} strokeWidth={1.05} /></span>
                 </div>
-                <div className="site-report-location"><MapPin size={15} /><span>موقع السيارة المحدد في الطلب</span><span className="site-location-separator">·</span><span>المنطقة الشرقية</span></div>
-                <div className="site-report-results">
-                  <div><span className="site-result-icon site-result-good"><Check size={14} /></span><span><small>المركبة</small><strong>بنود الفحص</strong></span></div>
-                  <div><span className="site-result-icon site-result-warn">!</span><span><small>التوثيق</small><strong>صور وملاحظات</strong></span></div>
-                  <div><span className="site-result-icon site-result-good"><Check size={14} /></span><span><small>المتابعة</small><strong>من حسابك</strong></span></div>
+                <div className="site-report-body">
+                  <div className="site-score">
+                    <svg viewBox="0 0 72 72" className="site-score-ring" aria-hidden="true">
+                      <circle cx="36" cy="36" r="30" className="site-score-track" />
+                      <circle cx="36" cy="36" r="30" className="site-score-arc" />
+                    </svg>
+                    <div className="site-score-value"><strong>92</strong><small>نقاط الثقة</small></div>
+                  </div>
+                  <ul className="site-report-checks">
+                    {reportChecks.map((check) => (
+                      <li key={check.label}>
+                        <span className={`site-check-icon ${check.good ? 'is-good' : 'is-warn'}`}>
+                          {check.good ? <Check size={13} /> : <TriangleAlert size={13} />}
+                        </span>
+                        <span>{check.label}</span>
+                        <small className={check.good ? 'is-good' : 'is-warn'}>{check.state}</small>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                <div className="site-report-footer"><span><ClipboardCheck size={16} /> متابعة حالة الطلب</span><span>تقريرك بعد إتمام الفحص <ArrowLeft size={14} /></span></div>
-              </MotionCard>
+                <div className="site-report-footer"><span><ClipboardCheck size={16} /> 48 بندًا مفحوصًا</span><span>التقرير كامل <ArrowLeft size={14} /></span></div>
+              </article>
 
               <div className="tilt-layer tilt-layer-bottom">
                 <div className="site-float-note site-float-note-bottom">
@@ -151,13 +166,12 @@ export default function Page() {
             </TiltFrame>
           </div>
         </div>
-        <div className="site-hero-curve" />
       </section>
 
       <section className="site-trust-strip" aria-label="مزايا فاحص">
         <div className="site-container site-trust-grid stagger-on-view">
           {proofPoints.map(({ icon: Icon, title, text }) => (
-            <div key={title}><span className="site-trust-icon"><Icon size={20} /></span><span><strong>{title}</strong><small>{text}</small></span></div>
+            <div key={title}><span className="site-trust-icon"><Icon size={21} /></span><span><strong>{title}</strong><small>{text}</small></span></div>
           ))}
         </div>
       </section>
@@ -182,12 +196,12 @@ export default function Page() {
           </div>
           <div className="site-steps-grid stagger-on-view">
             {steps.map((step, index) => (
-              <Advanced3DCard key={step.number} className="site-step-card">
+              <div key={step.number} className="site-step-card">
                 <div className="site-step-top"><span className="site-step-number">{step.number}</span><span className="site-step-icon">{[<MapPin key="pin" size={21} />, <BadgeCheck key="badge" size={21} />, <FileText key="file" size={21} />][index]}</span></div>
                 <h3>{step.title}</h3>
                 <p>{step.text}</p>
                 <span className="site-step-line" />
-              </Advanced3DCard>
+              </div>
             ))}
           </div>
         </div>
@@ -196,17 +210,17 @@ export default function Page() {
       <section id="services" className="site-services-section">
         <div className="site-container">
           <div className="site-section-heading site-services-heading" data-reveal="start">
-            <div><span className="site-eyebrow">اختر اللي يناسبك</span><h2>فحص على قدّ <span>احتياجك.</span></h2></div>
+            <div><span className="site-eyebrow">خدمات الفحص</span><h2>حلول فحص تناسب <span>احتياجاتك</span></h2></div>
             <Link href="/requests/new" className="site-inline-link hover-nudge-parent">كل خدمات الفحص <ArrowLeft size={16} className="hover-nudge" /></Link>
           </div>
           <div className="site-services-grid stagger-on-view">
             {services.map(({ icon: Icon, title, text }, index) => (
-              <Advanced3DCard key={title} className={`site-service-card site-service-${index + 1}`}>
+              <div key={title} className={`site-service-card site-service-${index + 1}`}>
                 <span className="site-service-icon"><Icon size={22} /></span>
                 <span className="site-service-number">0{index + 1}</span>
                 <h3>{title}</h3><p>{text}</p>
                 <Link href="/requests/new" aria-label={`اطلب ${title}`}><ArrowLeft size={17} /></Link>
-              </Advanced3DCard>
+              </div>
             ))}
           </div>
         </div>
@@ -216,16 +230,22 @@ export default function Page() {
 
       <section id="faq" className="site-section site-faq-section">
         <div className="site-container site-faq-grid">
-          <div className="site-faq-intro" data-reveal="end"><span className="site-eyebrow">إجابات واضحة</span><h2>عندك سؤال؟<br /><span>حنا هنا.</span></h2><p>جمعنا لك أهم الإجابات عشان تبدأ وأنت مطمئن.</p><Link href="/requests/new" className="site-inline-link hover-nudge-parent">ابدأ طلبك <ArrowLeft size={16} className="hover-nudge" /></Link></div>
+          <div className="site-faq-intro" data-reveal="end"><span className="site-eyebrow">إجابات واضحة</span><h2>الأسئلة <span>الشائعة</span></h2><p>تعرّف على إجراءات الفحص والخدمات المتاحة قبل تقديم طلبك.</p><Link href="/requests/new" className="site-inline-link hover-nudge-parent">ابدأ طلبك <ArrowLeft size={16} className="hover-nudge" /></Link></div>
           <FaqAccordion items={faqs} />
         </div>
       </section>
 
       <section className="site-final-cta">
-        <div className="site-container site-final-cta-inner" data-reveal="zoom">
-          <span className="site-cta-icon"><CarFront size={25} /></span>
-          <div><h2>أنت بعيد؟ إحنا نفحصها.</h2><p>اطلب فحص سيارتك في الشرقية واستلم تقريرك وين ما كنت.</p></div>
-          <Link href="/requests/new" className="site-button site-button-light shine">اطلب فحص سيارتك <ArrowLeft size={17} /></Link>
+        <div className="site-container">
+          <div className="site-final-cta-panel" data-reveal="zoom">
+            <span className="site-cta-icon"><CarFront size={26} /></span>
+            <h2>اطلب فحص سيارتك بثقة</h2>
+            <p>فحص ميداني في منطقة الشرقية وتقرير مفصّل بالصور والملاحظات يمكنك متابعته عن بُعد.</p>
+            <div className="site-final-cta-actions">
+              <Link href="/requests/new" className="site-button site-button-light shine">اطلب فحص سيارتك <ArrowLeft size={17} /></Link>
+              <Link href="/become-inspector" className="site-cta-ghost">انضم كفاحص</Link>
+            </div>
+          </div>
         </div>
       </section>
 

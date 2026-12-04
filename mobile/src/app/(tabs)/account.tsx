@@ -1,5 +1,5 @@
 import Constants from 'expo-constants'
-import { LogOut, Phone, ShieldCheck, User } from 'lucide-react-native'
+import { AlertTriangle, BadgeCheck, LogOut, Phone, ShieldCheck, User } from 'lucide-react-native'
 import { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 
@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/button'
 import { Screen } from '@/components/ui/screen'
 import { AppText } from '@/components/ui/text'
 import { useSession } from '@/lib/auth'
+import { ROLE_LABEL, SURFACE_LABEL } from '@/lib/capabilities'
+import { useRole } from '@/lib/role'
 import { isRTLEffective } from '@/lib/rtl'
 import { useTheme } from '@/theme'
 
@@ -25,6 +27,7 @@ import { useTheme } from '@/theme'
 export default function AccountScreen() {
   const t = useTheme()
   const { displayName, phone, userId, signOut } = useSession()
+  const { me, capabilities, degraded, error: roleError, refresh } = useRole()
   const [busy, setBusy] = useState(false)
 
   const version = Constants.expoConfig?.version ?? '1.0.0'
@@ -46,10 +49,43 @@ export default function AccountScreen() {
         </AppText>
       </View>
 
+      {/*
+        ⚠️ تنبيه صريح عند فشل تحديد الدور. بلا هذا السطر يرى المستخدم تبويبين
+        فقط ولا يعرف لماذا — وهو أسوأ من رسالة: الجهل يُقرأ كعطب في التطبيق.
+      */}
+      {degraded ? (
+        <Card style={{ marginTop: t.space[4], borderColor: t.colors.warning }}>
+          <View style={{ padding: t.space[4] }}>
+            <View style={[styles.row, { gap: 8 }]}>
+              <AlertTriangle color={t.colors.warning} size={16} strokeWidth={2.2} />
+              <AppText variant="caption" weight="semibold" tone="warning" style={styles.grow}>
+                لم نتمكّن من تحديد صلاحيات حسابك
+              </AppText>
+            </View>
+            <AppText variant="caption" style={{ marginTop: t.space[2], lineHeight: 19 }}>
+              {roleError ?? 'تعذّر الوصول إلى الخادم.'} تُعرض الميزات المشتركة فقط (التنبيهات
+              وحسابي) حتى ينجح الاتصال.
+            </AppText>
+            <View style={{ marginTop: t.space[3] }}>
+              <Button label="أعد المحاولة" variant="secondary" size="sm" onPress={() => void refresh()} />
+            </View>
+          </View>
+        </Card>
+      ) : null}
+
       <Card style={{ marginTop: t.space[5] }}>
         <View style={{ padding: t.space[4] }}>
           <Row icon={<User color={t.colors.textMuted} size={16} strokeWidth={2} />} label="الاسم">
             {displayName ?? '—'}
+          </Row>
+          <Divider inset={0} />
+          {/* الدور والواجهة من الخادم — أول ما يفسّر اختلاف التبويبات. */}
+          <Row icon={<BadgeCheck color={t.colors.textMuted} size={16} strokeWidth={2} />} label="الدور">
+            {ROLE_LABEL[me?.role ?? capabilities.role]}
+          </Row>
+          <Divider inset={0} />
+          <Row icon={<ShieldCheck color={t.colors.textMuted} size={16} strokeWidth={2} />} label="الواجهة">
+            {SURFACE_LABEL[capabilities.surface]}
           </Row>
           <Divider inset={0} />
           <Row icon={<Phone color={t.colors.textMuted} size={16} strokeWidth={2} />} label="رقم الجوال">
@@ -125,6 +161,7 @@ function Row({
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  grow: { flex: 1, minWidth: 0 },
   label: { width: 96 },
   value: { flex: 1, minWidth: 0, textAlign: 'left' },
 })
