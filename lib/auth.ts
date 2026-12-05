@@ -90,6 +90,23 @@ function verifiedPhoneNumber(user: NonNullable<Awaited<ReturnType<typeof clerkCu
 }
 
 /**
+ * البريد من كائن Clerk الذي بين أيدينا أصلًا — بلا نداء إضافي.
+ *
+ * يُستعمل في مسار التسجيل الأول (`upsertUserFromClerk`) حيث نكون قد جلبنا
+ * `clerkCurrentUser()` للتوّ. واستعمال `clerkEmailFor` هناك كان سيجعل نداءين
+ * متتاليين لنفس البيانات.
+ */
+function emailOfClerkUser(
+  user: NonNullable<Awaited<ReturnType<typeof clerkCurrentUser>>>,
+): string | null {
+  return (
+    user.primaryEmailAddress?.emailAddress ??
+    user.emailAddresses?.[0]?.emailAddress ??
+    null
+  )
+}
+
+/**
  * بريد Clerk الأساسي، بذاكرة قصيرة لكل مستخدم.
  *
  * ⚠️ الحارس `user.id === clerkUserId`: `clerkCurrentUser()` يقرأ الهوية من
@@ -131,7 +148,10 @@ export async function getSession(): Promise<AppSession | null> {
     const name = clerkUser.fullName?.trim() ||
       [clerkUser.firstName, clerkUser.lastName].filter(Boolean).join(' ').trim() ||
       'عميل'
-    user = await upsertUserFromClerk(clerkUser.id, phone, name)
+    // ⚠️ البريد يُمرَّر هنا لأن الصفّ يُنشأ الآن: `p_is_admin` داخل
+    // `upsert_clerk_user` يُحسب من المسند المُمرَّر، ونسيان البريد يعني صفًّا
+    // `is_admin = false` لمالكٍ بالبريد — أي مسند ملكية رابع متناقض.
+    user = await upsertUserFromClerk(clerkUser.id, phone, name, emailOfClerkUser(clerkUser))
   }
 
   const jar = await cookies()

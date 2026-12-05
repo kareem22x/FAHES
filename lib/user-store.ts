@@ -109,7 +109,19 @@ export async function listUsers() {
   return (data ?? []).map(toAppUser)
 }
 
-export async function upsertUserFromClerk(clerkUserId: string, phone: string | null, name: string): Promise<AppUser> {
+export async function upsertUserFromClerk(
+  clerkUserId: string,
+  phone: string | null,
+  name: string,
+  /**
+   * بريد Clerk — مسند الملكية الثالث.
+   *
+   * اختياري لأن منادين قدامى لا يملكونه، لكن `getSession()` يمرّره دائمًا.
+   * وبلا تمريره يُنشأ صفّ المالك بـ`is_admin = false`، فتتباعد قاعدة البيانات
+   * عن `getSession()` في أول حساب مالكٍ بالبريد.
+   */
+  email: string | null = null,
+): Promise<AppUser> {
   const normalizedPhone = phone ? normalizePhone(phone) : null
   if (normalizedPhone && !/^5\d{8}$/.test(normalizedPhone)) throw new Error('A verified Saudi mobile number is required')
 
@@ -118,7 +130,7 @@ export async function upsertUserFromClerk(clerkUserId: string, phone: string | n
       p_clerk_user_id: clerkUserId,
       p_phone: normalizedPhone,
       p_name: name.trim().slice(0, 80),
-      p_is_admin: isPlatformAdmin({ phone: normalizedPhone, clerkUserId }),
+      p_is_admin: isPlatformAdmin({ phone: normalizedPhone, clerkUserId, email }),
     })
     .single()
   if (!normalizedPhone && error?.message.includes('Invalid verified Saudi phone number')) {
@@ -302,6 +314,15 @@ export async function setUserRole(input: {
   throwIfError(error)
   if (!target) return { ok: false, reason: 'not_found' }
 
+  /**
+   * ⚠️ الحماية هنا **لا تغطّي المالك بالبريد**، وهذا حدّ معروف لا سهو.
+   *
+   * `user_profiles` لا تحمل عمود بريد (تحقّق: لا ذكر لـ`email` في
+   * `supabase/`)، فصفّ المالك لا يمكن مطابقته بالبريد من قاعدة البيانات.
+   * والأثر محدود ومقصود: تغيير `role` في الصفّ لا ينزع عنه الملكية، لأن
+   * `getSession()` يشتقّ الدور من **الهوية الحيّة** لا من الصفّ. يبقى الصفّ
+   * مصدرًا لـ`inspector_status` والاسم فقط.
+   */
   if (isPlatformOwner({ phone: target.phone, clerkUserId: target.clerk_user_id })) {
     return { ok: false, reason: 'protected_target' }
   }
