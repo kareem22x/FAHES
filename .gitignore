@@ -71,3 +71,18 @@ cdp-profile/
 # redistributing the font files or shipping them as part of a software package,
 # so it must never be committed.
 الخط السعودي/
+
+# ── التطبيق: مخرجات التصدير والبناء ──────────────────────────────────────────
+# `dist` هو تصدير الويب (يُعاد توليده)، و`dist-update` حزمة OTA المؤقّتة —
+# تُنسخ إلى `public/updates` قبل النشر، فلا معنى لتعقّبها.
+mobile/dist/
+mobile/dist-update/
+mobile/android/
+mobile/ios/
+
+# سجلات التشخيص المحلية
+dev-probe.log
+
+# علامة تطبيق منشور (أداة النشر) وبيانات مساحة العمل
+.wbapp_*.genie
+.workbuddy/

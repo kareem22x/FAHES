@@ -2,11 +2,18 @@
   "expo": {
     "name": "فاحص",
     "slug": "fahes",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "fahes",
     "userInterfaceStyle": "light",
+    "runtimeVersion": "1.0.4",
+    "updates": {
+      "url": "https://fahes-gray.vercel.app/api/updates",
+      "enabled": true,
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
+    },
     "ios": {
       "icon": "./assets/expo.icon",
       "bundleIdentifier": "com.fahes.app",
@@ -35,7 +42,7 @@
         "CAMERA",
         "POST_NOTIFICATIONS"
       ],
-      "versionCode": 4
+      "versionCode": 5
     },
     "web": {
       "output": "static",

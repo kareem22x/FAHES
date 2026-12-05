@@ -366,14 +366,23 @@ export default function SignInScreen() {
           ]}
         >
           <Text style={[styles.rolesTitle, { color: t.colors.text, fontFamily: t.font.bold }]}>
-            دخول واحد — واجهتان
+            جديد على فاحص؟
           </Text>
           <Text style={[styles.rolesBody, { color: t.colors.textMuted, fontFamily: t.font.regular }]}>
-            بعد الدخول يتعرّف التطبيق على دور حسابك ويفتح واجهته:{' '}
-            <Text style={{ fontFamily: t.font.semibold }}>العميل</Text> يرى الحجز وطلباته ودفعه،
-            و<Text style={{ fontFamily: t.font.semibold }}>الفاحص المعتمد</Text> يرى مهام الميدان
-            ومحفظته. لا تختار الدور بنفسك — الصلاحية تُقرأ من الخادم.
+            أنشئ حسابًا واختر نوعه: <Text style={{ fontFamily: t.font.semibold }}>عميل</Text> يحجز
+            ويفحص، أو <Text style={{ fontFamily: t.font.semibold }}>فاحص</Text> يقدّم استمارة الانضمام
+            ويستلم مهام الميدان بعد الاعتماد.
           </Text>
+          <Pressable
+            accessibilityRole="link"
+            accessibilityLabel="إنشاء حساب جديد"
+            onPress={() => router.push('/register')}
+            style={styles.registerLink}
+          >
+            <Text style={[styles.registerText, { color: t.colors.accent, fontFamily: t.font.bold }]}>
+              إنشاء حساب جديد
+            </Text>
+          </Pressable>
         </View>
 
         <Text style={[styles.footnote, { color: t.colors.textMuted, fontFamily: t.font.regular }]}>
@@ -439,5 +448,7 @@ const styles = StyleSheet.create({
   roles: { borderWidth: 1 },
   rolesTitle: { fontSize: 13.5 },
   rolesBody: { fontSize: 12.5, lineHeight: 21, marginTop: 6 },
+  registerLink: { minHeight: 44, justifyContent: 'center', marginTop: 4 },
+  registerText: { fontSize: 14 },
   footnote: { fontSize: 12.5, lineHeight: 20, textAlign: 'center', marginTop: 24 },
 })

@@ -60,6 +60,7 @@ import { StyleSheet } from 'react-native'
 
 import { SideDrawer, SideDrawerProvider } from '@/components/navigation/side-drawer'
 import { SideDrawerMenu } from '@/components/navigation/side-drawer-menu'
+import { UpdateBanner } from '@/components/ui/update-banner'
 import { AppAuthProvider, useSession } from '@/lib/auth'
 import { assertEnv } from '@/lib/env'
 import { RoleProvider } from '@/lib/role'
@@ -127,8 +128,17 @@ function AppShell() {
           }}
         >
           <Stack.Screen name="sign-in" options={{ animation: 'fade' }} />
+          <Stack.Screen name="register" options={{ animation: 'slide_from_left' }} />
+          {/*
+            `apply-inspector` شاشة جذر لا تبويب: من اختار «فاحص» عند التسجيل
+            يُقاد إليها قبل أن يصير له تبويب مهام أصلًا. ولو كانت تبويبًا لظهر
+            في الشريط لقوافل لا تراها — والتبويب يُخفى بـ`href: null` ولا يُمنع.
+          */}
+          <Stack.Screen name="apply-inspector" options={{ animation: 'slide_from_left' }} />
           <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
         </Stack>
+        {/* شريط التحديث فوق كل الشاشات: التحديث يخصّ التطبيق لا شاشة بعينها. */}
+        <UpdateBanner />
         <SideDrawer>
           {/*
             ⚠️ محتوى القائمة يُرسم **بعد الجلسة فقط**.

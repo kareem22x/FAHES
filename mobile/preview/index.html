@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>محاكي فاحص</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #eef3fb;
+        --panel: #ffffff;
+        --ink: #0f172a;
+        --muted: #5b6b84;
+        --line: #d8e1f0;
+        --accent: #2563eb;
+        --accent-soft: #e8efff;
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        font-family: 'Alexandria', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        background:
+          radial-gradient(1200px 600px at 80% -10%, #dfe9fb 0%, transparent 60%),
+          var(--bg);
+        color: var(--ink);
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+      }
+
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        padding: 14px 22px;
+        border-bottom: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.82);
+        backdrop-filter: blur(10px);
+        position: sticky;
+        top: 0;
+        z-index: 10;
+      }
+      .brand { display: flex; align-items: center; gap: 10px; }
+      .brand b { font-size: 17px; font-weight: 700; letter-spacing: 0; }
+      .brand span { font-size: 12px; color: var(--muted); }
+      .dot {
+        width: 9px; height: 9px; border-radius: 50%;
+        background: #16a34a; box-shadow: 0 0 0 4px #16a34a22;
+      }
+
+      .devices { display: flex; gap: 6px; flex-wrap: wrap; }
+      .devices button {
+        font-family: inherit;
+        font-size: 12.5px;
+        padding: 8px 12px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: var(--panel);
+        color: var(--muted);
+        cursor: pointer;
+        min-height: 36px;
+        transition: background 0.15s, color 0.15s, border-color 0.15s;
+      }
+      .devices button:hover { border-color: #b9c9e6; color: var(--ink); }
+      .devices button[aria-pressed='true'] {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+        font-weight: 600;
+      }
+
+      main {
+        flex: 1;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 300px;
+        gap: 22px;
+        padding: 22px;
+        align-items: start;
+      }
+      @media (max-width: 900px) {
+        main { grid-template-columns: minmax(0, 1fr); }
+        aside { order: 2; }
+      }
+
+      .stage {
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        min-height: 60vh;
+      }
+
+      .device {
+        position: relative;
+        background: #0b1220;
+        border-radius: 44px;
+        padding: 12px;
+        box-shadow:
+          0 30px 60px -24px rgba(15, 23, 42, 0.45),
+          0 0 0 1px #0b122033;
+        transform-origin: top center;
+      }
+      .device.tablet { border-radius: 28px; padding: 14px; }
+      .device.desktop { border-radius: 14px; padding: 10px; background: #1e293b; }
+
+      .screen {
+        position: relative;
+        background: #f5f8fd;
+        border-radius: 34px;
+        overflow: hidden;
+      }
+      .device.tablet .screen { border-radius: 18px; }
+      .device.desktop .screen { border-radius: 8px; }
+
+      .screen iframe {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border: 0;
+        background: #f5f8fd;
+      }
+
+      .notch {
+        position: absolute;
+        top: 8px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 96px;
+        height: 22px;
+        border-radius: 999px;
+        background: #0b1220;
+        z-index: 2;
+        pointer-events: none;
+      }
+      .device.tablet .notch, .device.desktop .notch { display: none; }
+
+      .loading {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        font-size: 13px;
+        color: var(--muted);
+        background: #f5f8fd;
+        z-index: 1;
+        transition: opacity 0.25s;
+      }
+      .loading[hidden] { display: none; }
+
+      aside {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 18px;
+        position: sticky;
+        top: 86px;
+      }
+      aside h2 {
+        margin: 0 0 10px;
+        font-size: 14px;
+        font-weight: 700;
+      }
+      aside p {
+        margin: 0 0 12px;
+        font-size: 12.5px;
+        line-height: 1.85;
+        color: var(--muted);
+      }
+      .meta {
+        display: grid;
+        gap: 8px;
+        margin: 14px 0 0;
+        font-size: 12px;
+      }
+      .meta div {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 7px 10px;
+        border-radius: 9px;
+        background: #f6f9fe;
+      }
+      .meta dt { color: var(--muted); margin: 0; }
+      .meta dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 600; }
+
+      .actions { display: grid; gap: 8px; margin-top: 16px; }
+      .actions a {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 42px;
+        border-radius: 11px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        color: var(--accent);
+        background: var(--accent-soft);
+        border: 1px solid #cfe0ff;
+      }
+      .actions a:hover { background: #dbe8ff; }
+      .actions a.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+      .actions a.primary:hover { background: #1d4fd8; }
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 11px;
+        background: #eef2f9;
+        padding: 1px 5px;
+        border-radius: 5px;
+        direction: ltr;
+        display: inline-block;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <span class="dot" aria-hidden="true"></span>
+        <div>
+          <b>محاكي فاحص</b>
+          <div><span id="hint">معاينة التطبيق على مقاسات الأجهزة الحقيقية</span></div>
+        </div>
+      </div>
+      <div class="devices" id="devices" role="group" aria-label="اختيار الجهاز"></div>
+    </header>
+
+    <main>
+      <div class="stage">
+        <div class="device" id="device">
+          <div class="notch" aria-hidden="true"></div>
+          <div class="screen" id="screen">
+            <div class="loading" id="loading">جارٍ تحميل التطبيق…</div>
+            <iframe id="frame" src="/" title="تطبيق فاحص" loading="eager"></iframe>
+          </div>
+        </div>
+      </div>
+
+      <aside>
+        <h2>ما الذي تراه</h2>
+        <p>
+          نفس ملفات النسخة المنشورة، تُقدَّم محليًّا من <code>mobile/dist</code>.
+          بدّل الجهاز من الشريط الأعلى، والتفاعل داخل الإطار كأنه جوال حقيقي.
+        </p>
+
+        <dl class="meta">
+          <div><dt>الجهاز</dt><dd id="m-device">—</dd></div>
+          <div><dt>المقاس</dt><dd id="m-size">—</dd></div>
+          <div><dt>المنفذ</dt><dd id="m-port">—</dd></div>
+        </dl>
+
+        <div class="actions">
+          <a class="primary" id="open-tab" href="/" target="_blank" rel="noreferrer">
+            فتح التطبيق بملء الشاشة
+          </a>
+          <a href="/sign-in" target="_blank" rel="noreferrer">شاشة الدخول</a>
+          <a
+            href="https://wbapp-bx2hi6q7hvbzoa6cq980hg.apps.workbuddy.host/?sharecode=OTBME7SERD"
+            target="_blank"
+            rel="noreferrer"
+            >النسخة المنشورة على الإنترنت</a
+          >
+          <a id="reload" href="#">إعادة تحميل الإطار</a>
+        </div>
+      </aside>
+    </main>
+
+    <script>
+      const PRESETS = [
+        { id: 'galaxy', label: 'Galaxy · 360', w: 360, h: 800, kind: 'phone' },
+        { id: 'iphone', label: 'iPhone 15 · 390', w: 390, h: 844, kind: 'phone' },
+        { id: 'promax', label: 'Pro Max · 430', w: 430, h: 932, kind: 'phone' },
+        { id: 'ipad', label: 'iPad · 768', w: 768, h: 1024, kind: 'tablet' },
+        { id: 'desktop', label: 'سطح المكتب · 1440', w: 1440, h: 900, kind: 'desktop' },
+      ];
+
+      const devicesEl = document.getElementById('devices');
+      const deviceEl = document.getElementById('device');
+      const screenEl = document.getElementById('screen');
+      const frameEl = document.getElementById('frame');
+      const loadingEl = document.getElementById('loading');
+      const openTab = document.getElementById('open-tab');
+
+      let current = PRESETS[1];
+
+      function render() {
+        devicesEl.innerHTML = '';
+        for (const preset of PRESETS) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.textContent = preset.label;
+          button.setAttribute('aria-pressed', String(preset.id === current.id));
+          button.addEventListener('click', () => select(preset));
+          devicesEl.appendChild(button);
+        }
+      }
+
+      function select(preset) {
+        current = preset;
+        deviceEl.className = 'device' + (preset.kind === 'phone' ? '' : ' ' + preset.kind);
+        screenEl.style.width = preset.w + 'px';
+        screenEl.style.height = preset.h + 'px';
+        document.getElementById('m-device').textContent =
+          preset.kind === 'phone' ? 'جوال' : preset.kind === 'tablet' ? 'لوحي' : 'متصفح';
+        document.getElementById('m-size').textContent = preset.w + ' × ' + preset.h;
+        render();
+        fit();
+      }
+
+      /** Shrink the bezel only when it cannot fit the viewport — never upscale. */
+      function fit() {
+        const available = window.innerHeight - deviceEl.getBoundingClientRect().top - 32;
+        const chrome = current.kind === 'phone' ? 24 : 28;
+        const scale = Math.min(1, available / (current.h + chrome));
+        deviceEl.style.transform = scale < 0.999 ? 'scale(' + scale.toFixed(3) + ')' : 'none';
+        deviceEl.style.marginBottom = scale < 0.999 ? -((current.h + chrome) * (1 - scale)) + 'px' : '0';
+      }
+
+      frameEl.addEventListener('load', () => {
+        loadingEl.hidden = true;
+      });
+
+      document.getElementById('reload').addEventListener('click', (event) => {
+        event.preventDefault();
+        loadingEl.hidden = false;
+        frameEl.src = frameEl.src;
+      });
+
+      openTab.href = '/';
+      document.getElementById('m-port').textContent = location.port || '80';
+      window.addEventListener('resize', fit);
+      select(PRESETS[1]);
+    </script>
+  </body>
+</html>

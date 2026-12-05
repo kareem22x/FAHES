@@ -2,6 +2,7 @@ import Constants from 'expo-constants'
 import { AlertTriangle, BadgeCheck, LogOut, Phone, ShieldCheck, User } from 'lucide-react-native'
 import { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
+import { useRouter } from 'expo-router'
 
 import { Card, Divider } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -10,6 +11,7 @@ import { AppText } from '@/components/ui/text'
 import { SurfacePicker } from '@/components/role/surface-picker'
 import { useSession } from '@/lib/auth'
 import { ROLE_LABEL, SURFACE_LABEL } from '@/lib/capabilities'
+import { runningUpdateId } from '@/lib/ota'
 import { useRole } from '@/lib/role'
 import { isRTLEffective } from '@/lib/rtl'
 import { useTheme } from '@/theme'
@@ -27,11 +29,15 @@ import { useTheme } from '@/theme'
 
 export default function AccountScreen() {
   const t = useTheme()
+  const router = useRouter()
   const { displayName, phone, userId, signOut } = useSession()
   const { me, capabilities, degraded, error: roleError, refresh } = useRole()
   const [busy, setBusy] = useState(false)
 
   const version = Constants.expoConfig?.version ?? '1.0.0'
+  const inspectorStatus = me?.inspectorStatus ?? 'none'
+  /** معرّف حزمة التحديث العاملة — `null` في نسخة التطوير أو قبل أول تحديث. */
+  const updateId = runningUpdateId()
 
   const handleSignOut = async () => {
     setBusy(true)
@@ -128,6 +134,51 @@ export default function AccountScreen() {
         </View>
       </Card>
 
+      {/*
+        ── الانضمام كفاحص ──────────────────────────────────────────────────
+        يظهر للعميل وحده: من هو فاحص أصلًا لا يحتاج دعوة، والمالك يدير الاعتماد
+        من لوحة الإدارة. والحالة `pending` تُعرض كخبر لا كزرّ — الضغط على
+        «قدّم» ثانيةً يردّ 409 من الخادم، والزرّ الذي يفشل دائمًا أسوأ من غيابه.
+      */}
+      {inspectorStatus === 'none' || inspectorStatus === 'rejected' ? (
+        <Card style={{ marginTop: t.space[5] }}>
+          <View style={{ padding: t.space[4], gap: t.space[2] }}>
+            <AppText variant="label" weight="bold">
+              هل تعمل في فحص السيارات؟
+            </AppText>
+            <AppText variant="caption" style={{ lineHeight: 20 }}>
+              قدّم طلب انضمام كفاحص ميداني. تُراجع الاستمارة، وبعد الاعتماد تُفتح لك واجهة
+              المهام والمحفظة.
+            </AppText>
+            {inspectorStatus === 'rejected' ? (
+              <AppText variant="caption" tone="warning">
+                طلبك السابق لم يُعتمد. يمكنك تعديل البيانات وإعادة التقديم.
+              </AppText>
+            ) : null}
+            <Button
+              label="تقديم طلب الانضمام"
+              variant="secondary"
+              size="sm"
+              onPress={() => router.push('/apply-inspector')}
+            />
+          </View>
+        </Card>
+      ) : null}
+
+      {inspectorStatus === 'pending' ? (
+        <Card style={{ marginTop: t.space[5] }}>
+          <View style={{ padding: t.space[4], gap: t.space[2] }}>
+            <AppText variant="label" weight="bold">
+              طلب الانضمام قيد المراجعة
+            </AppText>
+            <AppText variant="caption" style={{ lineHeight: 20 }}>
+              وصل طلبك إلى فريق الاعتماد. ستُفتح واجهة الفاحص بعد الموافقة وتصلك رسالة في
+              التنبيهات.
+            </AppText>
+          </View>
+        </Card>
+      ) : null}
+
       <View style={{ marginTop: t.space[6] }}>
         <Button
           label="تسجيل الخروج"
@@ -140,6 +191,8 @@ export default function AccountScreen() {
 
       <AppText variant="caption" align="center" style={{ marginTop: t.space[6] }}>
         فاحص · الإصدار {version}
+        {/* معرّف التحديث يجعل «هل وصلتني النسخة الجديدة؟» سؤالًا له جواب. */}
+        {updateId ? ` · تحديث ${updateId.slice(0, 8)}` : ''}
       </AppText>
 
       {/*
