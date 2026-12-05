@@ -1,4 +1,5 @@
 import type { JobOffer } from './types'
+import { moneyText } from '@/lib/money'
 
 /**
  * The three signals an inspector actually feels: sound, haptics, and a system
@@ -99,7 +100,10 @@ export async function showOfferNotification(offer: JobOffer): Promise<void> {
       vibrate?: number[]
       actions?: ReadonlyArray<{ action: string; title: string }>
     } = {
-      body: `${offer.vehicle.make} ${offer.vehicle.model} · ${offer.distanceKm} كم · ${offer.price} ر.س`,
+      // ⚠️ إشعار النظام لا يرسم SVG — فالشكل النصّي هنا هو الصواب لا تنازل.
+      // و`moneyText` تُنسّق الرقم أيضًا؛ كان `${offer.price}` يطبع `1500`
+      // بلا فاصلة آلاف في إشعار يظهر على شاشة القفل.
+      body: `${offer.vehicle.make} ${offer.vehicle.model} · ${offer.distanceKm} كم · ${moneyText(offer.price)}`,
       icon: '/icons/icon-192.png',
       badge: '/icons/icon-192.png',
       dir: 'rtl',

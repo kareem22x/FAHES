@@ -2,10 +2,11 @@ import { CalendarClock, MapPin } from 'lucide-react-native'
 import { StyleSheet, View } from 'react-native'
 
 import { Card } from '@/components/ui/card'
+import { Price } from '@/components/ui/riyal'
 import { AppText } from '@/components/ui/text'
 import { StatusBadge } from '@/components/status-badge'
 import { acceptedOffer, vehicleLabel, type CustomerRequest } from '@/lib/types'
-import { formatArabicDate, formatPrice, paymentStatusLabel } from '@/lib/status'
+import { formatArabicDate, paymentStatusLabel } from '@/lib/status'
 import { useTheme } from '@/theme'
 
 /**
@@ -72,9 +73,7 @@ export function RequestCard({ request, onPress }: { request: CustomerRequest; on
           >
             <View>
               <AppText variant="caption">{offer ? 'سعر الفحص' : 'المدفوع'}</AppText>
-              <AppText variant="body" weight="bold" style={{ marginTop: 2 }}>
-                {formatPrice(offer?.price ?? request.paymentAmount)}
-              </AppText>
+              <Price amount={offer?.price ?? request.paymentAmount} size={15.5} weight="bold" style={{ marginTop: 2 }} />
             </View>
 
             <View style={{ alignItems: 'flex-end' }}>

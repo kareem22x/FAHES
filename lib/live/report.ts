@@ -1,4 +1,5 @@
 import { CHECKLIST_ITEMS, formatSAR } from './data'
+import { riyalSvgMarkup } from '@/lib/riyal-svg'
 import { STATUS_META } from './state-machine'
 import type { LiveRequest } from './types'
 
@@ -69,6 +70,10 @@ export function downloadInspectionReport(request: LiveRequest): void {
   li.done { background: #f0fbf5; border-color: #cdeedd; color: #0f7a55; }
   li.todo { color: #64748b; }
   .price { display: flex; justify-content: space-between; border-top: 1px solid #eef3f9; margin-top: 24px; padding-top: 16px; font-weight: 700; }
+  /* الرمز عن يسار المبلغ في كل اللغات (قاعدة البنك المركزي الأولى) — واتجاه
+     الحاوية LTR يمنع محرّك الاتجاهين من قلب الترتيب داخل نصّ عربي. */
+  .price-value { display: inline-flex; align-items: baseline; direction: ltr; white-space: nowrap; }
+  .amount { font-variant-numeric: tabular-nums; }
   .photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   figure { margin: 0; }
   figure img { width: 100%; border-radius: 12px; aspect-ratio: 4/3; object-fit: cover; border: 1px solid #e2eaf4; }
@@ -104,7 +109,7 @@ export function downloadInspectionReport(request: LiveRequest): void {
     <h2>الصور المرفقة</h2>
     <div class="photos">${photos}</div>
 
-    <div class="price"><span>المبلغ</span><span>${formatSAR(request.price)} ر.س</span></div>
+    <div class="price"><span>المبلغ</span><span class="price-value">${riyalSvgMarkup({ size: '0.95em' })}<span class="amount">${formatSAR(request.price)}</span></span></div>
     <footer>هذا الملف ملخص للعرض التجريبي ولا يُعد تقريرًا فنيًا معتمدًا. صادر من منصة فاحص.</footer>
   </main>
 </body>

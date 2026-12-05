@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from 'motion/react'
 import { Check, MapPin, Navigation, Wallet, X } from 'lucide-react'
+import { Price } from '@/components/ui/saudi-riyal'
 import { useClock } from '@/lib/live/clock'
 import { OFFER_TTL_MS } from '@/lib/live/data'
 import { useLive } from '@/lib/live/live-provider'
@@ -87,7 +88,7 @@ export function OfferModal() {
               <div>
                 <Wallet size={14} aria-hidden="true" />
                 <span>قيمة الطلب</span>
-                <strong>{formatSAR(offer.price)} ر.س</strong>
+                <strong><Price amount={offer.price} /></strong>
               </div>
               <div className="live-offer-meta-wide">
                 <MapPin size={14} aria-hidden="true" />

@@ -1,6 +1,7 @@
 'use client'
 
 import { Award, Camera, Check, Medal, ShieldCheck, Zap } from 'lucide-react'
+import { Price } from '@/components/ui/saudi-riyal'
 import type { BadgeKey, FieldAnalytics, InspectorBadge, WalletSummary } from '@/lib/field/types'
 import { QrCode } from './qr-code'
 
@@ -164,8 +165,13 @@ export function FieldWallet({
   onRequestPayout: () => void
   requesting: boolean
 }) {
-  const currency = (value: number) =>
-    `${new Intl.NumberFormat('ar-SA', { maximumFractionDigits: 2 }).format(value)} ر.س`
+  /**
+   * ⚠️ لا دالّة `currency()` هنا.
+   *
+   * كانت تُعيد `"1,000 ر.س"` كنصّ، ثم يُضاف إليها `<small>ر.س</small>` في
+   * سطر الرصيد ⇒ **«1,000 ر.س ر.س»** — عملة مكرّرة، بلا خطأ. والرمز الآن
+   * يُرسم بـ`<Price>` مرّة واحدة في كل موضع.
+   */
 
   return (
     <section className="inspector-requests-section" aria-label="المحفظة والمستحقات">
@@ -178,12 +184,12 @@ export function FieldWallet({
 
       <div className="field-wallet-hero">
         <span>صافي الرصيد</span>
-        <strong>{currency(wallet.netBalance)} <small>ر.س</small></strong>
+        <strong><Price amount={wallet.netBalance} /></strong>
         <div className="field-wallet-split">
-          <div><span>متاح للتحويل</span><strong>{currency(wallet.availableBalance)}</strong></div>
-          <div><span>قيد التسوية</span><strong>{currency(wallet.pendingBalance)}</strong></div>
-          <div><span>مطلوب تحويله</span><strong>{currency(wallet.requestedBalance)}</strong></div>
-          <div><span>إجمالي مدى الحياة</span><strong>{currency(wallet.lifetimeTotal)}</strong></div>
+          <div><span>متاح للتحويل</span><strong><Price amount={wallet.availableBalance} /></strong></div>
+          <div><span>قيد التسوية</span><strong><Price amount={wallet.pendingBalance} /></strong></div>
+          <div><span>مطلوب تحويله</span><strong><Price amount={wallet.requestedBalance} /></strong></div>
+          <div><span>إجمالي مدى الحياة</span><strong><Price amount={wallet.lifetimeTotal} /></strong></div>
         </div>
       </div>
 
@@ -218,7 +224,7 @@ export function FieldWallet({
                   </small>
                 </div>
                 <div style={{ display: 'grid', justifyItems: 'end', gap: 5 }}>
-                  <span className="field-ledger-amount">{currency(entry.amount)}</span>
+                  <span className="field-ledger-amount"><Price amount={entry.amount} /></span>
                   <span className={`field-status-tag ${status.className}`}>{status.label}</span>
                 </div>
               </div>

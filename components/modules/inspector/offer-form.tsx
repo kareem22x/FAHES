@@ -4,6 +4,8 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { LoaderCircle, Send } from 'lucide-react'
 
+import { SaudiRiyalSymbol } from '@/components/ui/saudi-riyal'
+
 export function InspectorOfferForm({ inspectionId }: { inspectionId: string }) {
   const router = useRouter()
   const [price, setPrice] = useState('')
@@ -69,7 +71,7 @@ export function InspectorOfferForm({ inspectionId }: { inspectionId: string }) {
             onChange={(event) => setPrice(event.target.value)}
             placeholder="مثال: 250"
           />
-          <span>ر.س</span>
+          <SaudiRiyalSymbol size="1em" title="ريال سعودي" />
         </span>
       </label>
       <label>

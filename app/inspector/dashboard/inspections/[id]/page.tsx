@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { ArrowRight, CarFront, Clock3, MapPin, Navigation } from 'lucide-react'
 import { InspectorOfferForm } from '@/components/modules/inspector/offer-form'
 import { InspectorWorkflow } from '@/components/modules/inspector/workflow'
+import { Price } from '@/components/ui/saudi-riyal'
 import { requireRoles } from '@/lib/auth'
 import { getInspectorInspection } from '@/lib/inspection-store'
 import { getUserById } from '@/lib/user-store'
@@ -24,7 +25,6 @@ export default async function InspectorInspectionPage({
 
   const isAssigned = inspection.assignedInspectorId === session.sub
   const dateFormat = new Intl.DateTimeFormat('ar-SA', { dateStyle: 'full', timeStyle: 'short' })
-  const currency = new Intl.NumberFormat('ar-SA')
   const mapSearchUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${inspection.city} ${inspection.district} ${inspection.address}`)}`
 
   return (
@@ -88,7 +88,7 @@ export default async function InspectorInspectionPage({
                 <section className="inspector-detail-card inspector-offer-panel">
                   <div><span className="inspector-section-kicker"><Navigation size={14} /> تقديم عرض</span><h2>حدّد سعرك للعميل</h2><p>راجع نوع الفحص والموقع والموعد قبل إرسال عرضك.</p></div>
                   {inspection.myOffer ? (
-                    <div className="inspector-offer-submitted">عرضك الحالي <strong>{currency.format(inspection.myOffer.price)} ر.س</strong> · بانتظار رد العميل</div>
+                    <div className="inspector-offer-submitted">عرضك الحالي <strong><Price amount={inspection.myOffer.price} /></strong> · بانتظار رد العميل</div>
                   ) : user?.inspectorProfile?.isOnline ? (
                     <InspectorOfferForm inspectionId={inspection.id} />
                   ) : (
@@ -104,7 +104,7 @@ export default async function InspectorInspectionPage({
                 <h2>ملخص الفحص</h2>
                 <div className="inspector-detail-summary-row"><span>حالة الطلب</span><strong>{isAssigned ? 'مسند إليك' : 'مفتوح للعروض'}</strong></div>
                 <div className="inspector-detail-summary-row"><span>نوع الفحص</span><strong>{inspection.services.join('، ')}</strong></div>
-                {inspection.myOffer && <div className="inspector-detail-summary-row"><span>{isAssigned ? 'السعر المقبول' : 'عرضك'}</span><strong>{currency.format(inspection.myOffer.price)} ر.س</strong></div>}
+                {inspection.myOffer && <div className="inspector-detail-summary-row"><span>{isAssigned ? 'السعر المقبول' : 'عرضك'}</span><strong><Price amount={inspection.myOffer.price} /></strong></div>}
                 <div className="inspector-detail-privacy">اسم العميل ورقم جواله غير معروضين. تواصل العميل متاح بعد استكمال إعدادات المنصة.</div>
               </section>
             </aside>

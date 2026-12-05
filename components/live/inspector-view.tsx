@@ -13,6 +13,7 @@ import {
   XCircle,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { Price } from '@/components/ui/saudi-riyal'
 import {
   CHECKLIST_ITEMS,
   SELF_INSPECTOR,
@@ -194,7 +195,7 @@ function FinishedJob({ request }: { request: LiveRequest }) {
         </div>
         <div>
           <span>قيمة الطلب</span>
-          <strong>{formatSAR(request.price)} ر.س</strong>
+          <strong><Price amount={request.price} /></strong>
         </div>
         <div>
           <span>المركبة</span>

@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native'
 
 import { Button } from '@/components/ui/button'
 import { Card, Divider } from '@/components/ui/card'
+import { Price } from '@/components/ui/riyal'
 import { Screen } from '@/components/ui/screen'
 import { EmptyState, ErrorState, SkeletonList } from '@/components/ui/states'
 import { AppText } from '@/components/ui/text'
@@ -125,12 +126,21 @@ export default function WalletScreen() {
       <Card accent style={{ marginTop: t.space[5] }}>
         <View style={{ padding: t.space[5] }}>
           <AppText variant="caption">صافي الرصيد</AppText>
-          <AppText variant="display" weight="heavy" style={{ marginTop: t.space[1] }}>
-            {formatPrice(wallet?.netBalance ?? 0)}
-          </AppText>
-          <AppText variant="caption" style={{ marginTop: t.space[2] }}>
-            {formatPrice(wallet?.availableBalance ?? 0)} متاح للتحويل
-          </AppText>
+          {/*
+            الرمز يُرسم متجهًا (`<Price>`) لا نصًّا: «ر.س» في بطاقة البطل تبدو
+            كاختصار إداري، والرمز الرسمي هو ما يطلب دليل البنك المركزي اعتماده
+            في التطبيقات والمتاجر.
+          */}
+          <Price amount={wallet?.netBalance ?? 0} size={30} weight="heavy" style={{ marginTop: t.space[1] }} />
+          {/*
+            ⚠️ `Price` مكوّن عرضي (View) لا يُوضع داخل `<AppText>` — React
+            Native لا يسمح بـView داخل Text. فالسطر صفٌّ مستقلّ: المبلغ ثم
+            التسمية، وترتيبهما يعكسه اتجاه العربية تلقائيًّا.
+          */}
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, marginTop: t.space[2] }}>
+            <Price amount={wallet?.availableBalance ?? 0} size={12} weight="medium" tone="muted" />
+            <AppText variant="caption">متاح للتحويل</AppText>
+          </View>
         </View>
       </Card>
 

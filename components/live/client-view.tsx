@@ -1,6 +1,7 @@
 'use client'
 
 import { ArrowLeft, ArrowUp, MapPin, Navigation, Star } from 'lucide-react'
+import { Price } from '@/components/ui/saudi-riyal'
 import { useClock } from '@/lib/live/clock'
 import { formatCountdown, formatSAR, packageById } from '@/lib/live/data'
 import { useLive } from '@/lib/live/live-provider'
@@ -121,7 +122,7 @@ export function ClientView() {
           </span>
           <span className="live-fab-copy">
             <b>اطلب فاحصًا الآن</b>
-            <small>فحص شامل · {formatSAR(selected.price)} ر.س</small>
+            <small>فحص شامل · <Price amount={selected.price} /></small>
           </span>
           <ArrowLeft size={17} aria-hidden="true" />
         </button>

@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { Price } from '@/components/ui/saudi-riyal'
 import { useClock } from '@/lib/live/clock'
 import {
   CHECKLIST_ITEMS,
@@ -86,7 +87,7 @@ export function ActiveJob({
         </div>
         <span className="live-job-fee">
           <small>قيمة الطلب</small>
-          <b>{formatSAR(request.price)} ر.س</b>
+          <b><Price amount={request.price} /></b>
         </span>
       </div>
 

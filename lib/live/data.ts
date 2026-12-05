@@ -7,15 +7,29 @@ import type {
   PhotoSlot,
   Vehicle,
 } from './types'
+import { formatAmount } from '@/lib/money'
 
 /* ==========================================================================
    Money, clock, geography — the small pure helpers every surface shares
    ========================================================================== */
 
-const AR_NUMBER = new Intl.NumberFormat('ar-SA')
-
+/**
+ * المبلغ — يُفوَّض إلى `lib/money.ts` ولا يُنسَّق هنا.
+ *
+ * 🩸 كان هذا السطر `new Intl.NumberFormat('ar-SA')` أي **أرقامًا هندية**
+ * (`١٬٢٣٤٫٥`)، بينما `formatArabicNumber` في `lib/inspection-status.ts`
+ * يعطي **أرقامًا لاتينية** (`1,234.5`). فالمبلغ الواحد كان يظهر بشكلين في
+ * شاشتين — بلا خطأ ولا اختبار يكشفه.
+ *
+ * وصيغة واحدة ضرورية الآن أكثر من قبل: رمز الريال الجديد رمزٌ عربيّ الشكل
+ * يقف على خط أساس الأرقام، و`ar-SA` تفصل الآلاف بـ`٬` فتبدو الأرقام كأنها
+ * من نظام كتابة آخر. الشكل المعتمد في السوق: أرقام لاتينية وفاصلة `,`.
+ *
+ * ⚠️ هذه الدالة تُعيد **الرقم وحده** بلا رمز. الرمز يُرسم بـ`<Price>` في
+ * الواجهة، أو `riyalSvgMarkup()` في تقرير HTML. ولا تُضِف `ر.س` هنا.
+ */
 export function formatSAR(value: number): string {
-  return AR_NUMBER.format(value)
+  return formatAmount(value)
 }
 
 /** `mm:ss`, clamped at zero. Used by the ETA and the 20-second offer ring. */

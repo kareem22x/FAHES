@@ -14,9 +14,10 @@ import {
   Wallet,
 } from 'lucide-react'
 import { MoyasarCheckout } from '@/components/modules/customer/moyasar-checkout'
+import { Price } from '@/components/ui/saudi-riyal'
 import { requireRoles } from '@/lib/auth'
 import { getCustomerRequests } from '@/lib/customer-data'
-import { formatArabicDate, formatArabicNumber } from '@/lib/inspection-status'
+import { formatArabicDate } from '@/lib/inspection-status'
 import {
   PAYMENT_CURRENCY,
   paymentMethodLabel,
@@ -145,7 +146,7 @@ export default async function PayInspectionPage({
           <div className="pay-total">
             <span>المبلغ المستحق</span>
             <strong>
-              {offer ? formatArabicNumber(offer.price) : '—'} <small>ر.س</small>
+              {offer ? <Price amount={offer.price} /> : '—'}
             </strong>
           </div>
 
@@ -158,7 +159,7 @@ export default async function PayInspectionPage({
               {order.paymentAmount !== null && (
                 <li>
                   <span>المبلغ المدفوع</span>
-                  <strong>{formatArabicNumber(order.paymentAmount)} ر.س</strong>
+                  <strong><Price amount={order.paymentAmount} /></strong>
                 </li>
               )}
               {order.paymentMethod && (

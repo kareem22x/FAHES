@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react'
 import { ArrowLeft, CarFront, Check, Clock3, ScanLine, ShieldCheck, Sparkles } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { Price } from '@/components/ui/saudi-riyal'
 import {
   PACKAGES,
   VEHICLE_MAKES,
@@ -81,8 +82,7 @@ export function BookingPanel() {
 
               <strong className="live-package-name">{pkg.name}</strong>
               <span className="live-package-price">
-                <b>{formatSAR(pkg.price)}</b>
-                <small>ر.س</small>
+                <b><Price amount={pkg.price} /></b>
               </span>
               <span className="live-package-meta">
                 <Clock3 size={11} aria-hidden="true" />
@@ -186,7 +186,7 @@ export function BookingPanel() {
           <ArrowLeft size={16} aria-hidden="true" />
         </span>
         <span className="live-cta-price">
-          {formatSAR(selected.price)} <small>ر.س</small>
+          <Price amount={selected.price} />
         </span>
       </button>
 

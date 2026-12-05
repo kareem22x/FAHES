@@ -16,6 +16,7 @@ import {
   XCircle,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { Price } from '@/components/ui/saudi-riyal'
 import { CHECKLIST_ITEMS, formatCountdown, formatSAR } from '@/lib/live/data'
 import { useLive } from '@/lib/live/live-provider'
 import { downloadInspectionReport } from '@/lib/live/report'
@@ -246,7 +247,7 @@ function CompletedPanel({ request }: { request: LiveRequest }) {
         </div>
         <div>
           <span>المبلغ المدفوع</span>
-          <strong>{formatSAR(request.price)} ر.س</strong>
+          <strong><Price amount={request.price} /></strong>
         </div>
         <div>
           <span>الفاحص</span>
@@ -333,7 +334,7 @@ export function TrackerPanel({ request, now }: { request: LiveRequest; now: numb
 
       <div className="live-tracker-price">
         <span>{request.packageName}</span>
-        <b>{formatSAR(request.price)} ر.س</b>
+        <b><Price amount={request.price} /></b>
       </div>
 
       <StatusRail request={request} />

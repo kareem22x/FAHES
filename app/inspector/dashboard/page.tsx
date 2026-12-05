@@ -19,6 +19,7 @@ import {
 import { InspectorShell } from '@/components/modules/inspector/inspector-shell'
 import { InspectorOfferForm } from '@/components/modules/inspector/offer-form'
 import { InspectorProfileSettings } from '@/components/modules/inspector/profile-settings'
+import { Price } from '@/components/ui/saudi-riyal'
 import { SUPPORTED_CITIES } from '@/lib/locations/saudi-cities'
 import { requireRoles } from '@/lib/auth'
 import { countUnreadNotifications, listNotifications } from '@/lib/notifications/store'
@@ -194,7 +195,7 @@ export default async function InspectorDashboardPage() {
                       <div className="inspector-request-actions">
                         <Link href={`/inspector/dashboard/inspections/${encodeURIComponent(request.id)}`} className="inspector-details-link">عرض الطلب <ArrowLeft size={15} /></Link>
                         {request.myOffer ? (
-                          <div className="inspector-offer-submitted"><Check size={15} /> عرضك <strong>{currency.format(request.myOffer.price)} ر.س</strong> بانتظار رد العميل</div>
+                          <div className="inspector-offer-submitted"><Check size={15} /> عرضك <strong><Price amount={request.myOffer.price} /></strong> بانتظار رد العميل</div>
                         ) : isOnline ? (
                           <InspectorOfferForm inspectionId={request.id} />
                         ) : (
@@ -227,7 +228,7 @@ export default async function InspectorDashboardPage() {
                         <div><span className="inspector-request-number">{inspection.id}</span><h3>{inspection.vehicle.make} {inspection.vehicle.model} · {inspection.vehicle.year}</h3><p><MapPin size={14} />{inspection.city}، {inspection.district}</p></div>
                       </div>
                       <div className="inspector-assigned-info"><small>موعد الفحص</small><strong>{dateFormat.format(new Date(inspection.scheduledAt))}</strong></div>
-                      <div className="inspector-assigned-info"><small>عرضك المقبول</small><strong>{inspection.myOffer ? `${currency.format(inspection.myOffer.price)} ر.س` : '—'}</strong></div>
+                      <div className="inspector-assigned-info"><small>عرضك المقبول</small><strong>{inspection.myOffer ? <Price amount={inspection.myOffer.price} /> : '—'}</strong></div>
                       <Link href={`/inspector/dashboard/inspections/${encodeURIComponent(inspection.id)}`} className="inspector-primary-link">افتح سير الفحص <ArrowLeft size={15} /></Link>
                     </article>
                   ))}

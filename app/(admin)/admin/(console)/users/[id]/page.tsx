@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { ArrowRight, Eye, Lock, ShieldCheck } from 'lucide-react'
 import { GlassBadge, GlassCard, GlassPanel, EmptyState } from '@/components/admin/ui/glass'
 import { RecordUserView } from '@/components/admin/record-user-view'
+import { Price } from '@/components/ui/saudi-riyal'
 import { requireAdminPage } from '@/lib/admin/rbac'
 import { getUserDetail } from '@/lib/admin/store'
 import { auditEventLabel, auditEventTone, inspectorStatusLabels, roleBadgeClasses, roleLabels } from '@/lib/admin/labels'
@@ -122,7 +123,7 @@ export default async function AdminUserDetailPage({ params }: { params: Promise<
                     <span dir="ltr" className="truncate text-[10px] text-[#94a3b8]">
                       {offer.inspection_id}
                     </span>
-                    <span className="text-xs text-[#0f172a]">{formatArabicNumber(Number(offer.price))} ر.س</span>
+                    <span className="text-xs text-[#0f172a]"><Price amount={Number(offer.price)} /></span>
                     <GlassBadge tone={offer.status === 'accepted' ? 'good' : offer.status === 'declined' ? 'bad' : 'warn'}>
                       {offer.status}
                     </GlassBadge>

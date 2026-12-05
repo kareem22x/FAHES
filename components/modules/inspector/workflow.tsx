@@ -4,13 +4,13 @@ import { useEffect, useMemo, useState } from 'react'
 import { useAutoAnimate } from '@formkit/auto-animate/react'
 import { Check, CheckCircle2, ChevronDown, FileText, ImagePlus, MapPin, Play, Video } from 'lucide-react'
 import { toast } from 'sonner'
+import { Price } from '@/components/ui/saudi-riyal'
 import {
   inspectionPhotoCategories,
   inspectionResultOptions,
   inspectionSections,
   type InspectionResult,
 } from '@/lib/inspection-report'
-import { formatArabicNumber } from '@/lib/inspection-status'
 import type { InspectionStatus } from '@/lib/inspection-store'
 import type { InspectionReportMedia } from '@/types/inspection-report'
 
@@ -334,7 +334,7 @@ export function InspectorWorkflow({
           <div><small>الخدمات المطلوبة</small><strong>{inspection.services.join('، ')}</strong></div>
           <div><small>بنود تم تسجيلها</small><strong>{completedItems} من {totalItems}</strong></div>
           <div><small>الملفات المحفوظة</small><strong>{media.length}</strong></div>
-          {inspection.acceptedPrice !== null && <div><small>قيمة العرض المقبول</small><strong>{formatArabicNumber(inspection.acceptedPrice)} ر.س</strong></div>}
+          {inspection.acceptedPrice !== null && <div><small>قيمة العرض المقبول</small><strong><Price amount={inspection.acceptedPrice} /></strong></div>}
         </div>
         {status === 'completed' && <p role="status" className="inspector-preview-notice"><CheckCircle2 size={14} />التقرير محفوظ ويمكن للعميل الاطلاع عليه من حسابه.</p>}
       </section>

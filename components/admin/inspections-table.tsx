@@ -4,6 +4,7 @@ import { useActionState, useState } from 'react'
 import { Check, Flag, MessageSquarePlus, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { GlassBadge } from '@/components/admin/ui/glass'
+import { Price } from '@/components/ui/saudi-riyal'
 import { DataTable, type Column } from '@/components/admin/ui/data-table'
 import { addInspectionNoteAction, cancelInspectionAction, reviewInspectionAction } from '@/lib/admin/actions'
 import { reviewDecisionLabels, reviewDecisionTone, type ReviewDecision } from '@/lib/admin/labels'
@@ -212,7 +213,7 @@ export function InspectionsTable({ rows }: { rows: InspectionRow[] }) {
           {formatArabicNumber(row.offersCount)}
           {row.pendingOffers > 0 && <span className="mr-1 text-[10px] text-[#b45309]">({row.pendingOffers})</span>}
           {row.acceptedPrice !== null && (
-            <span className="block text-[10px] text-[#94a3b8]">{formatArabicNumber(row.acceptedPrice)} ر.س</span>
+            <span className="block text-[10px] text-[#94a3b8]"><Price amount={row.acceptedPrice} /></span>
           )}
         </span>
       ),
