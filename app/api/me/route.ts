@@ -47,7 +47,14 @@ export async function GET(request: NextRequest) {
     )
   }
 
-  const owner = isPlatformOwner({ phone: session.phone, clerkUserId: session.clerkUserId })
+  const owner = isPlatformOwner({
+    phone: session.phone,
+    clerkUserId: session.clerkUserId,
+    // ⚠️ البريد ليس ترفًا: بلا هذا السطر يُنكر المالكُ ملكيتَه في التطبيق
+    // وحده (الويب يراها لأن `getSession()` يمرّر البريد أصلًا)، فيرى الإدارة
+    // في المتصفّح و«عميل» في الجوال — بلا خطأ واحد يفسّر الفرق.
+    email: session.email,
+  })
   const capabilities = capabilitiesFor({
     role: session.role,
     isPlatformOwner: owner,

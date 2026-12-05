@@ -41,6 +41,25 @@ import {
  * يُطلَب عبر `useApiToken()` **عند كل نداء** لا مرة عند الإقلاع، لأن Clerk
  * تُجدّده عند انتهائه. ورمز مخزَّن في حالة React يصير منتهيًا بعد ساعة فيفشل
  * النداء بـ401 بلا سبب ظاهر — وهو العطب الذي وثّقه `auth.tsx`.
+ *
+ * ── 🩸 ثلاث ثقوب في تسلسل «دخول ← دور ← هبوط» أُصلحت هنا ──────────────────
+ *
+ * 1. **`getToken()` كانت خارج `try`.** أي رمي منها (وأشهره سباق Clerk بعد
+ *    `setActive`: الجلسة لم تُثبَّت بعد في الذاكرة) كان يُسقط الوعد ⇒
+ *    `setReady` لا تُنفَّذ أبدًا ⇒ `loading` تبقى `true` **للأبد** ⇒ شاشة
+ *    الدخول تقبل الرمز ولا تنتقل، وشريط التبويبات لا يُرسم. والعلاج: محاولة
+ *    ثانية بعد مهلة قصيرة، ثم خطأ صريح **يُنهي** الانتظار في كل الأحوال.
+ *
+ * 2. **`ready` لم تكن مربوطة بالحساب.** بعد خروج ودخول بحساب آخر، كانت
+ *    `ready` تبقى `true` من الجلسة السابقة ⇒ `loading=false` في أول إطار ⇒
+ *    شاشة الدخول تهبط على `capabilities.home` **القديمة** (شاشة دور لا يملكه
+ *    الحساب الجديد) قبل أن يصل `/api/me`. والعلاج: `readyFor` تحمل `userId`
+ *    الذي انتهى قراره، و`loading` تسأل: «هل انتهى قرار **هذا** الحساب؟».
+ *
+ * 3. **`me` كانت تبقى بعد الخروج.** نفس السبب من جهة البيانات: صلاحيات
+ *    الجلسة السابقة تُعرض للحساب الجديد لحظةً. والعلاج: `me` تُصفّى بـ
+ *    `me.userId === userId` عند القراءة، فلا حاجة إلى `setState` أثناء تفكيك
+ *    شجرة المصادقة (وهو ما يرفضه `react-hooks/set-state-in-effect`).
  */
 
 const SURFACE_KEY = 'fahes.app.surface'
@@ -57,8 +76,13 @@ type RoleValue = {
   /** هل نحن على البديل؟ (مفيد لعرض تنبيه صريح بدل تمرير خطأ صامت.) */
   degraded: boolean
   refresh: () => Promise<void>
-  /** تبديل واجهة المالك. يُتجاهل في الخادم لغيره. */
-  setSurface: (surface: AppSurface) => Promise<void>
+  /**
+   * تبديل واجهة المالك. يُتجاهل في الخادم لغيره.
+   *
+   * تُرجع ردّ `/api/me` الجديد (أو `null` عند الفشل) ليستطيع المستدعي الهبوط
+   * على `home` الواجهة الجديدة فورًا بدل انتظار حرس المسار.
+   */
+  setSurface: (surface: AppSurface) => Promise<MeResponse | null>
 }
 
 const RoleContext = createContext<RoleValue | null>(null)
@@ -82,14 +106,48 @@ async function writeSavedSurface(surface: AppSurface): Promise<void> {
   }
 }
 
+/**
+ * الرمز، بمحاولتين.
+ *
+ * المحاولة الثانية ليست ترفًا: `setActive` تُثبّت الجلسة في Clerk **بشكل غير
+ * متزامن**، ونداء `getToken()` في نفس الدورة قد يرمي أو يعيد `null`. ومهلة
+ * واحدة قصيرة (350ms) تحسم السباق بلا أن يشعر المستخدم؛ ومحاولتان فقط حتى
+ * لا يتحوّل «لا جلسة» إلى انتظار طويل.
+ *
+ * ⚠️ كل رمي يُلتقط هنا. دالة تُطلق استثناءً إلى `load` تُبقي `ready` `false`
+ * أبدًا ⇒ دوران لا ينتهي على شاشة الدخول.
+ */
+async function readToken(getToken: () => Promise<string | null>): Promise<string | null> {
+  try {
+    const first = await getToken()
+    if (first) return first
+  } catch {
+    /* نُكمل إلى المحاولة الثانية. */
+  }
+
+  await new Promise((resolve) => setTimeout(resolve, 350))
+
+  try {
+    return await getToken()
+  } catch {
+    return null
+  }
+}
+
 export function RoleProvider({ children }: { children: ReactNode }) {
-  const { isLoaded, isSignedIn } = useSession()
+  const { isLoaded, isSignedIn, userId } = useSession()
   const getToken = useApiToken()
 
   const [me, setMe] = useState<MeResponse | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [surface, setSurfaceState] = useState<AppSurface | null>(null)
-  const [ready, setReady] = useState(false)
+  /**
+   * الحساب الذي انتهى قراره — لا مجرّد «انتهى قرار ما».
+   *
+   * هذا الحقل هو الفرق بين هبوط صحيح وهبوط على شاشة الحساب السابق بعد
+   * تبديل الحسابات (انظر الثقب ٢ في رأس الملف).
+   */
+  const [readyFor, setReadyFor] = useState<string | null>(null)
 
   const mounted = useRef(true)
 
@@ -101,18 +159,20 @@ export function RoleProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const load = useCallback(
-    async (surfaceArg: AppSurface | null) => {
-      if (!isSignedIn) return
+    async (surfaceArg: AppSurface | null): Promise<MeResponse | null> => {
+      if (!isSignedIn) return null
 
       // ⚠️ أول `await` **قبل أي كتابة حالة** — نفس سبب `use-requests.ts`:
       // `react-hooks/set-state-in-effect` يرفض `setState` متزامنًا داخل تأثير.
-      const token = await getToken()
-      if (!mounted.current) return
+      const token = await readToken(getToken)
+      if (!mounted.current) return null
 
       if (!token) {
         setError('انتهت الجلسة. سجّل الدخول من جديد.')
-        setReady(true)
-        return
+        // ⚠️ `setReadyFor` هنا أيضًا: مسار الفشل يجب أن يُنهي الانتظار، وإلا
+        // بقيت شاشة الدخول دوّارة إلى الأبد عند جلسة غير صالحة.
+        setReadyFor(userId)
+        return null
       }
 
       setError(null)
@@ -120,20 +180,26 @@ export function RoleProvider({ children }: { children: ReactNode }) {
       try {
         const query = surfaceArg ? `?surface=${encodeURIComponent(surfaceArg)}` : ''
         const data = await apiGet<MeResponse>(`/api/me${query}`, token)
-        if (!mounted.current) return
+        if (!mounted.current) return null
         setMe(data)
+        // ⚠️ يُعاد الردّ لا `void`: مستدعي `setSurface` يهبط على `home`
+        // الواجهة الجديدة فورًا. إرجاع `undefined` هنا كان يجعل الهبوط
+        // مشروطًا بحرس المسار — وهو لا يتحرّك إن كان المسار الحالي مباحًا
+        // في الواجهتين (ومنه `account`).
+        return data
       } catch (caught) {
-        if (!mounted.current) return
+        if (!mounted.current) return null
         setError(
           caught instanceof ApiError
             ? caught.message
             : 'تعذّر تحديد صلاحيات حسابك. اسحب للتحديث.',
         )
+        return null
       } finally {
-        if (mounted.current) setReady(true)
+        if (mounted.current) setReadyFor(userId)
       }
     },
-    [isSignedIn, getToken],
+    [isSignedIn, getToken, userId],
   )
 
   useEffect(() => {
@@ -156,35 +222,47 @@ export function RoleProvider({ children }: { children: ReactNode }) {
     })()
   }, [isLoaded, isSignedIn, load])
 
-  const refresh = useCallback(() => load(surface), [load, surface])
+  const refresh = useCallback(async () => {
+    await load(surface)
+  }, [load, surface])
 
   const setSurface = useCallback(
     async (next: AppSurface) => {
       setSurfaceState(next)
       await writeSavedSurface(next)
-      await load(next)
+      return load(next)
     },
     [load],
   )
 
   const capabilities = useMemo(
-    () => me?.capabilities ?? FALLBACK_CAPABILITIES,
-    [me],
+    () => (me && me.userId === userId ? me.capabilities : FALLBACK_CAPABILITIES),
+    [me, userId],
   )
+
+  /**
+   * هل انتهى قرار **هذا** الحساب؟
+   *
+   * `readyFor === userId` لا `ready` وحدها: انظر الثقب ٢ في رأس الملف.
+   */
+  const settled = readyFor !== null && readyFor === userId
+
+  /** صلاحيات الجلسة الحالية فقط — `me` القديمة لا تُعرض لحساب جديد. */
+  const currentMe = me && me.userId === userId ? me : null
 
   const value = useMemo<RoleValue>(
     () => ({
-      me,
+      me: currentMe,
       capabilities,
-      // «لا تنقّل بعد» = جلسة محمَّلة، ومسجَّلة، ولم يصل قرار. الخطأ ينهي
-      // الانتظار أيضًا، وإلا بقي الشريط فارغًا أبدًا عند فشل الشبكة.
-      loading: isLoaded && Boolean(isSignedIn) && !ready,
+      // «لا تنقّل بعد» = جلسة محمَّلة، ومسجَّلة، ولم يصل قرار **هذا** الحساب.
+      // الخطأ ينهي الانتظار أيضًا، وإلا بقي الشريط فارغًا أبدًا عند فشل الشبكة.
+      loading: isLoaded && Boolean(isSignedIn) && !settled,
       error,
-      degraded: Boolean(isSignedIn) && me === null,
+      degraded: Boolean(isSignedIn) && currentMe === null,
       refresh,
       setSurface,
     }),
-    [me, capabilities, isLoaded, isSignedIn, ready, error, refresh, setSurface],
+    [currentMe, capabilities, isLoaded, isSignedIn, settled, error, refresh, setSurface],
   )
 
   return <RoleContext.Provider value={value}>{children}</RoleContext.Provider>

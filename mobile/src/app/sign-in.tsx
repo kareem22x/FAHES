@@ -17,6 +17,7 @@ import { useRouter, type Href } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { useSession } from '@/lib/auth'
+import { arabicClerkError } from '@/lib/clerk-errors'
 import { useRole } from '@/lib/role'
 import { useTheme } from '@/theme'
 
@@ -33,6 +34,21 @@ export default function SignInScreen() {
   const [stage, setStage] = useState<'email' | 'code'>('email')
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)
+  /**
+   * `emailAddressId` من `supportedFirstFactors` — يُحفظ ليُعاد استعماله في
+   * إعادة إرسال الرمز بلا إعادة الخطوة الأولى كاملة.
+   */
+  const [emailAddressId, setEmailAddressId] = useState<string | null>(null)
+  /** ثانية متبقّية قبل السماح بإعادة الإرسال (٣٠ ثانية). */
+  const [resendIn, setResendIn] = useState(0)
+  /**
+   * تحقّقنا من الرمز وننتظر تثبيت الجلسة.
+   *
+   * `setActive` قد تنجح ويبقى `isSignedIn` `false` إطاراتٍ (أو لا يصير
+   * صحيحًا أبدًا). بلا هذه الحالة كانت الشاشة تُظهر النموذج نفسه فيبدو
+   * الأمر «لم يحدث شيء»، وكان المستخدم يعيد الضغط فيُستهلك الرمز بلا فائدة.
+   */
+  const [awaitingSession, setAwaitingSession] = useState(false)
 
   /**
    * ── 🩸 الهبوط بحسب الدور، لا إلى `/(tabs)` دائمًا ─────────────────────────
@@ -50,6 +66,38 @@ export default function SignInScreen() {
     if (roleLoading) return
     router.replace(capabilities.home as Href)
   }, [isSignedIn, roleLoading, capabilities.home, router])
+
+  /**
+   * عدّاد إعادة الإرسال.
+   *
+   * `setInterval` لا `setTimeout` متكرّر: الرقم يجب أن يظهر متناقصًا، وإلا
+   * بدا الزرّ معطّلًا بلا سبب. والتنظيف في الإرجاع يمنع تسريب مؤقّت عند
+   * مغادرة الشاشة بعد نجاح الدخول.
+   */
+  useEffect(() => {
+    if (resendIn <= 0) return
+    const timer = setInterval(() => {
+      setResendIn((value) => (value <= 1 ? 0 : value - 1))
+    }, 1000)
+    return () => clearInterval(timer)
+  }, [resendIn])
+
+  /**
+   * ── 🩸 مهلة تثبيت الجلسة ──────────────────────────────────────────────────
+   *
+   * بعد `setActive` ننتظر `isSignedIn`. ولو لم تصل، البقاء على الدوّار إلى
+   * الأبد هو أسوأ نتيجة ممكنة: المستخدم لا يعرف أيدخل أم لا. بعد ١٢ ثانية
+   * نُعلن الفشل **بصراحة** ونعيد النموذج مع سبب، فيستطيع المحاولة ثانيةً بدل
+   * أن يحدّق في شاشة ساكنة.
+   */
+  useEffect(() => {
+    if (!awaitingSession || isSignedIn) return
+    const timer = setTimeout(() => {
+      setAwaitingSession(false)
+      setFailure('تم التحقق من الرمز، لكن تعذّر تثبيت الجلسة على هذا الجهاز. اضغط «تأكيد الدخول» مرة أخرى.')
+    }, 12_000)
+    return () => clearTimeout(timer)
+  }, [awaitingSession, isSignedIn])
 
   const emailValid = useMemo(() => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email), [email])
   const codeValid = code.trim().length >= 6
@@ -71,13 +119,31 @@ export default function SignInScreen() {
         strategy: 'email_code',
         emailAddressId: firstFactor.emailAddressId,
       })
+      setEmailAddressId(firstFactor.emailAddressId)
       setStage('code')
+      setResendIn(30)
     } catch (err) {
-      setFailure(err instanceof Error ? err.message : 'تعذّر إرسال الرمز — تحقّق من البريد وأعد المحاولة')
+      setFailure(arabicClerkError(err, 'تعذّر إرسال الرمز — تحقّق من البريد وأعد المحاولة'))
     } finally {
       setBusy(false)
     }
   }, [isLoaded, busy, email, emailValid, signIn])
+
+  /** إعادة إرسال الرمز بلا المرور بالخطوة الأولى. */
+  const resendCode = useCallback(async () => {
+    if (!isLoaded || busy || !emailAddressId || resendIn > 0) return
+    setBusy(true)
+    setFailure(null)
+    try {
+      await signIn.prepareFirstFactor({ strategy: 'email_code', emailAddressId })
+      setCode('')
+      setResendIn(30)
+    } catch (err) {
+      setFailure(arabicClerkError(err, 'تعذّر إعادة إرسال الرمز — أعد المحاولة'))
+    } finally {
+      setBusy(false)
+    }
+  }, [isLoaded, busy, emailAddressId, resendIn, signIn])
 
   const submitCode = useCallback(async () => {
     if (!isLoaded || busy || !codeValid) return
@@ -85,20 +151,65 @@ export default function SignInScreen() {
     setFailure(null)
     try {
       const result = await signIn.attemptFirstFactor({ strategy: 'email_code', code: code.trim() })
-      if (result.status === 'complete') {
-        await setActive({ session: result.createdSessionId })
-        // لا تحويل هنا: تأثير أعلاه ينتظر قرار الدور ثم يهبط على واجهته.
-      } else {
-        setFailure('لم يكتمل التحقق — تأكد من الرمز وأعد المحاولة')
+
+      if (result.status !== 'complete') {
+        // `needs_first_factor` = الرمز لم يُقبل. و`needs_second_factor` تعني
+        // أن الحساب يطلب عاملًا ثانيًا لم تُهيَّأه هذه الشاشة — نقولها صراحةً
+      // بدل «لم يكتمل التحقق» التي لا تفيد.
+        setFailure(
+          result.status === 'needs_second_factor'
+            ? 'حسابك يطلب خطوة تحقّق ثانية غير مدعومة في التطبيق — أكمل الدخول من الموقع.'
+            : 'لم يكتمل التحقق — تأكد من الرمز وأعد المحاولة',
+        )
+        return
       }
+
+      /**
+       * 🩸 `createdSessionId` قد تكون `null` رغم `status: 'complete'`.
+       *
+       * و`setActive({ session: null })` **لا تفعل شيئًا ولا ترمي** — فيبدو
+       * الأمر «ضغطت ولم يدخل». لذلك نفحصها قبل النداء ونقولها بصراحة.
+       */
+      if (!result.createdSessionId) {
+        setFailure('تم قبول الرمز لكن لم تُنشأ جلسة. أعد المحاولة، وإن تكرّر فادخل من الموقع.')
+        return
+      }
+
+      setAwaitingSession(true)
+      await setActive({ session: result.createdSessionId })
+      // لا تحويل هنا: تأثير أعلاه ينتظر قرار الدور ثم يهبط على واجهته.
     } catch (err) {
-      setFailure(err instanceof Error ? err.message : 'الرمز غير صحيح — أعد المحاولة')
+      setAwaitingSession(false)
+      setFailure(arabicClerkError(err, 'الرمز غير صحيح — أعد المحاولة'))
     } finally {
       setBusy(false)
     }
   }, [isLoaded, busy, code, codeValid, signIn, setActive])
 
   const canSubmit = stage === 'email' ? emailValid : codeValid
+
+  /**
+   * ── 🩸 لحظة ما بين `setActive` ووصول الدور ────────────────────────────────
+   *
+   * بعد قبول الرمز تصير `isSignedIn` صحيحة، ويبدأ نداء `/api/me`. وكانت
+   * الشاشة تبقى كما هي: نفس النموذج، نفس الزرّ، لا دوّار ولا انتقال — فيقرأ
+   * المستخدم ذلك «لم يحدث شيء» ويعيد الضغط. والدور لا يُشتقّ من الرمز (انظر
+   * `lib/role.tsx`)، فالانتظار حقيقي لا مصطنع: نُظهره بدل أن نُخفيه.
+   *
+   * والشرط `isSignedIn` وحدها لا `&& roleLoading`: بعد وصول الدور يبقى أمامنا
+   * إطار واحد قبل `router.replace` في ظهور نموذج الدخول من جديد — وميضٌ يُقرأ
+   * كعطب. هذه الشاشة **على وشك المغادرة** بمجرّد صحة الجلسة.
+   */
+  if (isSignedIn || awaitingSession) {
+    return (
+      <View style={[styles.flex, styles.opening, { backgroundColor: t.colors.background }]}>
+        <ActivityIndicator color={t.colors.primary} />
+        <Text style={[styles.openingText, { color: t.colors.textMuted, fontFamily: t.font.medium }]}>
+          {isSignedIn ? 'جارٍ فتح حسابك…' : 'جارٍ تثبيت الجلسة…'}
+        </Text>
+      </View>
+    )
+  }
 
   return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -173,6 +284,9 @@ export default function SignInScreen() {
           ) : null}
 
           <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={stage === 'email' ? 'إرسال رمز التحقق' : 'تأكيد الدخول'}
+            accessibilityState={{ disabled: !canSubmit || busy || !isLoaded, busy }}
             onPress={stage === 'email' ? submitEmail : submitCode}
             disabled={!canSubmit || busy || !isLoaded}
             style={({ pressed }) => [
@@ -197,12 +311,51 @@ export default function SignInScreen() {
             )}
           </Pressable>
 
-          {stage === 'code' && !busy ? (
-            <Pressable onPress={() => { setStage('email'); setCode(''); setFailure(null) }} style={styles.backLink}>
-              <Text style={[styles.backText, { color: t.colors.primary, fontFamily: t.font.medium }]}>
-                تغيير البريد الإلكتروني
-              </Text>
-            </Pressable>
+          {stage === 'code' ? (
+            <View style={styles.codeActions}>
+              {/*
+                إعادة الإرسال بند ضروري لا زخرفة: رمز Clerk ينتهي، وشبكة
+                الجوال تُبطئ وصول البريد. وبلا هذا البند يكون الحلّ الوحيد
+                «تغيير البريد» ثم إعادته — وهو مسار أطول لنفس الفعل.
+              */}
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={resendIn > 0 ? `إعادة الإرسال بعد ${resendIn} ثانية` : 'إعادة إرسال الرمز'}
+                accessibilityState={{ disabled: resendIn > 0 || busy }}
+                onPress={resendCode}
+                disabled={resendIn > 0 || busy}
+                style={styles.backLink}
+              >
+                <Text
+                  style={[
+                    styles.backText,
+                    {
+                      color: resendIn > 0 || busy ? t.colors.textMuted : t.colors.primary,
+                      fontFamily: t.font.medium,
+                    },
+                  ]}
+                >
+                  {resendIn > 0 ? `إعادة الإرسال بعد ${resendIn} ثانية` : 'لم يصلك الرمز؟ أعد الإرسال'}
+                </Text>
+              </Pressable>
+
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="تغيير البريد الإلكتروني"
+                onPress={() => {
+                  setStage('email')
+                  setCode('')
+                  setFailure(null)
+                  setResendIn(0)
+                }}
+                disabled={busy}
+                style={styles.backLink}
+              >
+                <Text style={[styles.backText, { color: t.colors.textMuted, fontFamily: t.font.medium }]}>
+                  تغيير البريد الإلكتروني
+                </Text>
+              </Pressable>
+            </View>
           ) : null}
         </View>
 
@@ -233,6 +386,8 @@ export default function SignInScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  opening: { alignItems: 'center', justifyContent: 'center', gap: 14 },
+  openingText: { fontSize: 14.5 },
   container: {
     flexGrow: 1,
     paddingHorizontal: 20,
@@ -280,6 +435,7 @@ const styles = StyleSheet.create({
   ctaText: { fontSize: 15.5 },
   backLink: { alignItems: 'center', marginTop: 16, minHeight: 44, justifyContent: 'center' },
   backText: { fontSize: 13.5 },
+  codeActions: { gap: 2 },
   roles: { borderWidth: 1 },
   rolesTitle: { fontSize: 13.5 },
   rolesBody: { fontSize: 12.5, lineHeight: 21, marginTop: 6 },

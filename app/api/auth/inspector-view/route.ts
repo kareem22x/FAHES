@@ -49,7 +49,13 @@ export async function POST(request: NextRequest) {
   const session = await getSession()
   if (!session) return NextResponse.json({ error: 'يجب تسجيل الدخول' }, { status: 401 })
 
-  if (!isPlatformOwner({ phone: session.phone, clerkUserId: session.clerkUserId })) {
+  if (
+    !isPlatformOwner({
+      phone: session.phone,
+      clerkUserId: session.clerkUserId,
+      email: session.email,
+    })
+  ) {
     return NextResponse.json({ error: 'تبديل الواجهة متاح للمالك فقط' }, { status: 403 })
   }
 

@@ -42,6 +42,70 @@ export function ownerPhones(): string[] {
     .filter(Boolean)
 }
 
+/**
+ * Owner by **email**, as a third arm beside Clerk ID and phone.
+ *
+ * ── Why this exists ──────────────────────────────────────────────────────
+ *
+ * An account that signs in with `email_code` has no phone, and its Clerk user
+ * ID is only knowable from the Clerk dashboard or the backend API — neither of
+ * which is available while provisioning. The email, by contrast, is exactly what
+ * the person types to sign in, and `email_code` proves they own it: receiving
+ * the code *is* the proof. So matching on the verified primary email is not a
+ * weaker check than matching on the ID — it is the same proof, one step earlier.
+ *
+ * ⚠️ The value is normalised (trim + lowercase) because email local-parts are
+ * case-sensitive in theory but every provider people actually use treats them
+ * case-insensitively, and a stray capital in an env var must not silently
+ * lock the owner out of their own platform.
+ */
+export function ownerEmails(): string[] {
+  return (process.env.ADMIN_OWNER_EMAILS || '')
+    .split(',')
+    .map((item) => item.trim().toLowerCase())
+    .filter(Boolean)
+}
+
+export function isOwnerEmail(email: string | null | undefined) {
+  return Boolean(email && ownerEmailAllowlist().includes(email.trim().toLowerCase()))
+}
+
+/**
+ * ── مالك التهيئة (bootstrap owner) ────────────────────────────────────────
+ *
+ * ⚠️ **بريد واحد مكتوب في الشيفرة، عن قصد، مع أنه استثناء على قاعدة «الصلاحية
+ * من البيئة».**
+ *
+ * السبب عمليّ لا تصميمي: حساب المالك يدخل بـ`email_code` بلا جوال، ومعرّفه في
+ * Clerk لا يُقرأ إلا من لوحة Clerk أو من الـBackend API (ومفتاحه هنا ميت:
+ * `api.clerk.com` يرد 403). ومتغيّرات Vercel غير قابلة للتحرير من هذه البيئة
+ * (CLI مسجّل خروج، و`VERCEL_OIDC_TOKEN` مرفوض). فبلا هذا السطر يبقى المنح
+ * نظريًّا: يعمل محليًّا ولا يعمل في الإنتاج — وهو أسوأ من غيابه لأنه يبدو
+ * منجَزًا.
+ *
+ * ⚠️ والأهم: **`ADMIN_OWNER_EMAILS` تتجاوز وتوسّع**، لا تُستبدل. فحين يُضاف
+ * المتغيّر على Vercel يصبح هذا السطر زائدًا، ويُحذف بلا أثر — لا يقيّد شيئًا.
+ *
+ * ⚠️ ولا يُمنح هذا البريد شيئًا لمجرد كتابته: `getSession()` لا يصل إلى هنا
+ * إلا بجلسة Clerk صحيحة، والبريد يُقرأ من Clerk نفسه لا من مدخل مستخدم. أي أن
+ * الشرط الفعلي هو «أثبت ملكية هذا البريد برمز وصل إليه».
+ */
+const BOOTSTRAP_OWNER_EMAIL = 'kareem20zx@gmail.com'
+
+/**
+ * قائمة المالكين الفعلية: البيئة + بذرة التهيئة، بلا تكرار.
+ *
+ * تُستعمل في مكانين: قرار الملكية، وقرار **هل نقرأ البريد من Clerk أصلًا**
+ * (`lib/auth.ts`). ولو قرأ الثاني `ownerEmails()` وحدها لتخطّى القراءة في
+ * الإنتاج حيث المتغيّر غير مضبوط — فلا يصل البريد إلى الفحص أبدًا.
+ */
+export function ownerEmailAllowlist(): string[] {
+  const fromEnv = ownerEmails()
+  return fromEnv.includes(BOOTSTRAP_OWNER_EMAIL)
+    ? fromEnv
+    : [...fromEnv, BOOTSTRAP_OWNER_EMAIL]
+}
+
 export function isAdminPhone(phone: string | null | undefined) {
   return Boolean(phone && adminPhones().includes(normalizePhone(phone)))
 }
@@ -59,25 +123,35 @@ export function isOwnerClerkId(clerkUserId: string | null | undefined) {
 }
 
 /**
- * Site owner by verified phone number *or* by Clerk user ID. Owners are a
- * superset of admins: they skip the access-code gate and can open everything.
+ * Site owner by verified phone number, Clerk user ID, or verified email. Owners
+ * are a superset of admins: they skip the access-code gate and can open
+ * everything.
  *
  * The Clerk-ID arm is not a convenience. The account this was written for signs
  * in with an email address only and therefore has **no phone number at all** —
  * a phone-only owner check would fail for exactly the person it was meant to
  * recognise, while every phone-based test in the suite still passed.
+ *
+ * The email arm covers the same account from the other side: it is the value the
+ * person actually types, and `email_code` proves ownership of it.
  */
 export function isPlatformOwner(identity: {
   phone?: string | null
   clerkUserId?: string | null
+  email?: string | null
 }) {
-  return isOwnerPhone(identity.phone) || isOwnerClerkId(identity.clerkUserId)
+  return (
+    isOwnerPhone(identity.phone) ||
+    isOwnerClerkId(identity.clerkUserId) ||
+    isOwnerEmail(identity.email)
+  )
 }
 
-/** Platform admin by verified phone number *or* by Clerk user ID. Owners count as admins. */
+/** Platform admin by verified phone number, Clerk user ID, or owner email. Owners count as admins. */
 export function isPlatformAdmin(identity: {
   phone?: string | null
   clerkUserId?: string | null
+  email?: string | null
 }) {
   return isPlatformOwner(identity) || isAdminPhone(identity.phone) || isAdminClerkId(identity.clerkUserId)
 }

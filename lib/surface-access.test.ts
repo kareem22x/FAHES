@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { mayUseCustomerSurface } from '@/lib/surface-access'
+// الحارس الآخر — يُستورد هنا عن قصد: الاختبار يسأل **الاثنين** معًا.
+import { isInspectorSession } from '@/lib/field/inspector-access'
 
 /**
  * `mayUseCustomerSurface` is the customer-side counterpart to
@@ -78,5 +80,30 @@ describe('mayUseCustomerSurface', () => {
   it('does not admit an account that merely resembles a listed owner', () => {
     process.env.ADMIN_OWNER_CLERK_IDS = 'user_owner'
     expect(mayUseCustomerSurface({ role: 'admin', clerkUserId: 'user_owner_2' })).toBe(false)
+  })
+
+  /**
+   * ── الملكية بالبريد — المسند الثالث ──────────────────────────────────────
+   *
+   * العطب الذي يثبّته هذا الاختبار وقع فعلًا: `isPlatformOwner` صار يقبل
+   * البريد، لكن `mayUseCustomerSurface` و`isInspectorSession` كانا يبنيان
+   * مسندَهما من `phone` و`clerkUserId` **وحدهما** ⇒ الحساب نفسه مالكٌ في
+   * `getSession()` وعميلٌ في حرس الواجهة. الأثر: صفحة تُرسم ثم كل طلب داخلها
+   * يُرفض، وفي التطبيق «تعذّر إكمال العملية» على الشاشة كلها.
+   *
+   * وهذا هو **نصف** عطب «الحارسان لا يتّفقان» الموثَّق في
+   * `lib/field/inspector-access.ts`: إصلاح مسند في مكان ونسيانه في آخر.
+   * الاختبار هنا يجعل النسيان مستحيلًا: هو يسأل الحارسين معًا.
+   */
+  it('admits an owner identified by email alone — same subject as getSession', () => {
+    const ownerByEmail = { role: 'admin', phone: null, clerkUserId: null, email: 'kareem20zx@gmail.com' }
+    expect(mayUseCustomerSurface(ownerByEmail)).toBe(true)
+    expect(isInspectorSession(ownerByEmail)).toBe(true)
+  })
+
+  it('still refuses a non-owner email', () => {
+    expect(
+      mayUseCustomerSurface({ role: 'admin', phone: null, clerkUserId: null, email: 'someone@example.com' }),
+    ).toBe(false)
   })
 })

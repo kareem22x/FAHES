@@ -44,7 +44,11 @@ export class AdminForbiddenError extends Error {
 
 /** True when the signed-in admin is a site owner (super_admin). */
 export function isOwnerSession(session: AppSession) {
-  return isPlatformOwner({ phone: session.phone, clerkUserId: session.clerkUserId })
+  return isPlatformOwner({
+    phone: session.phone,
+    clerkUserId: session.clerkUserId,
+    email: session.email,
+  })
 }
 
 export function tierOf(session: AppSession): AdminTier {

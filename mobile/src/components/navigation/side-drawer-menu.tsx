@@ -11,6 +11,7 @@ import { haptic } from '@/lib/haptics'
 import { useSession } from '@/lib/auth'
 import { ROLE_LABEL, SURFACE_LABEL, iconFor, type AppSurface } from '@/lib/capabilities'
 import { useRole } from '@/lib/role'
+import { homeHrefFor } from '@/lib/surface-nav'
 import { useTheme } from '@/theme'
 
 import { useSideDrawer } from './side-drawer'
@@ -137,7 +138,11 @@ export function SideDrawerMenu() {
     haptic.select()
     setSwitching(surface)
     try {
-      await setSurface(surface)
+      const next = await setSurface(surface)
+      // الهبوط على واجهة الدور الجديد صراحةً. بلا هذا السطر يبقى المالك على
+      // `account` (وهي مباحة في الواجهات الثلاث) فلا يتغيّر شيء أمامه إلا
+      // الشريط — نفس العطب الذي تعالجه الخانة في «حسابي».
+      if (next) router.navigate(homeHrefFor(next.capabilities.surface))
       close()
     } finally {
       setSwitching(null)

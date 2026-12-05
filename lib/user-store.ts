@@ -61,9 +61,12 @@ export {
   isAdminPhone,
   isApprovedInspector,
   isOwnerClerkId,
+  isOwnerEmail,
   isOwnerPhone,
   isPlatformAdmin,
   isPlatformOwner,
+  ownerEmailAllowlist,
+  ownerEmails,
 } from '@/lib/identity-predicates'
 
 export async function getUserByPhone(phone: string) {

@@ -1,4 +1,4 @@
-import { Redirect } from 'expo-router'
+import { Redirect, usePathname, type Href } from 'expo-router'
 import { Tabs } from 'expo-router/js-tabs'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
@@ -8,6 +8,7 @@ import { useSession } from '@/lib/auth'
 import { iconFor } from '@/lib/capabilities'
 import { haptic } from '@/lib/haptics'
 import { useRole } from '@/lib/role'
+import { routeGuard } from '@/lib/route-guard'
 import { sessionGate } from '@/lib/session-gate'
 import { TAB_BAR_CONTENT_HEIGHT, useTheme } from '@/theme'
 
@@ -73,9 +74,29 @@ const ALL_TABS = [
   { segment: 'account', title: 'حسابي', icon: 'user' },
 ] as const
 
+/**
+ * المقطع ⇒ `href` الصريح.
+ *
+ * ⚠️ صريح لا مُشتقّ بـ`` `/(tabs)/${segment}` ``: `typedRoutes: true` يرفض
+ * مسارًا مُشتقًّا (يفقد النوع الحرفي)، والتحويل النوعي يُخفي مسارًا غير موجود.
+ * وهي نفس الخريطة في `side-drawer-menu.tsx` — تباعدُهما يعني قائمةً تقود إلى
+ * تبويب مختلف عمّا يقود إليه الشريط.
+ */
+const HREF_BY_SEGMENT: Record<string, Href> = {
+  index: '/(tabs)',
+  jobs: '/(tabs)/jobs',
+  orders: '/(tabs)/orders',
+  wallet: '/(tabs)/wallet',
+  console: '/(tabs)/console',
+  gate: '/(tabs)/gate',
+  notifications: '/(tabs)/notifications',
+  account: '/(tabs)/account',
+}
+
 export default function TabsLayout() {
   const t = useTheme()
   const insets = useSafeAreaInsets()
+  const pathname = usePathname()
   const { isLoaded, isSignedIn } = useSession()
   const { capabilities, loading: roleLoading } = useRole()
 
@@ -90,6 +111,27 @@ export default function TabsLayout() {
   }
 
   if (gate === 'signed-out') return <Redirect href="/sign-in" />
+
+  /**
+   * ── 🩸 حرس المسار: «مُخفى» ليس «محميًّا» ────────────────────────────────
+   *
+   * `href: null` أدناه يُخفي التبويب من الشريط ولا يمنع الوصول إلى مساره.
+   * والوصول يحدث فعلًا في ثلاث حالات مقيسة:
+   *
+   *   • المالك يبدّل الواجهة من «عميل» إلى «فاحص» وهو على `/` ⇒ يبقى على
+   *     شاشة العميل بشريط فاحص — تنقّلان يتناقضان في شاشة واحدة.
+   *   • رابط عميق أو إعادة تحميل على الويب: `/console` لعميل.
+   *   • خروج ثم دخول بحساب آخر: أول إطار قد يحمل صلاحيات الحساب السابق.
+   *
+   * والقاعدة **تصحيحية لا مانعة**: مسار مباح ⇒ `null` ⇒ لا شيء يحدث (فلا
+   * وميض). وهذا شرط ألا يدور التطبيق بين تحويلين — انظر `lib/route-guard.ts`.
+   */
+  const decision = routeGuard(pathname, capabilities)
+  if (decision) {
+    const href = HREF_BY_SEGMENT[decision.segment]
+    // مقطع بلا `href` معروف: لا تحويل بدل تحويل إلى مسار مفقود.
+    if (href) return <Redirect href={href} />
+  }
 
   const visible = new Map(capabilities.tabs.map((tab) => [tab.segment, tab]))
 

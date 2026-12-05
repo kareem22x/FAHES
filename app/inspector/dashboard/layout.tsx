@@ -44,6 +44,7 @@ export default async function InspectorDashboardLayout({
   const isOwner = isPlatformOwner({
     phone: session?.phone,
     clerkUserId: session?.clerkUserId,
+    email: session?.email,
   })
 
   return <InspectorDeviceGuard ownerView={isOwner}>{children}</InspectorDeviceGuard>

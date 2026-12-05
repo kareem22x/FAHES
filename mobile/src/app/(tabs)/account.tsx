@@ -7,6 +7,7 @@ import { Card, Divider } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Screen } from '@/components/ui/screen'
 import { AppText } from '@/components/ui/text'
+import { SurfacePicker } from '@/components/role/surface-picker'
 import { useSession } from '@/lib/auth'
 import { ROLE_LABEL, SURFACE_LABEL } from '@/lib/capabilities'
 import { useRole } from '@/lib/role'
@@ -73,6 +74,15 @@ export default function AccountScreen() {
         </Card>
       ) : null}
 
+      {/*
+        ── خانة اختيار الدور ────────────────────────────────────────────────
+        تظهر للمالك وحده (من يملك أكثر من واجهة)، وتُعاد `null` لغيره — فلا
+        بطاقة فارغة. وموقعها فوق بطاقة البيانات لأنها **إجراء** والبيانات
+        مرجع؛ ومن يفتح «حسابي» لتبديل الواجهة يجده قبل أن يمرّ على سطور لا
+        يفعلها.
+      */}
+      <SurfacePicker style={{ marginTop: t.space[5] }} />
+
       <Card style={{ marginTop: t.space[5] }}>
         <View style={{ padding: t.space[4] }}>
           <Row icon={<User color={t.colors.textMuted} size={16} strokeWidth={2} />} label="الاسم">
@@ -83,10 +93,22 @@ export default function AccountScreen() {
           <Row icon={<BadgeCheck color={t.colors.textMuted} size={16} strokeWidth={2} />} label="الدور">
             {ROLE_LABEL[me?.role ?? capabilities.role]}
           </Row>
-          <Divider inset={0} />
-          <Row icon={<ShieldCheck color={t.colors.textMuted} size={16} strokeWidth={2} />} label="الواجهة">
-            {SURFACE_LABEL[capabilities.surface]}
-          </Row>
+          {/*
+            صفّ «الواجهة» يُعرض فقط حين لا خانة اختيار: لو ظهر الاثنان لقالت
+            الشاشة الشيء نفسه مرّتين، وأحدهما (الصفّ) لا يفعل شيئًا — فيُلمس
+            بلا أثر.
+          */}
+          {capabilities.surfaces.length <= 1 ? (
+            <>
+              <Divider inset={0} />
+              <Row
+                icon={<ShieldCheck color={t.colors.textMuted} size={16} strokeWidth={2} />}
+                label="الواجهة"
+              >
+                {SURFACE_LABEL[capabilities.surface]}
+              </Row>
+            </>
+          ) : null}
           <Divider inset={0} />
           <Row icon={<Phone color={t.colors.textMuted} size={16} strokeWidth={2} />} label="رقم الجوال">
             {phone ?? '—'}

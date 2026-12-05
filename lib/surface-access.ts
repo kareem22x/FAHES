@@ -51,6 +51,8 @@ export type CustomerAccessSubject = {
   role: string
   phone?: string | null
   clerkUserId?: string | null
+  /** البريد — المسند الثالث للملكية. انظر `InspectorAccessSubject`. */
+  email?: string | null
 }
 
 export function mayUseCustomerSurface(
@@ -58,5 +60,9 @@ export function mayUseCustomerSurface(
 ): boolean {
   if (!session) return false
   if (session.role === 'customer') return true
-  return isPlatformOwner({ phone: session.phone, clerkUserId: session.clerkUserId })
+  return isPlatformOwner({
+    phone: session.phone,
+    clerkUserId: session.clerkUserId,
+    email: session.email,
+  })
 }

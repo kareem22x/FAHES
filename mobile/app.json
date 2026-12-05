@@ -2,7 +2,7 @@
   "expo": {
     "name": "فاحص",
     "slug": "fahes",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "fahes",
@@ -34,7 +34,8 @@
         "ACCESS_BACKGROUND_LOCATION",
         "CAMERA",
         "POST_NOTIFICATIONS"
-      ]
+      ],
+      "versionCode": 2
     },
     "web": {
       "output": "static",

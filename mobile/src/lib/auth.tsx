@@ -1,6 +1,7 @@
 import { ClerkProvider, useAuth, useUser } from '@clerk/clerk-expo'
 import * as SecureStore from 'expo-secure-store'
 import { createContext, useContext, useMemo, type ReactNode } from 'react'
+import { Platform } from 'react-native'
 
 import { env } from './env'
 
@@ -27,8 +28,47 @@ import { env } from './env'
  * Clerk لجلسة عادية أصغر من ذلك، لكن رمزًا منفوخًا بالـclaims قد يقترب.
  * Clerk يكتب مفتاحًا لكل رمز على حدة (لا رمز واحد ضخم)، فلا يبلغ الحدّ.
  */
+/**
+ * مخزن الرموز.
+ *
+ * ── `expo-secure-store` لا يعمل على الويب ─────────────────────────────────
+ *
+ * على الويب لا يوجد Keychain ولا Keystore: `SecureStore` تُطلق استثناء
+ * `UnavailabilityError` عند كل نداء. وكل الاستدعاءات هنا مغلَّفة بـ`try`،
+ * فالنتيجة كانت **جلسة في الذاكرة فقط**: تُفتح، ثم تختفي بأول إعادة تحميل
+ * للصفحة (أو تحديث سريع أثناء التطوير) ⇒ يرى المستخدم نفسه عائدًا إلى شاشة
+ * الدخول بعد أن دخل بنجاح. وهذا بالضبط ما يُقرأ «التطبيق ما يدخلني».
+ *
+ * ⇒ على الويب نستخدم `localStorage`، وهو نفس ما يستخدمه الموقع نفسه مع Clerk
+ * (والرمز أصغر وأقل خطرًا هناك: صفحة معاينة على أصل واحد، لا تطبيق مثبَّت).
+ * وعلى iOS/Android يبقى `SecureStore` كما هو — لا تنازل أمنيًّا على الجهاز.
+ *
+ * ⚠️ `typeof localStorage` مفحوصة: التصدير الساكن (`web.output: static`)
+ * يُصيَّر على Node حيث لا `window`.
+ */
+const isWeb = Platform.OS === 'web'
+
+function webStorage(): Storage | null {
+  if (!isWeb) return null
+  try {
+    return typeof localStorage === 'undefined' ? null : localStorage
+  } catch {
+    // وضع التصفّح الخاصّ/الكوكيز المحجوبة: الوصول يرمي لا يعيد null.
+    return null
+  }
+}
+
 const tokenCache = {
   async getToken(key: string): Promise<string | null> {
+    const store = webStorage()
+    if (store) {
+      try {
+        return store.getItem(key)
+      } catch {
+        return null
+      }
+    }
+
     try {
       return await SecureStore.getItemAsync(key)
     } catch {
@@ -38,6 +78,16 @@ const tokenCache = {
     }
   },
   async saveToken(key: string, value: string): Promise<void> {
+    const store = webStorage()
+    if (store) {
+      try {
+        store.setItem(key, value)
+      } catch {
+        /* حصّة ممتلئة أو وضع خاصّ — لا نُسقط التطبيق. */
+      }
+      return
+    }
+
     try {
       await SecureStore.setItemAsync(key, value)
     } catch {
@@ -45,6 +95,16 @@ const tokenCache = {
     }
   },
   async clearToken(key: string): Promise<void> {
+    const store = webStorage()
+    if (store) {
+      try {
+        store.removeItem(key)
+      } catch {
+        /* لا شيء. */
+      }
+      return
+    }
+
     try {
       await SecureStore.deleteItemAsync(key)
     } catch {

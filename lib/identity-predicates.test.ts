@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { clearsPhoneGate } from '@/lib/identity-predicates'
+import { clearsPhoneGate, isPlatformOwner, ownerEmails } from '@/lib/identity-predicates'
 
 /**
  * `clearsPhoneGate` is the one predicate behind all three gates on the
@@ -14,6 +14,7 @@ const OPERATOR_KEYS = [
   'ADMIN_PHONES',
   'ADMIN_OWNER_CLERK_IDS',
   'ADMIN_OWNER_PHONES',
+  'ADMIN_OWNER_EMAILS',
 ] as const
 
 const saved = new Map<string, string | undefined>()
@@ -81,5 +82,47 @@ describe('clearsPhoneGate', () => {
     expect(
       clearsPhoneGate({ phone: '+966500000000', clerkUserId: 'user_abc', phoneVerified: false }),
     ).toBe(false)
+  })
+})
+
+/**
+ * ── المسند الثالث للمالك: البريد ──────────────────────────────────────────
+ *
+ * الحساب الذي يدخل بـ`email_code` لا جوال له ولا معرّف Clerk معروف وقت
+ * التهيئة. والبريد هو ما يكتبه المستخدم فعلًا، ووصول الرمز إليه هو إثبات
+ * ملكيته — فالمطابقة عليه ليست أضعف من المطابقة على المعرّف.
+ */
+describe('ownerEmails', () => {
+  it('is empty when unset — no allowlist means no email arm at all', () => {
+    expect(ownerEmails()).toEqual([])
+  })
+
+  it('splits, trims and lowercases', () => {
+    process.env.ADMIN_OWNER_EMAILS = ' Owner@Example.COM , second@x.com ,, '
+    expect(ownerEmails()).toEqual(['owner@example.com', 'second@x.com'])
+  })
+})
+
+describe('isPlatformOwner by email', () => {
+  it('recognises the listed email regardless of case or surrounding space', () => {
+    process.env.ADMIN_OWNER_EMAILS = 'owner@example.com'
+    expect(isPlatformOwner({ email: 'Owner@Example.com ' })).toBe(true)
+  })
+
+  it('rejects a look-alike address', () => {
+    process.env.ADMIN_OWNER_EMAILS = 'owner@example.com'
+    expect(isPlatformOwner({ email: 'owner@example.com.evil.io' })).toBe(false)
+  })
+
+  it('stays closed when the email is missing', () => {
+    process.env.ADMIN_OWNER_EMAILS = 'owner@example.com'
+    expect(isPlatformOwner({ email: null, clerkUserId: 'user_abc' })).toBe(false)
+  })
+
+  it('always recognises the bootstrap owner, with or without the env var', () => {
+    // بذرة التهيئة: الحساب الذي لا معرّفه ولا متغيّر بيئته متاحان وقت المنح.
+    expect(isPlatformOwner({ email: 'kareem20zx@gmail.com' })).toBe(true)
+    process.env.ADMIN_OWNER_EMAILS = 'someone@else.com'
+    expect(isPlatformOwner({ email: 'Kareem20zx@Gmail.com' })).toBe(true)
   })
 })

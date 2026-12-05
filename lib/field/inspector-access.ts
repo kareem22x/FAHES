@@ -49,6 +49,15 @@ export type InspectorAccessSubject = {
   inspectorView?: boolean
   phone?: string | null
   clerkUserId?: string | null
+  /**
+   * البريد — المسند الثالث للملكية.
+   *
+   * أُضيف لأن المالك في هذا المشروع قد يكون بلا جوال موثَّق وبلا Clerk ID
+   * مضبوط في البيئة (مفتاح Clerk السري ميت، ومتغيّرات Vercel غير مقروءة من
+   * هنا)، فيبقى البريد المسند الوحيد الذي يعمل. و**نسيانه هنا** هو نصف عطب
+   * «الحارسان لا يتّفقان»: الصفحة تفتح والـAPI يرد 403.
+   */
+  email?: string | null
 }
 
 /**
@@ -112,7 +121,11 @@ export type InspectorAccessSubject = {
 export function isInspectorSession(session: InspectorAccessSubject | null | undefined): boolean {
   if (!session) return false
   if (session.role === 'inspector') return true
-  return isPlatformOwner({ phone: session.phone, clerkUserId: session.clerkUserId })
+  return isPlatformOwner({
+    phone: session.phone,
+    clerkUserId: session.clerkUserId,
+    email: session.email,
+  })
 }
 
 /**
@@ -143,5 +156,9 @@ export function isPlatformOwnerSession(
   session: InspectorAccessSubject | null | undefined,
 ): boolean {
   if (!session) return false
-  return isPlatformOwner({ phone: session.phone, clerkUserId: session.clerkUserId })
+  return isPlatformOwner({
+    phone: session.phone,
+    clerkUserId: session.clerkUserId,
+    email: session.email,
+  })
 }

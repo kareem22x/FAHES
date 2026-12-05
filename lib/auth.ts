@@ -16,11 +16,19 @@ import { isValidSaudiMobile, normalizePhone } from '@/lib/phone'
 import type { Surface } from '@/lib/surfaces'
 import type { Role } from '@/types/domain'
 import { dashboardPath } from '@/lib/post-auth-path'
-import { clearsPhoneGate, getUserByClerkId, getUserById, isPlatformAdmin, isPlatformOwner, upsertUserFromClerk } from '@/lib/user-store'
+import { clearsPhoneGate, getUserByClerkId, getUserById, isOwnerClerkId, isOwnerPhone, isPlatformAdmin, isPlatformOwner, ownerEmailAllowlist, upsertUserFromClerk } from '@/lib/user-store'
 
 export type AppSession = {
   sub: string
   phone: string | null
+  /**
+   * البريد الأساسي من Clerk — يُملأ فقط حين يكون `ADMIN_OWNER_EMAILS` مضبوطًا.
+   *
+   * `null` في الحالة العادية عن قصد: قراءته نداء شبكة إلى Clerk، فلا ندفع
+   * ثمنه في كل جلسة من أجل فحص لا يخصّ إلا حسابًا واحدًا. وانظر
+   * `ownerEmails()` في `lib/identity-predicates.ts` لسبب وجود هذا المسند.
+   */
+  email: string | null
   role: Role
   clerkSessionId: string
   clerkUserId: string
@@ -81,6 +89,36 @@ function verifiedPhoneNumber(user: NonNullable<Awaited<ReturnType<typeof clerkCu
   return candidate && isValidSaudiMobile(candidate.phoneNumber) ? normalizePhone(candidate.phoneNumber) : null
 }
 
+/**
+ * بريد Clerk الأساسي، بذاكرة قصيرة لكل مستخدم.
+ *
+ * ⚠️ الحارس `user.id === clerkUserId`: `clerkCurrentUser()` يقرأ الهوية من
+ * سياق الطلب الحالي، ولو تغيّر السياق بين النداء والاستخدام لكان التخزين
+ * نسبتُ بريد إلى حساب آخر. المقارنة تُبطل النتيجة بدل أن تخلط حسابين.
+ */
+const ownerEmailCache = new Map<string, { email: string | null; at: number }>()
+const OWNER_EMAIL_TTL_MS = 5 * 60_000
+
+async function clerkEmailFor(clerkUserId: string): Promise<string | null> {
+  const now = Date.now()
+  const cached = ownerEmailCache.get(clerkUserId)
+  if (cached && now - cached.at < OWNER_EMAIL_TTL_MS) return cached.email
+
+  try {
+    const user = await clerkCurrentUser()
+    if (!user || user.id !== clerkUserId) return null
+    const email =
+      user.primaryEmailAddress?.emailAddress ??
+      user.emailAddresses?.[0]?.emailAddress ??
+      null
+    ownerEmailCache.set(clerkUserId, { email, at: now })
+    return email
+  } catch {
+    // فشل النداء يعني «لا بريد» لا «انهيار»: الفحص يسقط إلى مساراته الأخرى.
+    return null
+  }
+}
+
 export async function getSession(): Promise<AppSession | null> {
   const clerkSession = await clerkAuth()
   if (!clerkSession.userId || !clerkSession.sessionId) return null
@@ -97,7 +135,23 @@ export async function getSession(): Promise<AppSession | null> {
   }
 
   const jar = await cookies()
-  const identity = { phone: user.phone, clerkUserId: clerkSession.userId }
+  /**
+   * ── البريد: يُقرأ عند الحاجة فقط ────────────────────────────────────────
+   *
+   * `clerkCurrentUser()` نداء شبكة إلى Clerk. قراءته في كل جلسة من أجل مسند
+   * واحد يعني تأخيرًا في كل صفحة وكل مسار API لحساب لا يستفيد منه أحد.
+   *
+   * فنقرأه فقط إذا: (١) كان `ADMIN_OWNER_EMAILS` مضبوطًا، و(٢) لم يكن الحساب
+   * مالكًا أصلًا بالمعرّف أو الجوال — أي في الحالة الوحيدة التي يتغيّر فيها
+   * القرار. وذاكرة خمس دقائق تمنع تكرار النداء في التنقّل السريع.
+   */
+  const needsEmailLookup =
+    ownerEmailAllowlist().length > 0 &&
+    !isOwnerClerkId(clerkSession.userId) &&
+    !isOwnerPhone(user.phone)
+  const email = needsEmailLookup ? await clerkEmailFor(clerkSession.userId) : null
+
+  const identity = { phone: user.phone, clerkUserId: clerkSession.userId, email }
   const isAdmin = isPlatformAdmin(identity)
   const isOwner = isPlatformOwner(identity)
   // Owners are permanently elevated: they never see the /admin/gate prompt.
@@ -129,6 +183,7 @@ export async function getSession(): Promise<AppSession | null> {
   return {
     sub: user.id,
     phone: user.phone,
+    email,
     role,
     clerkSessionId: clerkSession.sessionId,
     clerkUserId: clerkSession.userId,
@@ -230,7 +285,7 @@ export async function requireRoles(roles: Role[]) {
   const session = await requireSession()
   if (roles.includes(session.role)) return session
   // Owners are allowed into every area of the product (customer + inspector + admin).
-  if (isPlatformOwner({ phone: session.phone, clerkUserId: session.clerkUserId })) return session
+  if (isPlatformOwner({ phone: session.phone, clerkUserId: session.clerkUserId, email: session.email })) return session
   redirect(dashboardPath(session))
 }
 
