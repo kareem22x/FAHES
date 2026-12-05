@@ -1,6 +1,6 @@
 import { ClerkProvider, useAuth, useUser } from '@clerk/clerk-expo'
 import * as SecureStore from 'expo-secure-store'
-import { createContext, useContext, useMemo, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { Platform } from 'react-native'
 
 import { env } from './env'
@@ -177,10 +177,34 @@ export function useSession(): SessionValue {
  * هذا ما تستخدمه الشاشات فعليًّا: `const getToken = useApiToken()` ثم
  * `await getToken()` قبل كل نداء. الغلاف موجود ليمنع استدعاء `getToken` من
  * Clerk مباشرةً في 30 موضعًا، فيتغيّر مكان الجلسة في مكان واحد.
+ *
+ * ── 🩸 ولماذا الغلاف **ثابت الهوية** لا مجرّد تمرير ───────────────────────
+ *
+ * `useAuth()` من Clerk يعيد `getToken` بدالة جديدة في كل تصيير. وتمريرها كما
+ * هي يجعل هوية الدالة جزءًا من اعتماديات أي `useCallback` تستدعيها — ومنها
+ * `load` في `lib/role.tsx` (اعتمادياتها `[isSignedIn, getToken, userId]`) —
+ * فيتجدّد `load`، فيُعاد تشغيل التأثير الذي ينادي `/api/me`، فيكتب حالة،
+ * فيُعاد التصيير، فتتجدّد الدالة… **حلقة نداءات لا تتوقّف**.
+ *
+ * قِيست حيًّا: ١٣ نداءً إلى `/api/me` في تسع ثوانٍ لحساب واحد. وهي لا تُظهر
+ * خطأً في أي مكان — تُستهلك الشبكة والبطارية بصمت، وتُبقي الشاشة في حالة
+ * «جارٍ التحقّق» أو تُظهر تبديلًا مستمرًّا.
+ *
+ * والحلّ مرجع: نقرأ أحدث دالة من `ref` عند النداء، ونُعيد غلافًا واحدًا
+ * مدى حياة المكوّن. فالنداء يستعمل دائمًا الدالة الحالية، والهوية لا تتغيّر.
  */
 export function useApiToken(): () => Promise<string | null> {
   const { getToken } = useAuth()
-  return getToken
+  const latest = useRef(getToken)
+
+  // تحديث المرجع في تأثير لا أثناء التصيير: الكتابة أثناء التصيير تُخالف
+  // `react-hooks/immutability`، والتأثير يضمن أن النداء التالي يرى الدالة
+  // الأحدث بلا أن تتغيّر هوية الغلاف.
+  useEffect(() => {
+    latest.current = getToken
+  }, [getToken])
+
+  return useCallback(() => latest.current(), [])
 }
 
 export function AppAuthProvider({ children }: { children: ReactNode }) {

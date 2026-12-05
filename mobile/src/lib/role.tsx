@@ -64,6 +64,34 @@ import {
 
 const SURFACE_KEY = 'fahes.app.surface'
 
+/**
+ * هل يخصّ ردّ `/api/me` الحساب المسجَّل الآن؟
+ *
+ * ── 🩸 المقارنة بمعرّف Clerk لا بـ`userId` ────────────────────────────────
+ *
+ * `MeResponse.userId` هو معرّف صفّنا في `user_profiles` (UUID)، و`userId` هنا
+ * من Clerk (`user_…`). المقارنة بينهما تفشل **دائمًا** — وكان ذلك عطبًا
+ * صامتًا كاملًا: الصلاحيات تسقط إلى البديل في كل حساب، فتُعرض بطاقة «لم
+ * نتمكّن من تحديد صلاحيات حسابك» وتبويبان فقط، ويقف المالك في «عميل».
+ *
+ * قِيس حيًّا على حساب المالك: الخادم يعيد `surfaces: [customer, inspector,
+ * admin]` و`isPlatformOwner: true`، والتطبيق يعرض «عميل · عميل».
+ *
+ * والسقوط إلى `userId` يخدم خادمًا أقدم من هذه الحزمة (لا يرسل
+ * `clerkUserId`): تبقى المقارنة كما كانت بدل أن نُبطل كل الصلاحيات بسبب
+ * اختلاف إصدارين.
+ *
+ * دالّة في نطاق الوحدة لا داخل المكوّن: داخل المكوّن تتجدّد هويتها كل تصيير
+ * فتفسد اعتماديات `useMemo` (وهو نفس نوع العطب الذي جعل `useApiToken` ثابتًا).
+ */
+function belongsToCurrentUser(
+  response: MeResponse | null,
+  clerkUserId: string | null,
+): boolean {
+  if (!response || !clerkUserId) return false
+  return (response.clerkUserId ?? response.userId) === clerkUserId
+}
+
 type RoleValue = {
   /** ردّ `/api/me`، أو `null` قبل أول نجاح. */
   me: MeResponse | null
@@ -236,7 +264,7 @@ export function RoleProvider({ children }: { children: ReactNode }) {
   )
 
   const capabilities = useMemo(
-    () => (me && me.userId === userId ? me.capabilities : FALLBACK_CAPABILITIES),
+    () => (belongsToCurrentUser(me, userId) ? (me as MeResponse).capabilities : FALLBACK_CAPABILITIES),
     [me, userId],
   )
 
@@ -248,7 +276,7 @@ export function RoleProvider({ children }: { children: ReactNode }) {
   const settled = readyFor !== null && readyFor === userId
 
   /** صلاحيات الجلسة الحالية فقط — `me` القديمة لا تُعرض لحساب جديد. */
-  const currentMe = me && me.userId === userId ? me : null
+  const currentMe = belongsToCurrentUser(me, userId) ? me : null
 
   const value = useMemo<RoleValue>(
     () => ({

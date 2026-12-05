@@ -66,6 +66,21 @@ export async function GET(request: NextRequest) {
   return NextResponse.json(
     {
       userId: session.sub,
+      /**
+       * 🩸 معرّف Clerk — وليس `userId` أعلاه.
+       *
+       * `userId` هو معرّف صفّنا في `user_profiles` (UUID)، أما التطبيق فيعرف
+       * حسابه بمعرّف **Clerk** (`useAuth().userId`، بصيغة `user_…`). وكان
+       * التطبيق يقارن `me.userId === userId` ليقرّر أن الردّ يخصّ الحساب
+       * المعروض — فالمقارنة تفشل دائمًا، وتسقط الصلاحيات إلى البديل، وتظهر
+       * «لم نتمكّن من تحديد صلاحيات حسابك» لكل حساب مهما كان دوره.
+       *
+       * قِيس حيًّا: حساب المالك على `/account` كان يعرض «عميل» وواجهة واحدة،
+       * بينما هذا المسار يعيد له `surfaces: [customer, inspector, admin]`.
+       * ويُرسَل المعرّفان معًا لا أحدهما: الأوّل مفتاح الصفّ، والثاني هوية
+       * الحساب كما تراها العين في Clerk.
+       */
+      clerkUserId: session.clerkUserId,
       role: session.role,
       // الاسم من صفّنا لا من Clerk: هو الاسم الذي تعرضه بقية المنتج، فلا
       // يظهر اسمان مختلفان لنفس الحساب في شاشين.

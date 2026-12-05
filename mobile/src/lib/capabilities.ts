@@ -65,7 +65,15 @@ export type AppCapabilities = {
 
 /** جسم `GET /api/me`. */
 export type MeResponse = {
+  /** معرّف صفّنا في `user_profiles` (UUID) — لا يُقارَن بهوية Clerk. */
   userId: string
+  /**
+   * معرّف Clerk (`user_…`) — **هذا** ما يُقارَن بـ`useAuth().userId`.
+   *
+   * اختياري لأن خادمًا أقدم من هذه الحزمة لا يرسله؛ والمقارنة في `role.tsx`
+   * تسقط إلى `userId` حين يغيب بدل أن تُبطل كل الصلاحيات.
+   */
+  clerkUserId?: string
   role: AppRole
   displayName: string | null
   phone: string | null
