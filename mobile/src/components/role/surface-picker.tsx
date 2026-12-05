@@ -109,6 +109,11 @@ export function SurfacePicker({ style }: { style?: StyleProp<ViewStyle> }) {
                 accessibilityRole="radio"
                 accessibilityLabel={`${SURFACE_LABEL[surface]} — ${SURFACE_HINT[surface]}`}
                 accessibilityState={{ checked: active, disabled: Boolean(switching) }}
+                // ⚠️ `accessibilityState.checked` لا يصل إلى DOM في react-native-web
+                // (قِيس: `aria-checked` كان `null` للخيارات الثلاثة)، فقارئ الشاشة
+                // على الويب يسمع ثلاثة أزرار بلا حالة. و`aria-checked` الصريح
+                // يُصلح الويب ويُهمَل على الأجهزة الأصلية.
+                aria-checked={active}
                 disabled={Boolean(switching)}
                 onPress={() => void choose(surface)}
                 android_ripple={{ color: t.colors.borderLight }}

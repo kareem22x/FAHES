@@ -1,5 +1,6 @@
 import * as SecureStore from 'expo-secure-store'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Platform } from 'react-native'
 
 import { ApiError, apiGet } from './api'
 import { useApiToken, useSession } from './auth'
@@ -117,20 +118,41 @@ const RoleContext = createContext<RoleValue | null>(null)
 
 /** الواجهة المحفوظة، أو `null`. أي فشل قراءة يعني «لا تفضيل» لا انهيار. */
 async function readSavedSurface(): Promise<AppSurface | null> {
-  try {
-    const value = await SecureStore.getItemAsync(SURFACE_KEY)
-    if (value === 'customer' || value === 'inspector' || value === 'admin') return value
-    return null
-  } catch {
-    return null
-  }
+  const raw = await readRawSurface()
+  if (raw === 'customer' || raw === 'inspector' || raw === 'admin') return raw
+  return null
 }
 
 async function writeSavedSurface(surface: AppSurface): Promise<void> {
   try {
+    if (Platform.OS === 'web') {
+      window.localStorage.setItem(SURFACE_KEY, surface)
+      return
+    }
     await SecureStore.setItemAsync(SURFACE_KEY, surface)
   } catch {
     /* فشل الكتابة يعني تفضيلًا لا يُحفظ — لا نُسقط الجلسة بسببه. */
+  }
+}
+
+/**
+ * ── 🩸 لماذا `localStorage` على الويب ─────────────────────────────────────
+ *
+ * `expo-secure-store` **غير متاح على الويب** ويرمي عند أول استعمال. وكانت
+ * القراءة والكتابة تلتقطان الرمي وتعودان `null` — سلوك صحيح لا يُسقط شيئًا،
+ * لكن أثره أن اختيار الواجهة **لا يُحفظ في المتصفّح**: يبدّل المالك إلى
+ * «فاحص»، يعيد تحميل الصفحة، فيجد نفسه في «الإدارة» من جديد بلا سبب ظاهر.
+ *
+ * وهذا نفس العطب الذي عالجه `auth.tsx` في مخزن الرمز، وبنفس الحلّ: مخزن
+ * المتصفّح المحلّي على الويب، والمخزن الآمن على الأجهزة. والتخزين هنا ليس
+ * سرًّا — قيمة الاختيار يتحقّق منها الخادم بمسند الملكية الحيّة على أي حال.
+ */
+async function readRawSurface(): Promise<string | null> {
+  try {
+    if (Platform.OS === 'web') return window.localStorage.getItem(SURFACE_KEY)
+    return await SecureStore.getItemAsync(SURFACE_KEY)
+  } catch {
+    return null
   }
 }
 
