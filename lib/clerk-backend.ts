@@ -102,3 +102,52 @@ export function intendedRoleOf(publicMetadata: unknown): 'customer' | 'inspector
   const value = (publicMetadata as Record<string, unknown>).intended_role
   return value === 'customer' || value === 'inspector' ? value : null
 }
+
+/**
+ * Looks up a Clerk user by email address. Returns `null` when absent, when the
+ * key is missing, or when Clerk cannot be reached.
+ */
+export async function findClerkUserByEmail(email: string): Promise<{ userId: string } | null> {
+  const key = secretKey()
+  if (!key) return null
+  try {
+    const response = await fetch(
+      `${CLERK_API}/users?email_address=${encodeURIComponent(email)}&limit=1`,
+      { headers: { authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(10_000) },
+    )
+    if (!response.ok) return null
+    const list = (await response.json().catch(() => null)) as
+      | { id?: string; email_addresses?: { email_address?: string }[] }[]
+      | null
+    if (!Array.isArray(list)) return null
+    const lower = email.toLowerCase()
+    const match = list.find((user) =>
+      (user.email_addresses ?? []).some((address) => address.email_address?.toLowerCase() === lower),
+    )
+    return match?.id ? { userId: match.id } : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Mints a short-lived sign-in ticket for a user. The browser exchanges it for a
+ * real Clerk session by visiting `/sign-in?__clerk_ticket=<token>`.
+ */
+export async function createSignInToken(userId: string): Promise<{ token: string } | null> {
+  const key = secretKey()
+  if (!key) return null
+  try {
+    const response = await fetch(`${CLERK_API}/sign_in_tokens`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ user_id: userId, expires_in_seconds: 300 }),
+      signal: AbortSignal.timeout(10_000),
+    })
+    if (!response.ok) return null
+    const body = (await response.json().catch(() => null)) as { token?: string } | null
+    return body?.token ? { token: body.token } : null
+  } catch {
+    return null
+  }
+}

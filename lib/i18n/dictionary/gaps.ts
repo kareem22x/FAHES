@@ -393,4 +393,13 @@ export const gaps: Record<string, string> = {
   'اقتصادي': 'Economy',
   'فاخر': 'Luxury',
   'تجاري': 'Commercial',
+  // Sign-in page: email + password option (components/auth/password-login.tsx).
+  'الدخول بالبريد وكلمة المرور': 'Sign in with email and password',
+  'إخفاء': 'Hide',
+  'دخول': 'Sign in',
+  'أدخل البريد وكلمة المرور.': 'Enter your email and password.',
+  'البريد أو كلمة المرور غير صحيحة.': 'Incorrect email or password.',
+  'تعذر تجهيز الحساب الآن. حاول مرة أخرى.': 'Could not prepare the account right now. Please try again.',
+  'تعذر تسجيل الدخول. حاول مرة أخرى.': 'Could not sign in. Please try again.',
+  'جارٍ تسجيل الدخول…': 'Signing in…',
 }

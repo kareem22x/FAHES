@@ -4,6 +4,7 @@ import { SignIn } from '@clerk/nextjs'
 import { auth as clerkAuth } from '@clerk/nextjs/server'
 import { ShieldCheck } from 'lucide-react'
 import BrandMark from '@/components/brand-mark'
+import PasswordLogin from '@/components/auth/password-login'
 import { clerkAppearance } from '@/lib/clerk-appearance'
 import { postAuthUrl, safeReturnPath } from '@/lib/safe-return-path'
 
@@ -58,6 +59,7 @@ export default async function SignInPage({
             appearance={clerkAppearance}
           />
         </div>
+        <PasswordLogin />
         <p className="auth-foot">بالمتابعة أنت توافق على <Link href="/terms">الشروط والأحكام</Link> و<Link href="/privacy">سياسة الخصوصية</Link>.</p>
       </section>
     </main>
