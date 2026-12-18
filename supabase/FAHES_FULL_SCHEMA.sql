@@ -5,7 +5,7 @@
 --
 --  ⚠️  لا تُشغّل هذا الملف مع `supabase db push` — قاعدة البيانات بُنيت يدويًا.
 --      الصق محتواه في محرر SQL في لوحة Supabase:
---      https://supabase.com/dashboard/project/xaainchmehfwdezxfwo/sql/new
+--      https://supabase.com/dashboard/project/xaainchpmehfwdezxfwo/sql/new
 --
 --  ✅ آمن للتشغيل أكثر من مرة (idempotent):
 --     كل جدول بـ `create table if not exists`، وكل فهرس بـ `if not exists`،

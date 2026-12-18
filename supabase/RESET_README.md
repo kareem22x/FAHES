@@ -1,7 +1,7 @@
 # تصفير قاعدة البيانات — دليل مختصر
 
 كل الملفات تُشغَّل من: **Supabase Dashboard → SQL Editor → New query → الصق → Run**.
-المشروع: `https://supabase.com/dashboard/project/xaainchmehfwdezxfwo/sql/new`
+المشروع: `https://supabase.com/dashboard/project/xaainchpmehfwdezxfwo/sql/new`
 
 > ⚠️ لا يمكن التراجع. خذ نسخة احتياطية أولًا من **Database → Backups**.
 > ✅ مستخدمو **Clerk** لا يُمسّون (حسابات الدخول خارج قاعدة البيانات)، وملفات **Storage**
