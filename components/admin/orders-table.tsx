@@ -89,20 +89,20 @@ export function OrdersTable({ rows, total }: { rows: OrderRow[]; total: number }
             <tbody>
               {visible.map((row) => (
                 <tr key={row.id}>
-                  <td>
+                  <td><span className="admin-cell-label">الطلب</span>
                     <Link href={row.href} className="admin-table-strong" dir="ltr">
                       {row.code}
                     </Link>
                   </td>
-                  <td>
-                    <span className="admin-table-strong">{row.customer}</span>
-                    <span className="admin-table-sub" style={{ marginInlineStart: 6 }}>
-                      {row.vehicle}
+                  <td><span className="admin-cell-label">العميل</span>
+                    <span className="admin-cell-stack">
+                      <span className="admin-table-strong">{row.customer}</span>
+                      <span className="admin-table-sub">{row.vehicle}</span>
                     </span>
                   </td>
-                  <td>{row.service}</td>
-                  <td>{row.city}</td>
-                  <td>
+                  <td><span className="admin-cell-label">الخدمة</span>{row.service}</td>
+                  <td><span className="admin-cell-label">المدينة</span>{row.city}</td>
+                  <td><span className="admin-cell-label">الحالة</span>
                     <div className="flex flex-wrap items-center gap-1.5">
                       {row.flagged && (
                         <span className="admin-badge admin-badge-bad">
@@ -112,7 +112,7 @@ export function OrdersTable({ rows, total }: { rows: OrderRow[]; total: number }
                       <span className={`admin-badge admin-badge-${row.tone}`}>{row.statusLabel}</span>
                     </div>
                   </td>
-                  <td>
+                  <td><span className="admin-cell-label">المبلغ</span>
                     {row.amount === null ? (
                       <span className="admin-table-sub">—</span>
                     ) : (

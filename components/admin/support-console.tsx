@@ -352,7 +352,7 @@ export default function SupportConsole({
                     const breached = sla?.breached ?? false
                     return (
                       <tr key={ticket.id} className={breached ? 'bg-rose-50/60' : undefined}>
-                        <td>
+                        <td className="admin-cell-bare">
                           <input
                             type="checkbox"
                             name="ids"
@@ -362,22 +362,24 @@ export default function SupportConsole({
                             aria-label={`تحديد ${ticket.ticketNumber}`}
                           />
                         </td>
-                        <td>
-                          <Link href={`/admin/support/${ticket.id}`} className="font-medium text-[#0c1c21] hover:underline">
-                            {ticket.subject}
-                          </Link>
-                          <div className="text-[13px] text-[#5c6c71]" dir="ltr">{ticket.ticketNumber}</div>
+                        <td><span className="admin-cell-label">التذكرة</span>
+                          <span className="admin-cell-stack">
+                            <Link href={`/admin/support/${ticket.id}`} className="font-medium text-[#0c1c21] hover:underline">
+                              {ticket.subject}
+                            </Link>
+                            <span className="text-[13px] text-[#5c6c71]" dir="ltr">{ticket.ticketNumber}</span>
+                          </span>
                         </td>
-                        <td><GlassBadge tone="neutral">{categoryLabels[ticket.category]}</GlassBadge></td>
-                        <td>
+                        <td><span className="admin-cell-label">الفئة</span><GlassBadge tone="neutral">{categoryLabels[ticket.category]}</GlassBadge></td>
+                        <td><span className="admin-cell-label">الأولوية</span>
                           <GlassBadge tone={ticket.priority === 'critical' || ticket.priority === 'high' ? 'bad' : ticket.priority === 'medium' ? 'warn' : 'neutral'}>
                             {priorityLabels[ticket.priority]}
                           </GlassBadge>
                         </td>
-                        <td>
+                        <td><span className="admin-cell-label">الحالة</span>
                           <GlassBadge tone={ticketStatusTone[ticket.status]}>{ticketStatusLabels[ticket.status]}</GlassBadge>
                         </td>
-                        <td>
+                        <td><span className="admin-cell-label">المسند إليه</span>
                           {ticket.assignedTo ? (
                             <span className="inline-flex items-center gap-1.5 text-[13px] text-[#0c1c21]">
                               <UserRound size={12} className="text-[#8a5e2b]" />
@@ -387,7 +389,7 @@ export default function SupportConsole({
                             <span className="text-[13px] text-[#5c6c71]">غير مسندة</span>
                           )}
                         </td>
-                        <td>
+                        <td><span className="admin-cell-label">SLA</span>
                           {sla === null ? (
                             <span className="text-[13px] text-[#5c6c71]">—</span>
                           ) : breached ? (
@@ -399,7 +401,7 @@ export default function SupportConsole({
                             <span className="text-[13px] text-[#5c6c71]">{`خلال ${sla.minutes} د`}</span>
                           )}
                         </td>
-                        <td>
+                        <td><span className="admin-cell-label">إجراء</span>
                           <Link href={`/admin/support/${ticket.id}`} className="admin-btn admin-btn-sm">
                             فتح
                           </Link>

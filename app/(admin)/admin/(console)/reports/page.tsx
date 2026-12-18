@@ -81,23 +81,23 @@ export default async function AdminReportsPage() {
                   )?.inspectorName
                   return (
                     <tr key={inspection.id}>
-                      <td className="font-medium text-[#0c1c21]">{inspection.id}</td>
-                      <td className="text-xs text-[#5c6c71]">
+                      <td className="font-medium text-[#0c1c21]"><span className="admin-cell-label">رقم الطلب</span>{inspection.id}</td>
+                      <td className="text-xs text-[#5c6c71]"><span className="admin-cell-label">المركبة</span>
                         {inspection.vehicle.make} {inspection.vehicle.model}
                       </td>
-                      <td className="text-xs text-[#5c6c71]">{inspectorName || '—'}</td>
-                      <td className="text-xs text-[#5c6c71]">{inspection.city}</td>
-                      <td className="text-[13px] text-[#5c6c71]">
+                      <td className="text-xs text-[#5c6c71]"><span className="admin-cell-label">الفاحص</span>{inspectorName || '—'}</td>
+                      <td className="text-xs text-[#5c6c71]"><span className="admin-cell-label">المدينة</span>{inspection.city}</td>
+                      <td className="text-[13px] text-[#5c6c71]"><span className="admin-cell-label">التاريخ</span>
                         {new Date(inspection.createdAt).toLocaleDateString('ar-SA', { dateStyle: 'short' })}
                       </td>
-                      <td>
+                      <td><span className="admin-cell-label">التقرير</span>
                         {report ? (
                           <GlassBadge tone="good">منشئ</GlassBadge>
                         ) : (
                           <GlassBadge tone="warn">غير منشئ</GlassBadge>
                         )}
                       </td>
-                      <td>
+                      <td><span className="admin-cell-label">إجراء</span>
                         {report ? (
                           <a
                             href={`/api/reports/${inspection.id}`}

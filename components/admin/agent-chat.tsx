@@ -168,7 +168,7 @@ export default function AgentChat({
                 type="button"
                 disabled={pending}
                 onClick={() => void send(suggestion)}
-                className="rounded-full border border-[#e2e1d7] bg-white px-3 py-1 text-[13px] text-[#5c6c71] transition hover:border-[#d9b473] hover:text-[#0c1c21] disabled:opacity-50"
+                className="admin-chip rounded-full border border-[#e2e1d7] bg-white px-3 py-1 text-[13px] text-[#5c6c71] transition hover:border-[#d9b473] hover:text-[#0c1c21] disabled:opacity-50"
               >
                 {suggestion}
               </button>

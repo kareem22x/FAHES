@@ -57,18 +57,18 @@ export default async function AdminSecurityPage() {
       </KpiGrid>
 
       <div className="grid gap-4 xl:grid-cols-[1.25fr_.95fr]">
-        <GlassCard title="طبقات الحماية المطبّقة">
+        <GlassCard title="طبقات الحماية المطبّقة" className="min-w-0">
           <ul className="flex flex-col gap-2.5">
             {LAYERS.map((layer) => (
-              <li key={layer} className="flex gap-2.5 text-[13px] leading-6 text-[#5c6c71]">
+              <li key={layer} className="flex min-w-0 gap-2.5 text-[13px] leading-6 text-[#5c6c71]">
                 <CheckCircle2 className="mt-1 size-3.5 shrink-0 text-[#146b4a]" />
-                <span>{layer}</span>
+                <span className="min-w-0 break-words">{layer}</span>
               </li>
             ))}
           </ul>
         </GlassCard>
 
-        <div className="flex flex-col gap-4">
+        <div className="flex min-w-0 flex-col gap-4">
           <GlassCard title="إعدادات البيئة">
             <ul className="flex flex-col gap-1.5">
               {config.map((item) => (
@@ -119,7 +119,7 @@ export default async function AdminSecurityPage() {
       <GlassPanel className="p-5">
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 className="text-sm font-medium text-[#0c1c21]">آخر الأحداث الأمنية</h2>
-          <Link href="/admin/audit-logs" className="text-[13px] text-[#8a5e2b] hover:text-[#8a5e2b]">
+          <Link href="/admin/audit-logs" className="inline-flex min-h-11 items-center text-[13px] text-[#8a5e2b] hover:text-[#8a5e2b]">
             السجل الكامل
           </Link>
         </div>

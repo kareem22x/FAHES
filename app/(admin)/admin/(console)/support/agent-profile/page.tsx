@@ -45,7 +45,7 @@ export default async function SupportAgentProfilePage() {
   return (
     <div className="flex flex-col gap-4">
       <nav className="flex items-center gap-1.5 text-[13px] text-[#5c6c71]">
-        <Link href="/admin/support" className="inline-flex items-center gap-1 hover:text-[#8a5e2b]">
+        <Link href="/admin/support" className="inline-flex min-h-11 items-center gap-1 hover:text-[#8a5e2b]">
           <ArrowRight size={13} />
           الدعم الفني
         </Link>

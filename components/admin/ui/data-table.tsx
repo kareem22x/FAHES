@@ -261,7 +261,7 @@ export function DataTable<T extends { id: string | number }>({
                 className={cn(selected.has(rowId(row)) && 'bg-[#f6efe3]')}
               >
                 {selectable && (
-                  <td className="px-3 py-2.5">
+                  <td className="admin-cell-bare px-3 py-2.5">
                     <input
                       type="checkbox"
                       checked={selected.has(rowId(row))}
@@ -279,6 +279,10 @@ export function DataTable<T extends { id: string | number }>({
                       column.className,
                     )}
                   >
+                    {/* Shown only in the stacked-card layout (≤1100px); it is a
+                        real DOM node rather than `content: attr(...)` so the
+                        runtime translator can translate it to English. */}
+                    <span className="admin-cell-label">{column.header}</span>
                     {column.render(row)}
                   </td>
                 ))}

@@ -140,14 +140,14 @@ export default function AdminTicketDetail({
 
   return (
     <div className="flex flex-col gap-4">
-      <Link href="/admin/support" className="inline-flex items-center gap-1.5 text-[13px] text-[#8a5e2b] hover:underline">
+      <Link href="/admin/support" className="inline-flex min-h-11 items-center gap-1.5 text-[13px] text-[#8a5e2b] hover:underline">
         <ArrowRight size={14} />
         كل التذاكر
       </Link>
 
       <div className="grid gap-4 lg:grid-cols-[1fr_300px]">
         {/* ── Thread ──────────────────────────────────────────────────────── */}
-        <div className="flex flex-col gap-4">
+        <div className="flex min-w-0 flex-col gap-4">
           <GlassPanel className="p-4">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-base font-semibold text-[#0c1c21]">{ticket.subject}</h1>
@@ -166,7 +166,7 @@ export default function AdminTicketDetail({
             <p className="mt-3 whitespace-pre-wrap text-[13px] leading-6 text-[#5c6c71]">{ticket.body}</p>
 
             <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#e2e1d7] pt-3">
-              <ActionForm action={setTicketStatusAction} className="flex items-center gap-2">
+              <ActionForm action={setTicketStatusAction} className="flex flex-wrap items-center gap-2">
                 <input type="hidden" name="ticketId" value={ticket.id} />
                 <select
                   name="status"
@@ -183,7 +183,7 @@ export default function AdminTicketDetail({
               {/* Re-triage. The requester no longer picks a priority, so this is
                   the only place it is ever set after creation — and changing it
                   moves the first-response deadline the console colours red. */}
-              <ActionForm action={setTicketPriorityAction} className="flex items-center gap-2">
+              <ActionForm action={setTicketPriorityAction} className="flex flex-wrap items-center gap-2">
                 <input type="hidden" name="ticketId" value={ticket.id} />
                 <select
                   name="priority"
@@ -208,7 +208,7 @@ export default function AdminTicketDetail({
               <button
                 type="button"
                 onClick={() => setShowEvents((value) => !value)}
-                className="text-[13px] text-[#8a5e2b] hover:underline"
+                className="inline-flex min-h-11 items-center text-[13px] text-[#8a5e2b] hover:underline"
               >
                 {showEvents ? 'إخفاء السجل' : `السجل (${events.length})`}
               </button>
@@ -237,7 +237,7 @@ export default function AdminTicketDetail({
                   name="adminId"
                   defaultValue={ticket.assignedTo ?? ''}
                   aria-label="تحويل التذكرة إلى موظف"
-                  className="min-w-[190px] rounded-lg border border-[#e2e1d7] bg-white px-2.5 py-1.5 text-[13px] text-[#5c6c71] outline-none"
+                  className="min-w-0 max-w-full rounded-lg border border-[#e2e1d7] bg-white px-2.5 py-1.5 text-[13px] text-[#5c6c71] outline-none sm:min-w-[190px]"
                 >
                   <option value="">— غير مسندة (إلغاء الإسناد) —</option>
                   {agents.map((agent) => (
@@ -292,7 +292,7 @@ export default function AdminTicketDetail({
                           href={`/api/support/attachments?path=${encodeURIComponent(message.attachmentPath)}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="mt-1.5 inline-flex items-center gap-1.5 rounded-md bg-white/20 px-2 py-1 text-[13px] hover:underline"
+                          className="mt-1.5 inline-flex min-h-11 items-center gap-1.5 rounded-md bg-white/20 px-2 py-1 text-[13px] hover:underline"
                         >
                           <Paperclip size={12} />
                           {message.attachmentName ?? 'مرفق'}
@@ -302,7 +302,7 @@ export default function AdminTicketDetail({
                         <ActionForm action={deleteMessageAction} className="mt-1.5">
                           <input type="hidden" name="ticketId" value={ticket.id} />
                           <input type="hidden" name="messageId" value={message.id} />
-                          <button type="submit" className="inline-flex items-center gap-1 text-[13px] text-white/60 hover:text-white">
+                          <button type="submit" className="inline-flex min-h-11 items-center gap-1 text-[13px] text-white/60 hover:text-white">
                             <Trash2 size={11} /> حذف
                           </button>
                         </ActionForm>
@@ -352,7 +352,7 @@ export default function AdminTicketDetail({
                 <select
                   name="cannedId"
                   defaultValue={canned[0]?.id ?? ''}
-                  className="min-w-[200px] flex-1 rounded-lg border border-[#e2e1d7] bg-white px-2.5 py-1.5 text-[13px] text-[#5c6c71] outline-none"
+                  className="min-w-0 flex-1 basis-[200px] rounded-lg border border-[#e2e1d7] bg-white px-2.5 py-1.5 text-[13px] text-[#5c6c71] outline-none"
                 >
                   {canned.length === 0 && <option value="">لا ردود جاهزة</option>}
                   {canned.map((item) => (
@@ -394,7 +394,7 @@ export default function AdminTicketDetail({
                 <input
                   name="note"
                   placeholder="سبب التصعيد (اختياري)"
-                  className="min-w-[180px] flex-1 rounded-lg border border-[#e2e1d7] px-2.5 py-1.5 text-[13px] outline-none"
+                  className="min-w-0 flex-1 basis-[180px] rounded-lg border border-[#e2e1d7] px-2.5 py-1.5 text-[13px] outline-none"
                 />
                 <button type="submit" className="admin-btn admin-btn-sm admin-btn-danger">تصعيد</button>
               </ActionForm>
@@ -403,7 +403,7 @@ export default function AdminTicketDetail({
         </div>
 
         {/* ── Quick-inspect sidebar ───────────────────────────────────────── */}
-        <aside className="flex flex-col gap-3">
+        <aside className="flex min-w-0 flex-col gap-3">
           <GlassPanel className="p-4">
             <h2 className="text-[13px] font-medium text-[#0c1c21]">بيانات مقدّم التذكرة</h2>
             <div className="mt-3 flex flex-col gap-2 text-[13px]">

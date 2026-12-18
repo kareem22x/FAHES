@@ -222,9 +222,11 @@ export function CommandPaletteTrigger() {
       type="button"
       onClick={() => window.dispatchEvent(new Event('admin:command-palette'))}
       className="admin-cmd-trigger"
+      aria-label="ابحث في اللوحة"
+      title="ابحث في اللوحة (Ctrl K)"
     >
       <Search className="size-3.5 shrink-0" />
-      <span>ابحث في اللوحة…</span>
+      <span className="admin-cmd-trigger-label">ابحث في اللوحة…</span>
       <kbd>Ctrl K</kbd>
     </button>
   )

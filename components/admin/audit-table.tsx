@@ -118,7 +118,7 @@ export function AuditTable({
       searchPlaceholder="بحث في السجل…"
       emptyMessage="لا توجد أحداث مطابقة."
       toolbar={
-        <div className="flex items-center gap-1">
+        <div className="flex flex-wrap items-center gap-1">
           <select
             value={scope}
             onChange={(event) => setScope(event.target.value as 'all' | 'admin')}

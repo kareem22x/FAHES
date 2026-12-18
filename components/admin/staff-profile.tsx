@@ -197,7 +197,7 @@ export function StaffProfile({
               tone="neutral"
             />
           </div>
-          <Link href="/admin/support" className="mt-4 inline-flex items-center gap-1 text-[13px] font-semibold text-[#8a5e2b] hover:underline">
+          <Link href="/admin/support" className="mt-4 inline-flex min-h-11 items-center gap-1 text-[13px] font-semibold text-[#8a5e2b] hover:underline">
             الانتقال إلى لوحة الدعم الفني <ArrowLeft size={14} />
           </Link>
         </GlassPanel>
@@ -216,14 +216,14 @@ export function StaffProfile({
         <div className="mt-3 flex flex-wrap gap-2">
           <Link
             href="/account"
-            className="inline-flex items-center gap-1 rounded-lg border border-[#e2e1d7] bg-white px-3 py-2 text-[13px] font-semibold text-[#0c1c21] transition-colors hover:border-[#cfcec3] hover:bg-[#f8f7f2]"
+            className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-[#e2e1d7] bg-white px-3 py-2 text-[13px] font-semibold text-[#0c1c21] transition-colors hover:border-[#cfcec3] hover:bg-[#f8f7f2]"
           >
             إعدادات الحساب والأمان <ArrowLeft size={14} />
           </Link>
           {!phoneVerified && (
             <Link
               href="/verify-phone"
-              className="inline-flex items-center gap-1 rounded-lg bg-[#0c1c21] px-3 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[#16333a]"
+              className="inline-flex min-h-11 items-center gap-1 rounded-lg bg-[#0c1c21] px-3 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[#16333a]"
             >
               توثيق الرقم الآن <ArrowLeft size={14} />
             </Link>

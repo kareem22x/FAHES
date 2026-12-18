@@ -77,7 +77,7 @@ export default async function AdminSettingsPage() {
 
       {/* Kill switch — most prominent */}
       <GlassPanel className={`p-5 ${isKilled ? 'border-rose-300 bg-rose-50' : 'border-emerald-200 bg-emerald-50'}`}>
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className={`flex size-10 items-center justify-center rounded-lg ${isKilled ? 'bg-rose-100' : 'bg-emerald-100'}`}>
               <Power size={20} className={isKilled ? 'text-rose-600' : 'text-emerald-600'} />
@@ -118,10 +118,10 @@ export default async function AdminSettingsPage() {
               <tbody>
                 {settings.map((s) => (
                   <tr key={s.key}>
-                    <td><code className="admin-code">{s.key}</code></td>
-                    <td className="text-xs text-[#0c1c21]">{JSON.stringify(s.value)}</td>
-                    <td className="text-xs text-[#5c6c71]">{s.description}</td>
-                    <td className="text-[13px] text-[#5c6c71]">
+                    <td><span className="admin-cell-label">المفتاح</span><code className="admin-code">{s.key}</code></td>
+                    <td className="text-xs text-[#0c1c21]"><span className="admin-cell-label">القيمة</span>{JSON.stringify(s.value)}</td>
+                    <td className="text-xs text-[#5c6c71]"><span className="admin-cell-label">الوصف</span>{s.description}</td>
+                    <td className="text-[13px] text-[#5c6c71]"><span className="admin-cell-label">آخر تحديث</span>
                       {new Date(s.updated_at).toLocaleDateString('ar-SA', { dateStyle: 'short' })}
                     </td>
                   </tr>

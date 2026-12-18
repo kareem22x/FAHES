@@ -75,14 +75,14 @@ export default async function AdminAnalyticsPage() {
               const barHeight = Math.max((point.count / maxTrend) * 100, 2)
               const completedHeight = maxTrend > 0 ? (point.completed / maxTrend) * 100 : 0
               return (
-                <div key={point.date} className="flex flex-1 flex-col items-center gap-1">
+                <div key={point.date} className="trend-bar flex min-w-0 flex-1 flex-col items-center gap-1">
                   <div className="relative flex w-full flex-1 items-end justify-center">
                     <div className="relative w-full max-w-[28px]" style={{ height: `${barHeight}%` }}>
                       <div className="absolute bottom-0 left-0 w-full rounded-t bg-[#ead9c0]" style={{ height: `${barHeight}%` }} />
                       <div className="absolute bottom-0 left-0 w-full rounded-t bg-[#a8763a]" style={{ height: `${completedHeight}%` }} />
                     </div>
                   </div>
-                  <span className="text-[13px] text-[#5c6c71]">{point.date.slice(5)}</span>
+                  <span className="trend-x-label text-[13px] text-[#5c6c71]">{point.date.slice(5)}</span>
                 </div>
               )
             })}
@@ -122,7 +122,7 @@ export default async function AdminAnalyticsPage() {
           {summary.inspectorPerformance.length === 0 ? (
             <EmptyState>لا بيانات — جدول إحصائيات الفاحصين لم يُطبّق بعد</EmptyState>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="admin-table-wrap">
               <table className="admin-table">
                 <thead>
                   <tr>
@@ -135,10 +135,10 @@ export default async function AdminAnalyticsPage() {
                 <tbody>
                   {summary.inspectorPerformance.map((insp) => (
                     <tr key={insp.name}>
-                      <td className="font-medium text-[#0c1c21]">{insp.name}</td>
-                      <td>{insp.total}</td>
-                      <td>{insp.completed}</td>
-                      <td>
+                      <td className="font-medium text-[#0c1c21]"><span className="admin-cell-label">الفاحص</span>{insp.name}</td>
+                      <td><span className="admin-cell-label">الإجمالي</span>{insp.total}</td>
+                      <td><span className="admin-cell-label">المكتملة</span>{insp.completed}</td>
+                      <td><span className="admin-cell-label">التقييم</span>
                         {insp.rating ? (
                           <GlassBadge tone={insp.rating >= 4 ? 'good' : insp.rating >= 3 ? 'warn' : 'bad'}>
                             {Number(insp.rating).toFixed(1)} ★

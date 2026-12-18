@@ -905,3 +905,263 @@
   .admin-root .admin-stat-card,
   .admin-root .admin-btn { transition: none; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   All-devices pass (2026-12) — phones, tablets and touch screens
+   --------------------------------------------------------------------------
+   The console was built desktop-first: the sidebar collapsed at 680px, but the
+   topbar kept every action, the KPI grid stayed at four columns on a 768px
+   tablet (where the sidebar still takes 220px), and every table stayed a
+   720px-wide grid that only showed its first two columns on a phone. This block
+   turns tables into stacked cards below 900px, declutters the topbar, floors
+   touch targets at 44px and lifts the smallest type to 12px on phones.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* Cell labels are rendered in the DOM (so the i18n pass can translate them)
+   but only shown when tables become stacked cards below. */
+.admin-root .admin-table .admin-cell-label { display: none; }
+
+@media (max-width: 1100px) {
+  /* ── Topbar: keep only the current page crumb, icon-only search ── */
+  .admin-root .admin-topbar { gap: 8px; padding-inline: 14px; }
+  .admin-root .admin-breadcrumb { min-width: 0; flex: 1 1 auto; overflow: hidden; }
+  .admin-root .admin-breadcrumb > span { display: none; }
+  .admin-root .admin-breadcrumb strong {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+  }
+  .admin-root .admin-topbar-actions { flex: 0 0 auto; gap: 6px; }
+  .admin-root .admin-topbar-actions button { min-height: 38px; }
+  .admin-root .admin-cmd-trigger {
+    width: 38px;
+    min-width: 38px;
+    height: 38px;
+    justify-content: center;
+    padding: 0;
+  }
+  .admin-root .admin-cmd-trigger-label,
+  .admin-root .admin-cmd-trigger kbd { display: none; }
+
+  /* ── Page header and KPI grid breathe on tablets ── */
+  .admin-root .admin-page-header { flex-wrap: wrap; gap: 12px; }
+  .admin-root .admin-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .admin-root .admin-mini-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-root .ov-stuck-head { flex-wrap: wrap; }
+  .admin-root .ov-panel-head { padding: 11px 14px; }
+
+  /* ── Sidebar: 44px touch targets while it is still visible (tablets) ── */
+  .admin-root .admin-nav a { min-height: 42px; }
+  .admin-root .admin-side-toggle { width: 34px; height: 34px; }
+  .admin-root .admin-sidebar-user > button { min-height: 34px; padding-inline: 11px; }
+
+  /* ── Tables → stacked cards ──
+     Each row becomes a bordered card; each cell is a label/value pair whose
+     label comes from `data-label` on the <td> (DataTable writes the column
+     header there). Cells without a label (the selection checkbox) render
+     bare. This removes the hidden horizontal scroll on phones entirely. */
+  .admin-root .admin-table-wrap { overflow-x: visible; }
+  .admin-root .admin-table {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    border-collapse: separate;
+    font-size: 13px;
+  }
+  .admin-root .admin-table thead { display: none; }
+  .admin-root .admin-table tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+  }
+  .admin-root .admin-table tbody tr {
+    display: block;
+    border: 1px solid var(--admin-line);
+    border-radius: 12px;
+    background: var(--admin-surface);
+    padding: 2px 12px;
+    box-shadow: 0 1px 2px rgb(12 28 33 / 4%);
+  }
+  .admin-root .admin-table tbody tr:hover { background: var(--admin-surface); }
+  .admin-root .admin-table tbody td {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 12px;
+    max-width: none;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--admin-line-soft);
+    font-size: 13px;
+    text-align: end;
+    overflow-wrap: anywhere;
+  }
+  .admin-root .admin-table tbody td:last-child { border-bottom: 0; }
+  .admin-root .admin-table tbody td .admin-cell-label {
+    display: block;
+    flex: 0 0 auto;
+    max-width: 45%;
+    color: var(--admin-muted);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.5;
+    text-align: start;
+  }
+  .admin-root .admin-table tbody td.admin-cell-bare {
+    justify-content: flex-start;
+    padding: 8px 0 0;
+    border-bottom: 0;
+  }
+  .admin-root .admin-table tbody td > * { min-width: 0; max-width: 100%; }
+  .admin-root .admin-table tbody td .admin-cell-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    min-width: 0;
+  }
+  .admin-root .admin-table tbody td .admin-cell-stack .admin-table-sub { margin-inline-start: 0 !important; }
+
+  /* ── Touch-size controls ── */
+  .admin-root .admin-btn,
+  .admin-root .admin-select,
+  .admin-root .admin-search-input,
+  .admin-root .ov-filter-input,
+  .admin-root .ui-filter-search input,
+  .admin-root .admin-filter-pill { min-height: 42px; }
+  .admin-root .admin-btn-sm { min-height: 40px; }
+  .admin-root .admin-row-action { min-width: 40px; min-height: 40px; }
+  .admin-root .ui-filter-tabs button { min-height: 36px; }
+}
+
+@media (max-width: 680px) {
+  .admin-root .admin-layout { padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
+  .admin-root .admin-topbar { height: 56px; padding-inline: 12px; }
+  .admin-root .admin-topbar-actions { gap: 5px; }
+  .admin-root .admin-status-pill { display: none; }
+  .admin-root .admin-cmd-trigger { width: 38px; min-width: 38px; height: 38px; padding: 0; }
+  .admin-root .admin-cmd-trigger-label { display: none; }
+  .admin-root .admin-content { padding: 16px 12px 24px; }
+  .admin-root .admin-page-header { gap: 10px; margin-bottom: 14px; }
+  .admin-root .admin-page-header h1 { font-size: 21px; line-height: 1.35; }
+  .admin-root .admin-page-kicker { font-size: 12px; }
+  .admin-root .admin-section-count,
+  .admin-root .admin-footnote,
+  .admin-root .ov-foot,
+  .admin-root .ov-sum,
+  .admin-root .ov-goal-note,
+  .admin-root .ov-city-top { font-size: 12px; }
+  .admin-root .admin-more-sheet .admin-nav-section { font-size: 12px; }
+  .admin-root .admin-stats-grid { gap: 9px; }
+  .admin-root .admin-stat-card { padding: 12px 13px; }
+  .admin-root .admin-stat-label { font-size: 12.5px; }
+  .admin-root .admin-stat-card > strong { font-size: 20px; }
+  .admin-root .ov-head-btn { min-height: 40px; padding-inline: 12px; font-size: 12.5px; }
+  .admin-root .admin-page-badge { min-height: 40px; }
+  .admin-root .admin-btn,
+  .admin-root .admin-select,
+  .admin-root .admin-search-input,
+  .admin-root .ov-filter-input,
+  .admin-root .ui-filter-search input,
+  .admin-root .admin-filter-pill { min-height: 44px; }
+  .admin-root .admin-btn-sm { min-height: 44px; }
+  .admin-root .admin-table tbody { padding: 10px; gap: 8px; }
+  .admin-root .admin-table tbody tr { padding-inline: 11px; }
+  .admin-root .admin-table-toolbar { padding: 10px 12px; }
+  .admin-root .admin-table-pagination { padding: 10px 12px; }
+  .admin-root .ui-filter { padding: 8px 12px; }
+  .admin-root .ui-filter-tabs button { min-height: 40px; }
+  .admin-root .admin-stuck-list { max-height: 360px; }
+  .admin-root .ov-bars { gap: 6px; padding: 24px 10px 10px; }
+  .admin-root .ov-bars .ov-bar-lbl { font-size: 10px; }
+  .admin-root .ov-lead-who { width: 84px; }
+  .admin-root .admin-event-list { padding-inline: 12px; }
+  .admin-root .ov-foot { padding: 9px 12px; }
+}
+
+@media (max-width: 1100px) {
+  .admin-root .admin-checkbox { width: 20px; height: 20px; }
+  .admin-root .admin-table tbody td :is(a, button):not(.admin-btn) {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    gap: 6px;
+  }
+  .admin-root .admin-table tbody td :is(input, select, textarea) { min-height: 40px; }
+}
+
+@media (max-width: 1100px) {
+  .admin-root .admin-topbar-actions button { min-height: 42px; }
+  .admin-root .admin-cmd-trigger { width: 42px; min-width: 42px; height: 42px; }
+  .admin-root .admin-icon-btn { width: 42px; height: 42px; }
+  .admin-root .admin-side-toggle { width: 38px; height: 38px; }
+  .admin-root .admin-sidebar-help > a {
+    display: inline-flex;
+    min-height: 36px;
+    align-items: center;
+  }
+  .admin-root .admin-sidebar-user > button { min-height: 40px; padding-inline: 12px; }
+  .admin-root .admin-section-count {
+    display: inline-flex;
+    min-height: 36px;
+    align-items: center;
+    justify-content: center;
+  }
+  .admin-root .admin-chip {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+  }
+}
+@media (max-width: 680px) {
+  .admin-root .admin-section-count { min-height: 40px; }
+  .admin-root .admin-chip { min-height: 44px; }
+}
+
+/* 1024–1200px laptops: the full topbar (breadcrumb + surface switcher + 230px
+   search + live pill + date) is wider than the workspace once the 236px sidebar
+   is taken out, so the date and the search label were clipped off the inline
+   start edge. Same treatment as phones: icon-only search, no date. */
+@media (max-width: 1200px) {
+  .admin-root .admin-topbar-date { display: none; }
+  .admin-root .admin-cmd-trigger {
+    width: 38px;
+    min-width: 38px;
+    height: 38px;
+    justify-content: center;
+    padding: 0;
+  }
+  .admin-root .admin-cmd-trigger-label,
+  .admin-root .admin-cmd-trigger kbd { display: none; }
+}
+
+/* Small phones (≤480px): the 14-day trend chart cannot fit fourteen date
+   labels at 13px; drop every other label and shrink the rest so the bars keep
+   their full width instead of pushing the page sideways. */
+@media (max-width: 480px) {
+  .admin-root .trend-x-label { font-size: 10px; }
+  .admin-root .trend-bar:nth-child(even) .trend-x-label { display: none; }
+}
+
+/* ── Overview grid: single column until there is room for a 720px table beside
+   the side column. At 1366px+ the table is allowed to shrink inside its track
+   (the 720px floor was clipping the last column of «آخر الطلبات»). ── */
+@media (max-width: 1360px) {
+  .admin-root .admin-main-grid { grid-template-columns: 1fr; }
+}
+@media (min-width: 1361px) {
+  .admin-root .admin-main-grid .admin-table { min-width: 0; }
+  .admin-root .admin-main-grid .admin-table th,
+  .admin-root .admin-main-grid .admin-table td { padding-inline: 10px; }
+}
+
+/* Dense tables on 1101–1366px laptops: trim horizontal cell padding so the
+   widest table (inspections, 9 columns) fits without an inner scrollbar. */
+@media (min-width: 1101px) and (max-width: 1366px) {
+  .admin-root .admin-table th,
+  .admin-root .admin-table td { padding-inline: 10px; }
+}

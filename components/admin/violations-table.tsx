@@ -34,34 +34,34 @@ export function ViolationsTable({ violations }: { violations: InspectorViolation
           <tbody>
             {violations.map((v) => (
               <tr key={v.id}>
-                <td className="font-medium text-[#0c1c21]">{v.inspector_name}</td>
-                <td>
+                <td className="font-medium text-[#0c1c21]"><span className="admin-cell-label">الفاحص</span>{v.inspector_name}</td>
+                <td><span className="admin-cell-label">النوع</span>
                   <GlassBadge tone={violationTypeTone[v.violation_type] ?? 'neutral'}>
                     {violationTypeLabels[v.violation_type] ?? v.violation_type}
                   </GlassBadge>
                 </td>
-                <td>
+                <td><span className="admin-cell-label">الخطورة</span>
                   <GlassBadge tone={severityTone[v.severity] ?? 'neutral'}>
                     {severityLabels[v.severity] ?? v.severity}
                   </GlassBadge>
                 </td>
-                <td className="text-[13px] text-[#5c6c71]">{v.inspection_id || '—'}</td>
-                <td>
+                <td className="text-[13px] text-[#5c6c71]"><span className="admin-cell-label">الطلب</span>{v.inspection_id || '—'}</td>
+                <td><span className="admin-cell-label">كشف آلي</span>
                   <span className={`text-[13px] ${v.auto_detected ? 'text-[#8a5e2b]' : 'text-slate-500'}`}>
                     {v.auto_detected ? 'آلي' : 'يدوي'}
                   </span>
                 </td>
-                <td>
+                <td><span className="admin-cell-label">الحالة</span>
                   {v.resolved ? (
                     <GlassBadge tone="good">محلولة</GlassBadge>
                   ) : (
                     <GlassBadge tone="bad">غير محلولة</GlassBadge>
                   )}
                 </td>
-                <td className="text-[13px] text-[#5c6c71]">
+                <td className="text-[13px] text-[#5c6c71]"><span className="admin-cell-label">التاريخ</span>
                   {new Date(v.created_at).toLocaleDateString('ar-SA', { dateStyle: 'short' })}
                 </td>
-                <td>
+                <td><span className="admin-cell-label">إجراء</span>
                   {!v.resolved && (
                     <form action={formAction}>
                       <input type="hidden" name="violationId" value={v.id} />

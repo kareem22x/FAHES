@@ -35,7 +35,7 @@ export default async function AdminUserDetailPage({ params }: { params: Promise<
       <RecordUserView userId={user.id} />
 
       <div className="flex flex-wrap items-center gap-3">
-        <Link href="/admin/users" className="flex items-center gap-1 text-[13px] text-[#8a5e2b] hover:text-[#8a5e2b]">
+        <Link href="/admin/users" className="inline-flex min-h-11 items-center gap-1 text-[13px] text-[#8a5e2b] hover:text-[#8a5e2b]">
           <ArrowRight className="size-3" /> كل المستخدمين
         </Link>
         <GlassBadge tone="warn">
