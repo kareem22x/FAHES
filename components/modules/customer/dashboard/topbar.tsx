@@ -5,6 +5,8 @@ import { usePathname } from 'next/navigation'
 import { BellRing, Plus } from 'lucide-react'
 import { AccountMenu } from '@/components/modules/account/account-menu'
 import { SurfaceExit } from '@/components/admin/surface-exit'
+import LocaleSwitcher from '@/components/locale-switcher'
+import { useI18n } from '@/lib/i18n/client'
 
 const titles: Record<string, { title: string; hint: string }> = {
   '/dashboard': { title: 'نظرة عامة', hint: 'ملخص طلبات الفحص ونشاط حسابك' },
@@ -22,6 +24,7 @@ const titles: Record<string, { title: string; hint: string }> = {
  */
 export default function DashboardTopbar({ ownerSurface = false }: { ownerSurface?: boolean }) {
   const pathname = usePathname()
+  const { t } = useI18n()
   const meta = titles[pathname] ?? (pathname.startsWith('/dashboard/inspections')
     ? { title: 'تقرير الفحص', hint: 'تفاصيل الفحص والملاحظات' }
     : { title: 'لوحة العميل', hint: 'إدارة طلبات الفحص' })
@@ -29,13 +32,14 @@ export default function DashboardTopbar({ ownerSurface = false }: { ownerSurface
   return (
     <header className="app-topbar">
       <div className="app-topbar-title">
-        <p>{meta.hint}</p>
-        <h1>{meta.title}</h1>
+        <p>{t(meta.hint)}</p>
+        <h1>{t(meta.title)}</h1>
       </div>
       <div className="app-topbar-actions">
         {ownerSurface && <SurfaceExit />}
-        <Link href="/requests/new" className="btn btn-primary btn-sm app-topbar-cta"><Plus size={16} /> طلب فحص جديد</Link>
-        <Link href="/dashboard/requests" className="app-icon-button" aria-label="تحديثات الطلبات"><BellRing size={17} /></Link>
+        <Link href="/requests/new" className="btn btn-primary btn-sm app-topbar-cta"><Plus size={16} /> {t('طلب فحص جديد')}</Link>
+        <Link href="/dashboard/requests" className="app-icon-button" aria-label={t('تحديثات الطلبات')}><BellRing size={17} /></Link>
+        <LocaleSwitcher />
         <AccountMenu />
       </div>
     </header>

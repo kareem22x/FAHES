@@ -1,8 +1,10 @@
 import Link from 'next/link'
-import { ArrowLeft, CarFront, Clock3, FileText, ImageIcon, MapPin, ShieldCheck, Sparkles } from 'lucide-react'
+import { ArrowLeft, CarFront, Clock3, Download, FileText, MapPin, ShieldCheck, Sparkles } from 'lucide-react'
 import { requireRoles } from '@/lib/auth'
 import { getCustomerRequests, getSubmittedReportIds } from '@/lib/customer-data'
 import { formatArabicDate, formatArabicNumber } from '@/lib/inspection-status'
+// Relative until this file is committed: the build refuses `@/` imports git does not track.
+import FilterList from '../../../components/ui/filter-list'
 
 export default async function CustomerReportsPage() {
   const session = await requireRoles(['customer'])
@@ -37,21 +39,53 @@ export default async function CustomerReportsPage() {
       ) : (
         <>
           {ready.length > 0 && (
-            <section className="app-reports stagger-on-view">
-              {ready.map((request) => (
-                <article key={request.id} className="app-report-card">
-                  <span className="app-report-icon"><FileText size={20} /></span>
-                  <div className="app-report-text">
-                    <small>{request.id}</small>
-                    <h3>{request.vehicle.make} {request.vehicle.model} <span>· {request.vehicle.year}</span></h3>
-                    <p><MapPin size={13} /> {request.city}، {request.district}</p>
-                    <p><ImageIcon size={13} /> تقرير بالصور وملاحظات الفاحص</p>
-                  </div>
-                  <Link href={`/dashboard/inspections/${encodeURIComponent(request.id)}`} className="btn btn-primary btn-sm">
-                    عرض التقرير <ArrowLeft size={15} />
-                  </Link>
-                </article>
-              ))}
+            <FilterList
+              className="app-reports"
+              searchLabel="ابحث بالسيارة أو المدينة أو رقم الطلب"
+              items={ready.map((request) => ({
+                id: request.id,
+                text: [request.id, request.vehicle.make, request.vehicle.model, request.vehicle.year, request.city, request.district].join(' '),
+                node: (
+                  <article className="app-report-card">
+                    <span className="app-report-icon"><FileText size={20} /></span>
+                    <div className="app-report-text">
+                      <small>{request.id}</small>
+                      <h3>{request.vehicle.make} {request.vehicle.model} <span>· {request.vehicle.year}</span></h3>
+                      <p><MapPin size={13} /> {request.city}، {request.district}</p>
+                      <p><Clock3 size={13} /> موعد الفحص {formatArabicDate(request.scheduledAt, { dateStyle: 'medium' })}</p>
+                    </div>
+                    <div className="app-report-actions-row">
+                      <a href={`/api/inspections/${encodeURIComponent(request.id)}/report/pdf?download=1`} className="btn btn-ghost btn-sm">
+                        <Download size={15} /> PDF
+                      </a>
+                      <Link href={`/dashboard/inspections/${encodeURIComponent(request.id)}`} className="btn btn-primary btn-sm">
+                        عرض التقرير <ArrowLeft size={15} />
+                      </Link>
+                    </div>
+                  </article>
+                ),
+              }))}
+            />
+          )}
+
+          {ready.length > 1 && (
+            <section className="app-panel" aria-labelledby="compare-title">
+              <header className="app-panel-head">
+                <div><h2 id="compare-title">محتار بين سيارتين؟</h2><p>اختر تقريرين وشوف الفروقات جنب بعض.</p></div>
+              </header>
+              <form action="/dashboard/reports/compare" className="cu-compare-form">
+                {(['a', 'b'] as const).map((name, position) => (
+                  <label key={name} className="app-field">
+                    <span>{position === 0 ? 'السيارة الأولى' : 'السيارة الثانية'}</span>
+                    <select name={name} className="app-select" defaultValue={ready[position].id}>
+                      {ready.map((request) => (
+                        <option key={request.id} value={request.id}>{request.vehicle.make} {request.vehicle.model} {request.vehicle.year} · {request.id}</option>
+                      ))}
+                    </select>
+                  </label>
+                ))}
+                <button type="submit" className="btn btn-primary">قارن</button>
+              </form>
             </section>
           )}
 

@@ -1,170 +1,152 @@
 /* ==========================================================================
-   New-request wizard ("طلب فحص جديد") — page-scoped layer.
+   New-request wizard («طلب فحص جديد»), page-scoped layer.
    --------------------------------------------------------------------------
    Imported only by app/requests/new/page.tsx, so it loads after globals.css
-   and refresh.css and wins at equal specificity. Every colour, radius, shadow
-   and duration comes from the :root tokens; no new palette, no JS animation.
+   and refresh.css. The parts shared with the dashboard and the report
+   (`.cu-page`, `.cu-link`, buttons) live in refresh.css.
 
-   Layout: one full-width step rail above a single centred form column, so the
-   form keeps a comfortable measure on a narrow laptop and stays one column on
-   phones. Written without a BOM on purpose — a BOM in the middle of a bundled
-   chunk turns the rule that follows it into an unreachable selector.
+   Layout: the step scale above one centred sheet. On a phone the actions stay
+   at the bottom of the screen. Written without a BOM on purpose: a BOM in the
+   middle of a bundled chunk turns the rule that follows it into an unreachable
+   selector.
    ========================================================================== */
 
-/* --------------------------------------------------------------------------
-   Shell.
-   `.app-shell` becomes a flex ROW above 1160px — that is the dashboard
-   layout, where `.app-sidebar` sits *beside* `.app-main`. This page puts the
-   public `<header>` there instead, so the two ended up side by side: the
-   header was squeezed into ~400px on the right and `.app-main` was starved of
-   the rest of the viewport (1024px of 1425px), which pushed the whole form off
-   centre. Force a column so the header spans the full width above the content.
-   Higher specificity than the `@media (max-width: 1160px)` rule, so it wins at
-   every width.
-   -------------------------------------------------------------------------- */
+/* `.app-shell` becomes a flex ROW above 1160px, because the dashboard puts its
+   sidebar beside `.app-main`. This page has the public `<header>` there
+   instead, so force a column: the header spans the width above the form. */
 .app-shell.is-stacked { display: flex; flex-direction: column; }
 
-.wiz-main { width: min(820px, 100%); margin-inline: auto; }
+/* Flex, not grid, so the sticky actions can travel the height of the form. */
+.wiz-page { display: flex; width: min(760px, 100%); flex-direction: column; gap: 24px; margin-inline: auto; }
+.wiz-main { display: flex; min-width: 0; flex-direction: column; gap: 16px; }
 
-/* --- Page head (a touch tighter than the dashboard default) --------------- */
+/* --- Progress: the scale -------------------------------------------------- */
 
-.app-page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: .8rem; }
-.app-page-head h2 { margin-top: .35rem; font-size: clamp(23px, 3vw, 30px); }
-.app-page-head p { max-width: 620px; margin-top: .45rem; color: var(--color-text-muted); font-size: var(--text-sm); line-height: 1.95; }
+.wiz-progress-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.wiz-progress-top p { color: #5c6c71; font-size: 14px; font-weight: 600; }
+.wiz-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 4px 0 0; padding: 0; list-style: none; }
+.wiz-step { position: relative; display: grid; align-content: start; justify-items: start; gap: 8px; padding-inline-end: 8px; color: #5c6c71; font-size: 14px; font-weight: 500; line-height: 1.5; }
+.wiz-step-dot { position: relative; z-index: 1; display: grid; width: 22px; height: 22px; place-items: center; border: 2px solid #b9b8ad; border-radius: 50%; background: #f8f7f2; color: #fff; }
+/* Line and ticks from this stop to the next one. */
+.wiz-step:not(:last-child)::before { position: absolute; top: 10px; right: 22px; left: 0; height: 2px; background: #e2e1d7; content: ''; }
+.wiz-step.is-done .wiz-step-dot { border-color: #0c1c21; background: #0c1c21; }
+.wiz-step.is-done:not(:last-child)::before { background: #a8763a; }
+.wiz-step.is-current { color: #0c1c21; font-weight: 700; }
+.wiz-step.is-current .wiz-step-dot { border: 6px solid #0c1c21; background: #fff; }
 
-/* --- Step rail / progress indicator -------------------------------------- */
+.wiz-head h1 { color: #0c1c21; font-size: 32px; font-weight: 800; line-height: 1.35; letter-spacing: -.02em; }
+.wiz-head p { margin-top: 4px; color: #5c6c71; font-size: 15px; line-height: 1.8; }
 
-.wiz-steps-panel { width: min(820px, 100%); margin-inline: auto; padding: 1.05rem 1.2rem 1.15rem; }
-.wiz-steps-panel .app-panel-head { align-items: center; margin-bottom: .9rem; }
-.wiz-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; margin: 0; padding: 0; list-style: none; }
-.wiz-step {
-  display: flex;
-  min-height: 62px;
-  align-items: center;
-  gap: .7rem;
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
-  background: #f8fafd;
-  padding: .6rem .75rem;
-}
-.wiz-step-dot {
-  display: grid;
-  width: 30px;
-  height: 30px;
-  flex: 0 0 auto;
-  place-items: center;
-  border: 1px solid var(--color-border);
-  border-radius: 50%;
-  background: #fff;
-  color: var(--ink-700);
-  font-size: var(--text-2xs);
-  font-weight: 700;
-}
-.wiz-step-text { display: grid; min-width: 0; gap: .15rem; }
-.wiz-step-text strong { color: var(--ink-800); font-size: var(--text-sm); }
-.wiz-step-text small { color: var(--color-text-muted); font-size: var(--text-2xs); }
-.wiz-step.is-done { border-color: var(--mint-100); background: var(--mint-100); }
-.wiz-step.is-done .wiz-step-dot { border-color: var(--mint-600); background: var(--mint-600); color: #fff; }
-.wiz-step.is-current { border-color: var(--brand-200); background: var(--brand-50); box-shadow: 0 0 0 3px rgb(13 116 227 / 10%); }
-.wiz-step.is-current .wiz-step-dot { border-color: var(--brand-600); background: var(--brand-600); color: #fff; }
-.wiz-step.is-current .wiz-step-text strong { color: var(--brand-700); }
-.wiz-step.is-next .wiz-step-dot { background: #fff; color: #7e8da0; }
+/* --- Sheet and fields ----------------------------------------------------- */
 
-/* --- Messages + info notes ----------------------------------------------- */
-
-.wiz-error { display: flex; align-items: center; border: 1px solid #f3d5d0; border-radius: var(--radius-md); background: #fdf3f1; margin: 1rem 0 0; padding: .85rem 1.05rem; color: var(--color-error); font-size: var(--text-sm); font-weight: 600; }
-.wiz-note { display: flex; align-items: flex-start; gap: .75rem; border: 1px solid var(--brand-100); border-radius: var(--radius-md); background: var(--brand-50); padding: .95rem 1.05rem; }
-.wiz-note-icon { display: grid; width: 38px; height: 38px; flex: 0 0 auto; place-items: center; border-radius: var(--radius-sm); background: #fff; color: var(--brand-600); }
-.wiz-note p { color: var(--ink-700); font-size: var(--text-base); line-height: 1.9; }
-
-/* --- Step panel + fields ------------------------------------------------- */
-
-.wiz-panel { padding: 1.4rem; }
-.wiz-form, .wiz-fields { display: grid; gap: 1.05rem; }
+.wiz-panel { border: 1px solid #e2e1d7; border-radius: 16px; background: #fff; padding: 28px; }
+.wiz-form, .wiz-fields { display: grid; gap: 20px; }
+.wiz-fields { gap: 20px 16px; }
 .wiz-fields.is-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.wiz-field { display: grid; align-content: start; gap: .45rem; }
+.wiz-fields.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.wiz-field { display: grid; min-width: 0; align-content: start; gap: 6px; }
 .wiz-field.is-wide { grid-column: 1 / -1; }
-.wiz-label { display: flex; min-height: 24px; align-items: center; gap: .45rem; color: var(--ink-700); font-size: var(--text-base); font-weight: 700; line-height: 1.5; }
-.wiz-hint { border-radius: var(--radius-pill); background: #f3f6fa; padding: .12rem .5rem; color: #7e8da0; font-size: var(--text-2xs); font-weight: 600; }
-.wiz-field input, .wiz-field select, .wiz-field textarea { width: 100%; }
+.wiz-label { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; color: #0c1c21; font-size: 14px; font-weight: 600; line-height: 1.6; }
+.wiz-optional { color: #5c6c71; font-weight: 500; }
+.wiz-hint { color: #5c6c71; font-size: 14px; line-height: 1.75; }
 
-/* The plate is a fixed-aspect object sitting in a field that is wider than its
-   cap, so left alone it hugs the inline-start edge with dead space beside it.
-   Centre the whole component (plate + its two auxiliary fields) instead. */
+/* Direct children only: the plate draws its own boxes. 16px also stops iOS zooming in. */
+.wiz-field > input, .wiz-field > select, .wiz-field > textarea { width: 100%; min-width: 0; min-height: 52px; border: 1px solid #cfcec3; border-radius: 10px; background-color: #fff; padding: 10px 14px; color: #0c1c21; font-size: 16px; }
+.wiz-field > input::placeholder, .wiz-field > textarea::placeholder { color: #5c6c71; opacity: 1; }
+.wiz-field > input:hover, .wiz-field > select:hover, .wiz-field > textarea:hover { border-color: #0c1c21; }
+.wiz-field > input:focus, .wiz-field > select:focus, .wiz-field > textarea:focus { border-color: #a8763a; outline: 3px solid rgb(168 118 58 / 22%); outline-offset: 0; box-shadow: none; }
+.wiz-field > [aria-invalid='true'] { border-color: #a8372a; box-shadow: inset 0 0 0 1px #a8372a; }
+.wiz-field:has(> [aria-invalid='true'])::after { color: #a8372a; font-size: 13px; font-weight: 600; content: 'راجع هذي الخانة'; }
+
+/* The plate is a fixed-aspect object in a wider field: centre it. */
 .wiz-plate { justify-self: center; }
 
-/* --- Choice cards (inspection type) -------------------------------------- */
+/* Optional car details: closed until opened, or until one of its fields needs fixing */
+.wiz-details { border-top: 1px solid #e2e1d7; margin-bottom: -12px; }
+.wiz-details summary { display: flex; min-height: 64px; align-items: center; justify-content: space-between; gap: 16px; padding-block: 12px; color: #0c1c21; cursor: pointer; list-style: none; }
+.wiz-details summary::-webkit-details-marker { display: none; }
+.wiz-details summary > span { display: grid; min-width: 0; }
+.wiz-details summary strong { font-size: 15px; font-weight: 700; }
+.wiz-details summary small { color: #5c6c71; font-size: 14px; line-height: 1.7; }
+.wiz-details summary svg { flex: 0 0 auto; }
+.wiz-details[open] summary svg { transform: rotate(180deg); }
+.wiz-details .wiz-fields { padding-block: 4px 16px; }
 
-.wiz-choices { display: grid; gap: .7rem; }
-.wiz-choice {
-  display: flex;
-  min-height: 62px;
-  align-items: center;
-  gap: .85rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: #fff;
-  padding: .9rem 1.05rem;
-  text-align: start;
-  cursor: pointer;
-  transition: border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out), box-shadow var(--dur) var(--ease-out);
-}
-.wiz-choice:hover { border-color: var(--brand-200); background: var(--brand-50); }
-.wiz-choice-check { display: grid; width: 26px; height: 26px; flex: 0 0 auto; place-items: center; border: 1px solid #c2cddd; border-radius: 50%; background: #fff; color: #fff; }
-.wiz-choice-text { display: grid; min-width: 0; flex: 1; gap: .18rem; }
-.wiz-choice-text strong { color: var(--ink-800); font-size: var(--text-md); }
-.wiz-choice-text small { color: var(--color-text-muted); font-size: var(--text-2xs); }
-.wiz-choice.is-active { border-color: var(--brand-500); background: var(--brand-50); box-shadow: 0 0 0 3px rgb(13 116 227 / 12%); }
-.wiz-choice.is-active .wiz-choice-check { border-color: var(--brand-500); background: var(--brand-500); }
+/* --- Inspection type: ruled rows, several can be on ----------------------- */
 
-/* --- Review panel (step 5) ----------------------------------------------- */
+.wiz-choices { display: grid; gap: 8px; }
+.wiz-focus { min-width: 0; border: 0; border-top: 1px solid #e2e1d7; margin: 20px 0 0; padding: 16px 0 0; }
+.wiz-focus legend { float: inline-start; width: 100%; margin-bottom: 10px; padding: 0; color: #0c1c21; font-size: 16px; font-weight: 700; }
+.wiz-focus legend small { color: #5c6c71; font-size: 14px; font-weight: 500; }
+.wiz-focus > div { display: flex; clear: both; flex-wrap: wrap; gap: 8px; }
+.wiz-focus p { margin-top: 10px; color: #5c6c71; font-size: 14px; line-height: 1.7; }
+.wiz-choice { display: flex; min-height: 64px; align-items: center; gap: 14px; border: 1px solid #d9d8cd; border-radius: 12px; background: #fff; padding: 12px 16px; color: #0c1c21; text-align: start; cursor: pointer; transition: border-color .16s ease, background-color .16s ease; }
+.wiz-choice:hover { border-color: #0c1c21; }
+.wiz-choice-check { display: grid; width: 24px; height: 24px; flex: 0 0 auto; place-items: center; border: 2px solid #b9b8ad; border-radius: 7px; background: #fff; color: #fff; }
+.wiz-choice-text { display: grid; min-width: 0; flex: 1; }
+.wiz-choice-text strong { font-size: 15px; font-weight: 700; }
+.wiz-choice-text small { color: #5c6c71; font-size: 14px; line-height: 1.7; }
+.wiz-choice.is-active { border-color: #a8763a; background: #f6efe3; box-shadow: inset 0 0 0 1px #a8763a; }
+.wiz-choice.is-active .wiz-choice-check { border-color: #0c1c21; background: #0c1c21; }
 
-.wiz-review { display: grid; gap: .9rem; border: 1px solid var(--color-border-light); border-radius: var(--radius-md); background: #fbfcfe; padding: 1.05rem 1.15rem; }
-.wiz-review-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem 1.2rem; }
-.wiz-review-row { display: grid; gap: .2rem; }
-.wiz-review-row.is-wide { grid-column: 1 / -1; }
-.wiz-review-row dt { display: flex; align-items: center; gap: .4rem; color: var(--color-text-muted); font-size: var(--text-2xs); font-weight: 600; }
-.wiz-review-row dt svg { flex: 0 0 auto; color: var(--brand-500); }
-.wiz-review-row dd { margin: 0; color: var(--ink-800); font-size: var(--text-base); font-weight: 700; line-height: 1.75; }
-.wiz-review-note { margin: 0; color: var(--ink-700); font-size: var(--text-base); line-height: 1.9; }
-.wiz-consent { display: flex; align-items: flex-start; gap: .75rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: #fff; padding: 1rem; color: var(--ink-700); font-size: var(--text-sm); line-height: 1.9; cursor: pointer; }
-.wiz-consent input { width: 19px; height: 19px; flex: 0 0 auto; margin: .2rem 0 0; accent-color: var(--brand-600); }
-.wiz-consent strong { display: block; margin-bottom: .2rem; color: var(--ink-800); }
-.wiz-terms-link { margin: -.55rem 0 0; padding-inline-start: 2.8rem; font-size: var(--text-2xs); }
-.wiz-terms-link a { color: var(--brand-700); font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
-.wiz-note.is-payment-preview { border-color: #f3dfb6; background: #fffbeb; }
-.wiz-note.is-payment-preview .wiz-note-icon { color: #a16207; }
-.wiz-note.is-payment-preview p { color: #713f12; }
+/* --- Notes and saved draft ------------------------------------------------ */
 
-/* --- Wizard footer + responsive ------------------------------------------ */
+.wiz-note { display: flex; align-items: flex-start; gap: 12px; border-top: 1px solid #e2e1d7; padding-top: 16px; color: #5c6c71; font-size: 14px; line-height: 1.85; }
+.wiz-note svg { flex: 0 0 auto; margin-top: 3px; color: #0c1c21; }
+.wiz-note strong { color: #0c1c21; }
 
-.wiz-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .7rem; border-top: 1px solid var(--color-border-light); margin-top: 1.3rem; padding-top: 1.15rem; }
+.wiz-draft { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; border: 1px solid #e2e1d7; border-top: 1px solid #e2e1d7; border-radius: 12px; background: #fff; padding: 16px 24px; }
+.wiz-draft p { display: grid; flex: 1 1 200px; color: #5c6c71; font-size: 14px; line-height: 1.8; }
+.wiz-draft p strong { color: #0c1c21; font-size: 16px; }
+.wiz-draft-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
-@media (max-width: 900px) {
-  .wiz-steps { display: flex; gap: .5rem; }
-  .wiz-step { max-width: 140px; flex: 1 1 0; flex-direction: column; gap: .35rem; padding: .5rem .4rem; text-align: center; }
-  .wiz-step-text small { display: none; }
-}
+/* --- Review --------------------------------------------------------------- */
+
+.wiz-review h2 { font-size: 18px; font-weight: 700; }
+.wiz-review-list { margin: 10px 0 0; border-top: 1px solid #e2e1d7; }
+.wiz-review-row { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; border-bottom: 1px solid #e2e1d7; padding-block: 10px; }
+.wiz-review-row dt { flex: 0 0 auto; color: #5c6c71; font-size: 14px; }
+.wiz-review-row dd { min-width: 0; margin: 0; color: #0c1c21; font-size: 15px; font-weight: 700; line-height: 1.7; text-align: end; overflow-wrap: anywhere; }
+.wiz-consent { display: flex; align-items: flex-start; gap: 14px; border: 1px solid #d9d8cd; border-radius: 12px; background: #fff; padding: 16px; color: #5c6c71; font-size: 14px; line-height: 1.85; cursor: pointer; }
+.wiz-consent:has(:checked) { border-color: #a8763a; background: #f6efe3; box-shadow: inset 0 0 0 1px #a8763a; }
+.wiz-consent:has([aria-invalid='true']) { border-color: #a8372a; box-shadow: inset 0 0 0 1px #a8372a; }
+.wiz-consent input { width: 24px; height: 24px; flex: 0 0 auto; margin: 1px 0 0; accent-color: #a8763a; }
+.wiz-consent strong { color: #0c1c21; }
+.wiz-terms-link { margin-top: -12px; font-size: 14px; }
+.wiz-terms-link a { display: inline-flex; min-height: 44px; align-items: center; color: #8a5e2b; font-weight: 600; text-decoration: underline; text-underline-offset: 6px; }
+
+/* --- Actions -------------------------------------------------------------- */
+
+.wiz-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 8px; }
+.wiz-foot .btn-primary { min-width: 220px; margin-inline-start: auto; }
+.wiz-error { flex: 1 0 100%; border-inline-start: 4px solid #a8372a; background: #fff; padding: 10px 14px; color: #a8372a; font-size: 14px; font-weight: 700; line-height: 1.7; }
 
 @media (max-width: 720px) {
-  .wiz-fields.is-2, .wiz-review-list { grid-template-columns: minmax(0, 1fr); }
-  .wiz-panel { border: 0; border-radius: 0; padding: 1.1rem 0 0; }
-  .wiz-steps-panel { border: 0; border-radius: 0; background: transparent; box-shadow: none; padding: 0 0 .4rem; }
-  .wiz-steps-panel .app-panel-head { margin-bottom: .7rem; }
-  .wiz-steps-panel .app-panel-head p { display: none; }
-  /*
-   * `safe center`, not plain `center`: with `overflow-x: auto` a centred flex
-   * row that overflows pushes its leading item past the *unscrollable* start
-   * edge, so on a 320px phone the current step's label was clipped with no way
-   * to scroll back to it. `safe` falls back to `flex-start` exactly when the
-   * content overflows, and keeps centring when it fits.
-   * Browsers without `safe` support drop the whole declaration and inherit
-   * `normal` (→ flex-start) from the base rule — still scroll-safe.
-   */
-  .wiz-steps { display: flex; justify-content: safe center; gap: .4rem; overflow-x: auto; padding-bottom: .2rem; scrollbar-width: none; }
-  .wiz-steps::-webkit-scrollbar { display: none; }
-  .wiz-step { min-height: 0; max-width: none; flex: 0 0 auto; flex-direction: column; gap: .35rem; background: transparent; padding: .25rem; text-align: center; }
-  .wiz-step-text strong { font-size: var(--text-2xs); }
-  .wiz-step.is-current, .wiz-step.is-done { border-radius: var(--radius-sm); padding: .35rem .5rem; }
-  .wiz-foot .btn { flex: 1 1 auto; }
+  .wiz-page { gap: 16px; }
+  .wiz-progress-top { margin-top: -10px; }
+  .wiz-steps { margin-top: 0; }
+  .wiz-step { font-size: 13px; }
+  .wiz-head h1 { font-size: 26px; }
+  .wiz-panel, .wiz-draft { padding: 16px; }
+  .wiz-fields.is-2, .wiz-fields.is-3 { grid-template-columns: minmax(0, 1fr); }
+  /* Short values share a line, so the first step fits one phone screen. */
+  .wiz-fields.is-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wiz-fields.is-3 > :last-child { grid-column: 1 / -1; }
+
+  .wiz-foot {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 calc(clamp(1rem, 3vw, 2.5rem) * -1);
+    background: #fff;
+    padding: 12px clamp(1rem, 3vw, 2.5rem) calc(12px + env(safe-area-inset-bottom, 0px));
+    box-shadow: none;
+  }
+  .wiz-foot .btn { flex: 0 0 auto; padding-inline: 16px; }
+  .wiz-foot .btn-primary { min-width: 0; flex: 1 1 0; margin: 0; }
+  .wiz-error { padding-block: 2px; }
+  /* No bottom navigation on this page, so the bar can sit on the edge. */
+  .app-shell.is-stacked .app-content { padding-bottom: 0; }
 }

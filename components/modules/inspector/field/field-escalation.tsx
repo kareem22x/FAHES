@@ -118,7 +118,7 @@ export function FieldEscalation({
           <button
             type="button"
             className="inspector-secondary-link"
-            style={{ borderColor: 'rgb(244 63 94 / 40%)', color: '#fda4af' }}
+            style={{ borderColor: 'rgb(244 63 94 / 40%)', color: '#f19a8d' }}
             onClick={() => { setMode('cancel'); setReason('') }}
           >
             <Ban size={15} /> إلغاء الطلب

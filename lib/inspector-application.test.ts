@@ -16,6 +16,7 @@ import {
 function validPayload(overrides: Record<string, unknown> = {}) {
   return {
     fullName: 'محمد عبدالله القحطاني',
+    email: 'inspector@example.com',
     nationalId: '1234567890',
     phone: '0512345678',
     age: 32,
@@ -71,6 +72,7 @@ describe('parseInspectorApplication', () => {
     if (!result.ok) return
     expect(result.value).toMatchObject({
       fullName: 'محمد عبدالله القحطاني',
+      email: 'inspector@example.com',
       nationalId: '1234567890',
       phone: '0512345678',
       age: 32,
@@ -87,6 +89,16 @@ describe('parseInspectorApplication', () => {
   })
 
   // ── identity ──────────────────────────────────────────────────────
+  it('requires a valid email address and normalizes it', () => {
+    const result = parseInspectorApplication(validPayload({ email: '  Inspector@Example.COM ' }))
+    expect(result.ok).toBe(true)
+    if (result.ok) expect(result.value.email).toBe('inspector@example.com')
+    expectError(validPayload({ email: '' }), APPLICATION_ERRORS.email)
+    expectError(validPayload({ email: 'not-an-email' }), APPLICATION_ERRORS.email)
+    expectError(validPayload({ email: 'a@b' }), APPLICATION_ERRORS.email)
+    expectError(validPayload({ email: 42 }), APPLICATION_ERRORS.email)
+  })
+
   it('requires three name parts', () => {
     expectError(validPayload({ fullName: 'محمد القحطاني' }), APPLICATION_ERRORS.fullName)
     expectError(validPayload({ fullName: 'محمد' }), APPLICATION_ERRORS.fullName)
@@ -246,6 +258,7 @@ describe('draftToPayload', () => {
     const payload = draftToPayload({
       ...EMPTY_APPLICATION_DRAFT,
       fullName: 'محمد عبدالله القحطاني',
+      email: 'inspector@example.com',
       nationalId: '1234567890',
       phone: '0512345678',
       experienceDetails: 'خبرة سبع سنوات',

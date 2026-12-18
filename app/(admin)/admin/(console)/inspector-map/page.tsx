@@ -28,10 +28,10 @@ export default async function AdminInspectorMapPage() {
   const mockGpsCount = locations.filter((location) => location.is_mock_location).length
 
   const kpis = [
-    { icon: Navigation, label: 'فاحصون متصلون', value: onlineCount, className: 'text-[#102444]' },
+    { icon: Navigation, label: 'فاحصون متصلون', value: onlineCount, className: 'text-[#0c1c21]' },
     { icon: MapPin, label: 'يفحص الآن', value: inspectingCount, className: 'text-emerald-600' },
     { icon: TriangleAlert, label: 'مواقع مزيفة', value: mockGpsCount, className: 'text-rose-600' },
-    { icon: Satellite, label: 'إجمالي على الخريطة', value: locations.length, className: 'text-[#102444]' },
+    { icon: Satellite, label: 'إجمالي على الخريطة', value: locations.length, className: 'text-[#0c1c21]' },
   ]
 
   return (
@@ -47,9 +47,9 @@ export default async function AdminInspectorMapPage() {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {kpis.map((kpi) => (
           <GlassPanel key={kpi.label} className="p-4">
-            <div className="flex items-center gap-2 text-[#65768d]">
+            <div className="flex items-center gap-2 text-[#5c6c71]">
               <kpi.icon size={15} />
-              <span className="text-[11px]">{kpi.label}</span>
+              <span className="text-[13px]">{kpi.label}</span>
             </div>
             <p className={`mt-2 text-2xl font-semibold ${kpi.className}`}>{kpi.value}</p>
           </GlassPanel>

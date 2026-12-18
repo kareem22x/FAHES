@@ -73,9 +73,9 @@ export default async function InspectorSettingsPage() {
           <p>راجع بياناتك، وحدّث مدن العمل والتوفر، وتأكد من توثيق رقم جوالك.</p>
         </div>
         <span
-          className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3 py-2 text-[10px] font-bold ${
+          className={`inline-flex shrink-0 items-center gap-2 rounded border px-3 py-2 text-[13px] font-bold ${
             session.phoneVerified
-              ? 'border-[#d7e9dc] bg-[#f1f7f2] text-[#36724b]'
+              ? 'border-[#d7e9dc] bg-[#efeee5] text-[#36724b]'
               : 'border-amber-200 bg-amber-50 text-amber-700'
           }`}
         >
@@ -119,7 +119,7 @@ export default async function InspectorSettingsPage() {
           )}
         </div>
 
-        <p className="mt-5 text-xs leading-6 text-[#77827b]">
+        <p className="mt-5 text-xs leading-6 text-[#5c6c71]">
           لتغيير الاسم أو إضافة رقم جوال جديد، انتقل إلى إعدادات الحساب العامة — فهذه بيانات على مستوى
           الحساب نفسه، لا على مستوى العمل الميداني.
         </p>

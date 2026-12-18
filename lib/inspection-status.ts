@@ -26,7 +26,7 @@ export const inspectionFlow: { status: InspectionStatus; label: string; short: s
 
 const statusMeta: Record<InspectionStatus, StatusMeta> = {
   open: { label: 'بانتظار العروض', tone: 'open', step: 0, hint: 'يصل الفاحصون القريبون من موقع السيارة بعروضهم.' },
-  assigned: { label: 'تم اختيار الفاحص', tone: 'progress', step: 1, hint: 'تم إسناد الطلب لفاحص، وسيتواصل معك قبل الموعد.' },
+  assigned: { label: 'تم اختيار الفاحص', tone: 'progress', step: 1, hint: 'الفاحص استلم طلبك وموقع السيارة. تابع تحرّكه من هنا.' },
   on_the_way: { label: 'الفاحص في الطريق', tone: 'progress', step: 2, hint: 'الفاحص متجه الآن إلى موقع السيارة.' },
   arrived: { label: 'وصل موقع السيارة', tone: 'progress', step: 3, hint: 'بدأ الفاحص توثيق حالة السيارة.' },
   inspecting: { label: 'جارٍ الفحص', tone: 'progress', step: 4, hint: 'الفحص قائم، والتقرير قريب.' },

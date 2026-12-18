@@ -5,22 +5,28 @@ import { BadgeCheck, GraduationCap } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { GlassBadge } from '@/components/admin/ui/glass'
 import { DataTable, type Column } from '@/components/admin/ui/data-table'
-import { setInspectorStatusAction } from '@/lib/admin/actions'
+import { reviewInspectorApplicationAction } from '@/lib/admin/actions'
 import { inspectorStatusLabels, type Tone } from '@/lib/admin/labels'
 
 /**
  * One row of the inspector-applications inbox.
  *
  * Flattened at the page boundary (`app/(admin)/admin/(console)/inspector-applications/page.tsx`)
- * from an application joined to its account, so this component stays presentational
- * and knows nothing about Supabase.
+ * from an application row joined to its account when one exists, so this
+ * component stays presentational and knows nothing about Supabase.
+ *
+ * Recruitment is public (email + mobile, no account), so `userId` is `null` for
+ * most rows now — the decision is recorded on the application itself and the
+ * account is activated on the applicant's first sign-in with that email.
  */
 export type InspectorApplicationRowView = {
+  /** Application row id (primary key since the public-recruitment migration). */
   id: string
-  userId: string
+  userId: string | null
   /** The name the applicant typed — may differ from the account name. */
   fullName: string
   accountName: string
+  email: string | null
   nationalId: string | null
   phone: string | null
   age: number | null
@@ -34,6 +40,7 @@ export type InspectorApplicationRowView = {
   hasEquipment: boolean
   notes: string
   submittedAt: string
+  /** Effective status: the account's status when linked, else the application's. */
   inspectorStatus: string
 }
 
@@ -73,23 +80,22 @@ function certificatesLabel(row: InspectorApplicationRowView): string {
 }
 
 function DecisionForm({ row }: { row: InspectorApplicationRowView }) {
-  const [state, formAction, pending] = useActionState(setInspectorStatusAction, null)
+  const [state, formAction, pending] = useActionState(reviewInspectorApplicationAction, null)
 
   const actions = [
     { value: 'approved', label: 'اعتماد', variant: 'admin-btn-success' },
     { value: 'rejected', label: 'رفض', variant: 'admin-btn-danger' },
-    { value: 'suspended', label: 'إيقاف', variant: 'admin-btn-warn' },
   ] as const
 
   return (
     <form action={formAction} className="flex flex-col gap-1">
-      <input type="hidden" name="userId" value={row.userId} />
+      <input type="hidden" name="applicationId" value={row.id} />
       <div className="flex gap-1">
         {actions.map((action) => (
           <button
             key={action.value}
             type="submit"
-            name="status"
+            name="decision"
             value={action.value}
             disabled={pending || row.inspectorStatus === action.value}
             className={cn('admin-btn admin-btn-sm', action.variant)}
@@ -98,8 +104,13 @@ function DecisionForm({ row }: { row: InspectorApplicationRowView }) {
           </button>
         ))}
       </div>
+      {!row.userId && (
+        <span className="text-[13px] leading-5 text-[#5c6c71]">
+          بلا حساب — يُفعَّل تلقائيًا عند أول دخول بنفس البريد
+        </span>
+      )}
       {state && (
-        <span className={cn('text-[10px]', state.ok ? 'text-[#15803d]' : 'text-[#e11d48]')}>
+        <span className={cn('text-[13px]', state.ok ? 'text-[#146b4a]' : 'text-[#a8372a]')}>
           {state.message}
         </span>
       )}
@@ -126,15 +137,26 @@ export function InspectorApplicationsTable({ rows }: { rows: InspectorApplicatio
       key: 'applicant',
       header: 'المتقدم',
       sortValue: (row) => row.fullName,
-      searchValue: (row) => `${row.fullName} ${row.accountName} ${row.phone ?? ''} ${row.nationalId ?? ''}`,
+      searchValue: (row) => `${row.fullName} ${row.accountName} ${row.email ?? ''} ${row.phone ?? ''} ${row.nationalId ?? ''} ${row.cities.join(' ')}`,
       exportValue: (row) => row.fullName,
       render: (row) => (
         <div className="flex min-w-0 flex-col">
-          <span className="truncate font-medium text-[#0f172a]">{row.fullName}</span>
+          <span className="truncate font-medium text-[#0c1c21]">{row.fullName}</span>
           {row.accountName && row.accountName !== row.fullName && (
-            <span className="truncate text-[10px] text-[#94a3b8]">الحساب: {row.accountName}</span>
+            <span className="truncate text-[13px] text-[#5c6c71]">الحساب: {row.accountName}</span>
           )}
         </div>
+      ),
+    },
+    {
+      key: 'email',
+      header: 'البريد الإلكتروني',
+      sortValue: (row) => row.email,
+      exportValue: (row) => row.email ?? '',
+      render: (row) => (
+        <span dir="ltr" className="text-[13px] text-[#5c6c71]">
+          {row.email ?? '—'}
+        </span>
       ),
     },
     {
@@ -143,7 +165,7 @@ export function InspectorApplicationsTable({ rows }: { rows: InspectorApplicatio
       sortValue: (row) => row.nationalId,
       exportValue: (row) => row.nationalId ?? '',
       render: (row) => (
-        <span dir="ltr" className="font-mono text-[11px] text-[#475569]">
+        <span dir="ltr" className="font-mono text-[13px] text-[#5c6c71]">
           {row.nationalId ?? '—'}
         </span>
       ),
@@ -154,7 +176,7 @@ export function InspectorApplicationsTable({ rows }: { rows: InspectorApplicatio
       sortValue: (row) => row.phone,
       exportValue: (row) => row.phone ?? '',
       render: (row) => (
-        <span dir="ltr" className="font-mono text-[11px] text-[#475569]">
+        <span dir="ltr" className="font-mono text-[13px] text-[#5c6c71]">
           {row.phone ?? '—'}
         </span>
       ),
@@ -164,7 +186,7 @@ export function InspectorApplicationsTable({ rows }: { rows: InspectorApplicatio
       header: 'العمر',
       sortValue: (row) => row.age ?? -1,
       exportValue: (row) => row.age ?? '',
-      render: (row) => <span className="text-[#475569]">{row.age ?? '—'}</span>,
+      render: (row) => <span className="text-[#5c6c71]">{row.age ?? '—'}</span>,
     },
     {
       key: 'experience',
@@ -173,9 +195,9 @@ export function InspectorApplicationsTable({ rows }: { rows: InspectorApplicatio
       exportValue: (row) => experienceLabel(row.experienceYears),
       render: (row) => (
         <div className="flex min-w-0 flex-col">
-          <span className="text-[#475569]">{experienceLabel(row.experienceYears)}</span>
+          <span className="text-[#5c6c71]">{experienceLabel(row.experienceYears)}</span>
           {row.experienceDetails && (
-            <span className="line-clamp-2 max-w-[220px] text-[10px] leading-5 text-[#94a3b8]">
+            <span className="line-clamp-2 max-w-[220px] text-[13px] leading-5 text-[#5c6c71]">
               {row.experienceDetails}
             </span>
           )}
@@ -188,8 +210,8 @@ export function InspectorApplicationsTable({ rows }: { rows: InspectorApplicatio
       sortValue: (row) => certificatesLabel(row),
       exportValue: (row) => certificatesLabel(row),
       render: (row) => (
-        <span className="flex items-center gap-1.5 text-[10px] leading-5 text-[#475569]">
-          {row.hasCertificates && <GraduationCap size={12} className="shrink-0 text-[#0873d1]" />}
+        <span className="flex items-center gap-1.5 text-[13px] leading-5 text-[#5c6c71]">
+          {row.hasCertificates && <GraduationCap size={12} className="shrink-0 text-[#8a5e2b]" />}
           {certificatesLabel(row)}
         </span>
       ),
@@ -201,7 +223,7 @@ export function InspectorApplicationsTable({ rows }: { rows: InspectorApplicatio
       sortValue: (row) => row.cities.length,
       exportValue: (row) => row.cities.join(' | '),
       render: (row) => (
-        <span className="text-[10px] leading-5 text-[#475569]">
+        <span className="text-[13px] leading-5 text-[#5c6c71]">
           {row.cities.length > 0 ? row.cities.join('، ') : '—'}
         </span>
       ),
@@ -211,7 +233,7 @@ export function InspectorApplicationsTable({ rows }: { rows: InspectorApplicatio
       key: 'specialties',
       header: 'مجالات الفحص',
       render: (row) => (
-        <span className="text-[10px] leading-5 text-[#475569]">
+        <span className="text-[13px] leading-5 text-[#5c6c71]">
           {row.specialties.length > 0 ? row.specialties.join('، ') : '—'}
         </span>
       ),
@@ -222,7 +244,7 @@ export function InspectorApplicationsTable({ rows }: { rows: InspectorApplicatio
       header: 'تاريخ التقديم',
       sortValue: (row) => row.submittedAt,
       exportValue: (row) => row.submittedAt,
-      render: (row) => <span className="text-[11px] text-[#475569]">{formatSubmitted(row.submittedAt)}</span>,
+      render: (row) => <span className="text-[13px] text-[#5c6c71]">{formatSubmitted(row.submittedAt)}</span>,
     },
     {
       key: 'status',
@@ -248,10 +270,10 @@ export function InspectorApplicationsTable({ rows }: { rows: InspectorApplicatio
       columns={columns}
       pageSize={20}
       exportName="inspector-applications"
-      searchPlaceholder="بحث بالاسم أو الهوية أو الجوال أو المدينة…"
+      searchPlaceholder="بحث بالاسم أو البريد أو الهوية أو الجوال أو المدينة…"
       emptyMessage={
         <span className="flex flex-col items-center gap-2 py-6 text-center">
-          <BadgeCheck size={22} className="text-[#94a3b8]" />
+          <BadgeCheck size={22} className="text-[#5c6c71]" />
           لا توجد طلبات تقديم كفاحص بعد.
         </span>
       }

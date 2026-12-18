@@ -27,6 +27,7 @@ import type { InspectorRosterRow } from '@/lib/inspector-roster'
  */
 vi.mock('@/lib/admin/actions', () => ({
   setInspectorStatusAction: async () => null,
+  reviewInspectorApplicationAction: async () => null,
 }))
 
 /**
@@ -72,6 +73,7 @@ const applicationRow = {
   userId: '33333333-3333-3333-3333-333333333333',
   fullName: 'سعد ناصر الدوسري',
   accountName: 'سعد الدوسري',
+  email: 'saad@example.com',
   nationalId: '1234567890',
   phone: '0555555555',
   age: 29,
@@ -144,6 +146,13 @@ describe('InspectorApplicationsTable', () => {
     const sparse = { ...applicationRow, nationalId: null, phone: null, age: null }
     const html = renderToString(createElement(InspectorApplicationsTable, { rows: [sparse] }))
     expect(html).toContain('سعد ناصر الدوسري')
+  })
+
+  it('renders a public application that has no account yet', () => {
+    const guest = { ...applicationRow, userId: null, accountName: '' }
+    const html = renderToString(createElement(InspectorApplicationsTable, { rows: [guest] }))
+    expect(html).toContain('saad@example.com')
+    expect(html).toContain('بلا حساب')
   })
 
   it('renders an empty inbox', () => {

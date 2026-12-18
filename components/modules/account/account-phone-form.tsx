@@ -84,7 +84,7 @@ export function AccountPhoneForm({ currentPhone }: { currentPhone: string | null
 
       {!editing && currentPhone ? (
         <div className="mt-5 space-y-3">
-          <p className="flex items-center gap-2 rounded-xl bg-[#e9f6ef] px-4 py-3 text-sm font-bold text-[#246b4c]" dir="ltr">
+          <p className="flex items-center gap-2 rounded-xl bg-[#e3f1ea] px-4 py-3 text-sm font-bold text-[#146b4a]" dir="ltr">
             <ShieldCheck className="size-4" /> +966 {currentPhone}
           </p>
           <button
@@ -97,11 +97,11 @@ export function AccountPhoneForm({ currentPhone }: { currentPhone: string | null
         </div>
       ) : (
         <div className="mt-5 space-y-3">
-          <label htmlFor="account-phone-input" className="block text-xs font-bold text-[#52677f]">
+          <label htmlFor="account-phone-input" className="block text-xs font-bold text-[#5c6c71]">
             رقم الجوال السعودي
           </label>
           <div className="flex gap-2" dir="ltr">
-            <span className="flex shrink-0 items-center rounded-xl border border-[#dce6f1] bg-[#f6f9ff] px-3 text-sm font-bold text-[#52677f]">+966</span>
+            <span className="flex shrink-0 items-center rounded-xl border border-[#e2e1d7] bg-[#f8f7f2] px-3 text-sm font-bold text-[#5c6c71]">+966</span>
             <input
               id="account-phone-input"
               type="tel"
@@ -111,7 +111,7 @@ export function AccountPhoneForm({ currentPhone }: { currentPhone: string | null
               value={phone}
               onChange={(event) => { setPhone(event.target.value); setError(''); setMessage('') }}
               placeholder="05XXXXXXXX"
-              className="min-w-0 flex-1 rounded-xl border border-[#dce6f1] px-4 py-3 text-sm outline-none transition focus:border-[#0873d1] focus:ring-4 focus:ring-[#0873d1]/10"
+              className="min-w-0 flex-1 rounded-xl border border-[#e2e1d7] px-4 py-3 text-sm outline-none transition focus:border-[#a8763a] focus:ring-4 focus:ring-[#a8763a]/10"
             />
           </div>
           <div className="flex gap-2">
@@ -138,8 +138,8 @@ export function AccountPhoneForm({ currentPhone }: { currentPhone: string | null
         </div>
       )}
 
-      {error && <p role="alert" className="mt-3 rounded-xl bg-[#fff1f0] px-4 py-3 text-sm font-semibold text-[#a83c35]">{error}</p>}
-      {message && <p role="status" className="mt-3 rounded-xl bg-[#e9f6ef] px-4 py-3 text-sm font-semibold text-[#246b4c]">{message}</p>}
+      {error && <p role="alert" className="mt-3 rounded-xl bg-[#f6e3df] px-4 py-3 text-sm font-semibold text-[#a8372a]">{error}</p>}
+      {message && <p role="status" className="mt-3 rounded-xl bg-[#e3f1ea] px-4 py-3 text-sm font-semibold text-[#146b4a]">{message}</p>}
     </section>
   )
 }

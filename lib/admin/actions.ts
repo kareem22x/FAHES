@@ -9,7 +9,7 @@ import {
   requireSuperAdminAction,
   type ActionState,
 } from '@/lib/admin/rbac'
-import { setInspectorStatus, setUserRole, type AssignableRole } from '@/lib/user-store'
+import { reviewInspectorApplication, setInspectorStatus, setUserRole, type AssignableRole } from '@/lib/user-store'
 import { cancelInspectionByAdmin } from '@/lib/inspection-store'
 import type { InspectorStatus } from '@/types/domain'
 import type { ReviewDecision } from '@/lib/admin/labels'
@@ -136,6 +136,52 @@ export async function setInspectorStatusAction(_prev: ActionState, formData: For
     return {
       ok: true,
       message: status === 'none' ? `تمت إزالة ${user.name} من قائمة الفاحصين` : `تم تحديث حالة ${user.name}`,
+    }
+  } catch (error) {
+    return actionError(error)
+  }
+}
+
+/* ------------------------------------------------------- inspector applications */
+
+/**
+ * Approves or rejects an application row.
+ *
+ * This is the single decision path for the inbox. When the row is linked to an
+ * account (`user_id` present) the account is updated too; for the public
+ * (account-less) applications the decision lives on the row, and the applicant
+ * is activated on their first sign-in with the approved email.
+ */
+export async function reviewInspectorApplicationAction(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  try {
+    const { session } = await requireAdminAction('admin.inspector_application_review', ADMIN_LIMITS.sensitive)
+    const applicationId = String(formData.get('applicationId') ?? '')
+    const decision = String(formData.get('decision') ?? '')
+    const note = String(formData.get('note') ?? '').slice(0, 500)
+    if (!applicationId) return { ok: false, message: 'معرّف غير صالح' }
+    if (decision !== 'approved' && decision !== 'rejected') return { ok: false, message: 'قرار غير صالح' }
+
+    const outcome = await reviewInspectorApplication({ applicationId, decision, actorId: session.sub, note })
+    if (!outcome.ok) {
+      const messages: Record<string, string> = {
+        not_found: 'الطلب غير موجود',
+        migration_required: 'يلزم تشغيل ترحيل طلبات الانضمام العامة أولًا',
+        failed: 'تعذر حفظ القرار',
+      }
+      return { ok: false, message: messages[outcome.reason] ?? 'تعذر حفظ القرار' }
+    }
+
+    await auditAdminAction(session, 'admin.inspector_application_reviewed', 'inspector_application', applicationId, {
+      decision,
+      linkedUserId: outcome.linkedUserId,
+    })
+    refreshAdminViews()
+    return {
+      ok: true,
+      message: decision === 'approved' ? 'تم اعتماد الطلب' : 'تم رفض الطلب',
     }
   } catch (error) {
     return actionError(error)

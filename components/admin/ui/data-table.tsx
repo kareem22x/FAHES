@@ -31,6 +31,7 @@ export function DataTable<T extends { id: string | number }>({
   selectable = false,
   searchable = true,
   searchPlaceholder = 'بحث…',
+  initialQuery = '',
   exportName,
   emptyMessage = 'لا توجد بيانات',
   renderBulkBar,
@@ -43,6 +44,7 @@ export function DataTable<T extends { id: string | number }>({
   selectable?: boolean
   searchable?: boolean
   searchPlaceholder?: string
+  initialQuery?: string
   exportName?: string
   emptyMessage?: React.ReactNode
   renderBulkBar?: (selectedIds: string[], clear: () => void) => React.ReactNode
@@ -51,7 +53,7 @@ export function DataTable<T extends { id: string | number }>({
   getRowId?: (row: T) => string
 }) {
   const rowId = (row: T) => (getRowId ? getRowId(row) : String(row.id))
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useState(initialQuery)
   const [sortKey, setSortKey] = useState<string | null>(null)
   const [direction, setDirection] = useState<SortDirection>('desc')
   const [page, setPage] = useState(1)
@@ -168,7 +170,7 @@ export function DataTable<T extends { id: string | number }>({
       <div className="admin-table-toolbar">
         {searchable && (
           <label className="admin-search-box relative basis-full sm:basis-56">
-            <Search className="pointer-events-none absolute inset-y-0 left-3 my-auto size-3.5 text-[#94a3b8]" />
+            <Search className="pointer-events-none absolute inset-y-0 left-3 my-auto size-3.5 text-[#5c6c71]" />
             <input
               value={query}
               onChange={(event) => {
@@ -198,8 +200,8 @@ export function DataTable<T extends { id: string | number }>({
 
       {/* ── Bulk action bar ── */}
       {selectable && selectedIds.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 border-b border-[#bfdbfe] bg-[#eff6ff] px-3.5 py-2.5">
-          <span className="text-[11px] font-medium text-[#2563eb]">تم تحديد {selectedIds.length}</span>
+        <div className="flex flex-wrap items-center gap-2 border-b border-[#cfcec3] bg-[#f6efe3] px-3.5 py-2.5">
+          <span className="text-[13px] font-medium text-[#8a5e2b]">تم تحديد {selectedIds.length}</span>
           {renderBulkBar?.(selectedIds, clearSelection)}
           <button className="admin-btn admin-btn-sm mr-auto" onClick={clearSelection}>
             <X className="size-3" /> إلغاء التحديد
@@ -236,8 +238,8 @@ export function DataTable<T extends { id: string | number }>({
                         type="button"
                         onClick={() => toggleSort(column)}
                         className={cn(
-                          'transition-colors hover:text-[#2563eb]',
-                          isSorted && 'text-[#2563eb]',
+                          'transition-colors hover:text-[#8a5e2b]',
+                          isSorted && 'text-[#8a5e2b]',
                         )}
                       >
                         {column.header}
@@ -256,7 +258,7 @@ export function DataTable<T extends { id: string | number }>({
             {pageRows.map((row) => (
               <tr
                 key={rowId(row)}
-                className={cn(selected.has(rowId(row)) && 'bg-[#eff6ff]')}
+                className={cn(selected.has(rowId(row)) && 'bg-[#f6efe3]')}
               >
                 {selectable && (
                   <td className="px-3 py-2.5">
@@ -287,12 +289,12 @@ export function DataTable<T extends { id: string | number }>({
       </div>
 
       {pageRows.length === 0 && (
-        <div className="px-5 py-12 text-center text-xs text-[#94a3b8]">{emptyMessage}</div>
+        <div className="px-5 py-12 text-center text-xs text-[#5c6c71]">{emptyMessage}</div>
       )}
 
       {totalPages > 1 && (
         <div className="admin-table-pagination">
-          <span className="text-[11px] text-[#94a3b8]">
+          <span className="text-[13px] text-[#5c6c71]">
             صفحة {currentPage} من {totalPages}
           </span>
           <div className="flex items-center gap-1">

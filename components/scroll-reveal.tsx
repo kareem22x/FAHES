@@ -35,11 +35,10 @@ export default function ScrollReveal() {
           observed.delete(entry.target)
         }
       },
-      // Matches the trigger geometry in `public/css-system/animations.js` so the
-      // two reveal systems move in step: begin while the element is still just
-      // below the fold (positive bottom margin), and fire on the first
-      // intersecting pixel rather than waiting for a fraction of it. A positive
-      // threshold makes short elements sit at the fold doing nothing.
+      // Begin while the element is still just below the fold (positive bottom
+      // margin), and fire on the first intersecting pixel rather than waiting
+      // for a fraction of it. A positive threshold makes short elements sit at
+      // the fold doing nothing.
       { rootMargin: '0px 0px 8% 0px', threshold: 0 },
     )
 

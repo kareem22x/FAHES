@@ -3,6 +3,7 @@ import BrandMark from '@/components/brand-mark'
 import SupportNav from '@/components/support/support-nav'
 import SupportTopbar from '@/components/support/support-topbar'
 import { initialsOf } from '@/lib/utils'
+import { getI18n } from '@/lib/i18n/server'
 
 /**
  * The support area's chrome: sidebar, topbar, mobile navigation.
@@ -18,7 +19,7 @@ import { initialsOf } from '@/lib/utils'
  * ticket must not be told they are in «لوحة العميل». The console link is
  * therefore passed in, already resolved by `dashboardPath()`.
  */
-export default function SupportShell({
+export default async function SupportShell({
   name,
   phone,
   openCount,
@@ -33,14 +34,15 @@ export default function SupportShell({
   consoleLabel: string
   children: React.ReactNode
 }) {
+  const { t } = await getI18n()
   return (
-    <div className="app-shell" dir="rtl">
+    <div className="app-shell">
       <aside className="app-sidebar">
-        <Link href="/" className="app-logo" aria-label="فاحص — الصفحة الرئيسية">
+        <Link href="/" className="app-logo" aria-label={t('فاحص — الصفحة الرئيسية')}>
           <BrandMark className="app-logo-mark" />
           <span className="app-logo-text">
-            <b>فاحص<span>.</span></b>
-            <small>مركز الدعم</small>
+            <b>فاحص</b>
+            <small>{t('مركز الدعم')}</small>
           </span>
         </Link>
 
@@ -48,15 +50,15 @@ export default function SupportShell({
 
         <div className="app-sidebar-foot">
           <div className="app-side-help">
-            <strong>قبل أن تفتح تذكرة</strong>
-            <p>تصفّح مركز المساعدة أولًا — أغلب الأسئلة لها جواب جاهز هناك.</p>
-            <Link href="/help">مركز المساعدة</Link>
+            <strong>{t('قبل أن تفتح تذكرة')}</strong>
+            <p>{t('تصفّح مركز المساعدة أولًا — أغلب الأسئلة لها جواب جاهز هناك.')}</p>
+            <Link href="/help">{t('مركز المساعدة')}</Link>
           </div>
           <div className="app-side-user">
             <span className="app-side-avatar" aria-hidden="true">{initialsOf(name)}</span>
             <span className="app-side-user-text">
               <strong>{name}</strong>
-              <small>{phone ?? 'رقم غير مضاف'}</small>
+              <small>{phone ?? t('رقم غير مضاف')}</small>
             </span>
           </div>
         </div>
@@ -64,7 +66,7 @@ export default function SupportShell({
 
       <div className="app-main">
         <SupportTopbar />
-        <nav className="app-mobile-nav" aria-label="تنقل مركز الدعم للجوال">
+        <nav className="app-mobile-nav" aria-label={t('تنقل مركز الدعم للجوال')}>
           <SupportNav openCount={openCount} consoleHref={consoleHref} consoleLabel={consoleLabel} />
         </nav>
         <div className="app-content">{children}</div>

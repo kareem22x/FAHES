@@ -24,6 +24,7 @@ export const inspectorAvailabilities = ['دوام كامل', 'دوام جزئي'
  */
 export type InspectorApplicationInput = {
   fullName: string
+  email: string
   nationalId: string
   phone: string
   age: number
@@ -39,7 +40,12 @@ export type InspectorApplicationInput = {
 }
 
 export type InspectorApplicationRow = {
-  user_id: string
+  id: string
+  user_id: string | null
+  email: string | null
+  status: 'pending' | 'approved' | 'rejected'
+  reviewed_at: string | null
+  decision_note: string
   full_name: string
   national_id: string | null
   phone: string | null

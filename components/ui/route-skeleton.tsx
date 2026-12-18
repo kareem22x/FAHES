@@ -30,7 +30,7 @@ import { cn } from '@/lib/utils'
  */
 
 function Block({ className }: { className?: string }) {
-  return <div className={cn('animate-pulse rounded-lg bg-[#e9eff6]', className)} />
+  return <div className={cn('animate-pulse rounded-lg bg-[#edece4]', className)} />
 }
 
 /**
@@ -52,10 +52,10 @@ export function AppSkeleton() {
     >
       <div className="flex flex-col items-center gap-4">
         <span className="relative grid size-12 place-items-center">
-          <span className="absolute inset-0 animate-ping rounded-full bg-[#0b5cad]/15" />
-          <span className="relative size-3 rounded-full bg-[#0b5cad]" />
+          <span className="absolute inset-0 animate-ping rounded-full bg-[#16333a]/15" />
+          <span className="relative size-3 rounded-full bg-[#16333a]" />
         </span>
-        <p className="text-[12px] font-medium text-[#65768d]">جارٍ التحميل…</p>
+        <p className="text-[12px] font-medium text-[#5c6c71]">جارٍ التحميل…</p>
       </div>
     </div>
   )
@@ -85,13 +85,13 @@ export function RouteSkeleton({
   rows?: number
 }) {
   return (
-    <div dir="rtl" role="status" aria-busy="true" aria-live="polite" className="flex flex-col gap-4">
+    <div role="status" aria-busy="true" aria-live="polite" className="flex flex-col gap-4">
       <span className="sr-only">{title ? `${title} — جارٍ التحميل…` : 'جارٍ التحميل…'}</span>
 
       {title && (
         <div>
-          <h1 className="text-lg font-bold text-[#102444]">{title}</h1>
-          <p className="mt-1 text-[11px] text-[#65768d]">جارٍ تحميل البيانات…</p>
+          <h1 className="text-lg font-bold text-[#0c1c21]">{title}</h1>
+          <p className="mt-1 text-[11px] text-[#5c6c71]">جارٍ تحميل البيانات…</p>
         </div>
       )}
 
@@ -99,14 +99,14 @@ export function RouteSkeleton({
         <>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {Array.from({ length: 4 }).map((_, index) => (
-              <div key={index} className="rounded-xl border border-[#e3eaf2] bg-white p-4">
+              <div key={index} className="rounded-xl border border-[#e2e1d7] bg-white p-4">
                 <Block className="h-3 w-16" />
                 <Block className="mt-3 h-7 w-12" />
                 <Block className="mt-3 h-2.5 w-20" />
               </div>
             ))}
           </div>
-          <div className="rounded-xl border border-[#e3eaf2] bg-white p-4">
+          <div className="rounded-xl border border-[#e2e1d7] bg-white p-4">
             <Block className="h-3 w-24" />
             <div className="mt-4 flex flex-col gap-3">
               {Array.from({ length: rows }).map((_, index) => (
@@ -120,7 +120,7 @@ export function RouteSkeleton({
       {shape === 'list' && (
         <div className="flex flex-col gap-3">
           {Array.from({ length: rows }).map((_, index) => (
-            <div key={index} className="rounded-xl border border-[#e3eaf2] bg-white p-4">
+            <div key={index} className="rounded-xl border border-[#e2e1d7] bg-white p-4">
               <div className="flex items-center justify-between gap-3">
                 <Block className="h-3.5 w-40" />
                 <Block className="h-5 w-16 rounded-full" />
@@ -134,11 +134,11 @@ export function RouteSkeleton({
 
       {shape === 'thread' && (
         <>
-          <div className="rounded-xl border border-[#e3eaf2] bg-white p-4">
+          <div className="rounded-xl border border-[#e2e1d7] bg-white p-4">
             <Block className="h-3.5 w-48" />
             <Block className="mt-3 h-2.5 w-32" />
           </div>
-          <div className="flex flex-col gap-3 rounded-xl border border-[#e3eaf2] bg-white p-4">
+          <div className="flex flex-col gap-3 rounded-xl border border-[#e2e1d7] bg-white p-4">
             {Array.from({ length: rows }).map((_, index) => (
               <div
                 key={index}
@@ -148,7 +148,7 @@ export function RouteSkeleton({
               </div>
             ))}
           </div>
-          <div className="rounded-xl border border-[#e3eaf2] bg-white p-4">
+          <div className="rounded-xl border border-[#e2e1d7] bg-white p-4">
             <Block className="h-16 w-full" />
             <Block className="mt-3 h-8 w-24 rounded-lg" />
           </div>
@@ -156,7 +156,7 @@ export function RouteSkeleton({
       )}
 
       {shape === 'panel' && (
-        <div className="rounded-xl border border-[#e3eaf2] bg-white p-5 sm:p-7">
+        <div className="rounded-xl border border-[#e2e1d7] bg-white p-5 sm:p-7">
           <Block className="h-3 w-24" />
           <Block className="mt-3 h-5 w-48" />
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">

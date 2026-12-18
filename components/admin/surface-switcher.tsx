@@ -136,7 +136,7 @@ export function SurfaceSwitcher({ current }: { current: Surface | null }) {
         aria-controls={open ? panelId : undefined}
         title="تبديل الواجهة بين الأدوار"
         className={cn(
-          'flex min-h-[36px] items-center gap-2 rounded-lg border border-[#cbd9ea] bg-white px-3 text-[11px] font-medium text-[#0b1f46] transition-colors hover:bg-[#f5f9ff] disabled:opacity-60',
+          'flex min-h-[36px] items-center gap-2 rounded-lg border border-[#cfcec3] bg-white px-3 text-[13px] font-medium text-[#0c1c21] transition-colors hover:bg-[#f8f7f2] disabled:opacity-60',
           error && 'border-rose-200 bg-rose-50 text-rose-600',
         )}
       >
@@ -150,9 +150,9 @@ export function SurfaceSwitcher({ current }: { current: Surface | null }) {
           id={panelId}
           role="menu"
           aria-label="تبديل الواجهة"
-          className="absolute left-0 top-[calc(100%+8px)] z-50 w-[268px] max-w-[calc(100vw-32px)] overflow-hidden rounded-xl border border-[#dbe6f2] bg-white shadow-2xl"
+          className="absolute left-0 top-[calc(100%+8px)] z-50 w-[268px] max-w-[calc(100vw-32px)] overflow-hidden rounded-xl border border-[#e2e1d7] bg-white shadow-2xl"
         >
-          <p className="border-b border-[#eef3f9] px-3.5 py-2.5 text-[10px] font-semibold text-[#788699]">
+          <p className="border-b border-[#e2e1d7] px-3.5 py-2.5 text-[13px] font-semibold text-[#5c6c71]">
             الواجهة الحالية — الصلاحيات تُطبَّق فورًا
           </p>
           {OPTIONS.map(({ value, label, hint, Icon }) => {
@@ -167,18 +167,18 @@ export function SurfaceSwitcher({ current }: { current: Surface | null }) {
                 disabled={pending || isBusy}
                 onClick={() => void choose(value)}
                 className={cn(
-                  'flex w-full items-start gap-2.5 px-3.5 py-2.5 text-right transition-colors hover:bg-[#f5f9ff] disabled:opacity-60',
-                  isCurrent && 'bg-[#f3f8ff]',
+                  'flex w-full items-start gap-2.5 px-3.5 py-2.5 text-right transition-colors hover:bg-[#f8f7f2] disabled:opacity-60',
+                  isCurrent && 'bg-[#f8f7f2]',
                 )}
               >
-                <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg bg-[#eef4fb] text-[#0b5cad]">
+                <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg bg-[#f6efe3] text-[#8a5e2b]">
                   {isBusy ? <Loader2 className="size-3.5 animate-spin" /> : <Icon className="size-3.5" />}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[11px] font-semibold text-[#102444]">{label}</span>
-                  <span className="mt-0.5 block text-[10px] leading-relaxed text-[#788699]">{hint}</span>
+                  <span className="block text-[13px] font-semibold text-[#0c1c21]">{label}</span>
+                  <span className="mt-0.5 block text-[13px] leading-relaxed text-[#5c6c71]">{hint}</span>
                 </span>
-                {isCurrent && <Check className="mt-1 size-3.5 shrink-0 text-[#15803d]" />}
+                {isCurrent && <Check className="mt-1 size-3.5 shrink-0 text-[#146b4a]" />}
               </button>
             )
           })}

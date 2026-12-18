@@ -5,7 +5,7 @@ import { auth as clerkAuth } from '@clerk/nextjs/server'
 import { ShieldCheck } from 'lucide-react'
 import BrandMark from '@/components/brand-mark'
 import { clerkAppearance } from '@/lib/clerk-appearance'
-import { safeReturnPath } from '@/lib/safe-return-path'
+import { postAuthUrl, safeReturnPath } from '@/lib/safe-return-path'
 
 export const metadata = { title: 'تسجيل الدخول' }
 
@@ -28,12 +28,14 @@ export default async function SignInPage({
     if (userId) redirect(safeReturnPath(redirect_url))
   }
 
+  const afterAuth = postAuthUrl(redirect_url)
+
   return (
-    <main dir="rtl" className="auth-shell">
+    <main className="auth-shell">
       <aside className="auth-aside">
         <Link href="/" className="auth-brand" aria-label="فاحص — الصفحة الرئيسية">
           <BrandMark className="auth-brand-mark" />
-          <span>فاحص<span>.</span></span>
+          <span>فاحص</span>
         </Link>
         <div className="auth-aside-copy">
           <span className="auth-eyebrow"><ShieldCheck size={15} /> مساحة العمل الآمنة</span>
@@ -50,8 +52,9 @@ export default async function SignInPage({
       <section className="auth-panel">
         <div className="auth-card">
           <SignIn
-            forceRedirectUrl="/auth/complete"
-            fallbackRedirectUrl="/auth/complete"
+            forceRedirectUrl={afterAuth}
+            fallbackRedirectUrl={afterAuth}
+            signUpForceRedirectUrl={afterAuth}
             appearance={clerkAppearance}
           />
         </div>

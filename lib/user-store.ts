@@ -158,6 +158,7 @@ export async function submitInspectorApplication(userId: string, application: In
       p_availability: application.availability,
       p_has_equipment: application.hasEquipment,
       p_notes: application.notes,
+      p_email: application.email,
     })
     .single()
   if (error?.code === 'PGRST202' && error.message.includes('submit_inspector_application')) {
@@ -166,6 +167,69 @@ export async function submitInspectorApplication(userId: string, application: In
   throwIfError(error)
   if (!data) return null
   return toAppUser(data)
+}
+
+/**
+ * Public (account-less) inspector application — the recruitment path.
+ *
+ * The applicant only provides an email address and a mobile number; no Clerk
+ * account is created at submit time. The row lands with `user_id = null`, and
+ * the account is linked later when someone signs in with the same *verified*
+ * email after the application is approved (`claimApprovedInspectorApplication`).
+ *
+ * Known business-rule failures come back from the RPC as raised exception
+ * messages; they are mapped to a typed reason instead of thrown so the route can
+ * answer with a specific Arabic message and the right status code.
+ */
+export type PublicApplicationOutcome =
+  | { ok: true; application: InspectorApplicationRow }
+  | {
+      ok: false
+      reason: 'application_exists' | 'phone_in_use' | 'national_id_in_use' | 'invalid_email' | 'migration_required' | 'failed'
+    }
+
+export async function submitPublicInspectorApplication(
+  application: InspectorApplicationInput,
+): Promise<PublicApplicationOutcome> {
+  const { data, error } = await getSupabaseAdmin()
+    .rpc('submit_public_inspector_application', {
+      p_full_name: application.fullName,
+      p_email: application.email,
+      p_phone: application.phone,
+      p_national_id: application.nationalId,
+      p_age: application.age,
+      p_experience_years: application.experienceYears,
+      p_experience_details: application.experienceDetails,
+      p_has_certificates: application.hasCertificates,
+      p_qualification: application.qualification,
+      p_cities: application.cities,
+      p_specialties: application.specialties,
+      p_availability: application.availability,
+      p_has_equipment: application.hasEquipment,
+      p_notes: application.notes,
+    })
+    .single()
+
+  if (error) {
+    const message = error.message ?? ''
+    if (message.includes('application_exists')) return { ok: false, reason: 'application_exists' }
+    if (message.includes('phone_in_use')) return { ok: false, reason: 'phone_in_use' }
+    if (message.includes('national_id_in_use')) return { ok: false, reason: 'national_id_in_use' }
+    if (message.includes('invalid_email')) return { ok: false, reason: 'invalid_email' }
+    // PGRST202 = function absent from the schema cache; 42703 = column absent.
+    // Both mean the migration that introduces the public path has not run yet.
+    if (
+      error.code === 'PGRST202' ||
+      error.code === '42703' ||
+      /could not find the function|submit_public_inspector_application|column .* does not exist/i.test(message)
+    ) {
+      return { ok: false, reason: 'migration_required' }
+    }
+    console.error('submit_public_inspector_application_failed', error)
+    return { ok: false, reason: 'failed' }
+  }
+  if (!data) return { ok: false, reason: 'failed' }
+  return { ok: true, application: data as InspectorApplicationRow }
 }
 
 /**
@@ -192,6 +256,141 @@ export async function inspectorApplicationsTableExists(): Promise<boolean> {
     .from('inspector_applications')
     .select('user_id', { count: 'exact', head: true })
   return !isMissingRelationError(error)
+}
+
+/**
+ * True once the public-recruitment migration
+ * (`20261218000000_public_inspector_applications.sql`) is applied: the table
+ * has `email` and `status`, and the account-less RPC exists.
+ *
+ * The admin inbox uses this to explain why guest applications cannot be shown
+ * or reviewed instead of silently rendering empty columns.
+ */
+export async function inspectorApplicationsPublicSchemaReady(): Promise<boolean> {
+  const { error } = await getSupabaseAdmin()
+    .from('inspector_applications')
+    .select('id, email, status', { count: 'exact', head: true })
+  if (!error) return true
+  if (error.code === '42703' || /column .* does not exist/i.test(error.message ?? '')) return false
+  return !isMissingRelationError(error)
+}
+
+export type ReviewApplicationOutcome =
+  | { ok: true; linkedUserId: string | null }
+  | { ok: false; reason: 'not_found' | 'migration_required' | 'failed' }
+
+/**
+ * Records a decision on an application row and, when the row is linked to an
+ * account, applies the same decision to that account.
+ *
+ * Guest applications (`user_id` is null) are decided on the row alone: approval
+ * authorises the email address, and the account is created/approved later when
+ * the applicant signs in with that verified email — see
+ * `claimApprovedInspectorApplication`.
+ */
+export async function reviewInspectorApplication(input: {
+  applicationId: string
+  decision: 'approved' | 'rejected'
+  actorId: string
+  note?: string
+}): Promise<ReviewApplicationOutcome> {
+  const admin = getSupabaseAdmin()
+  const { data: application, error } = await admin
+    .from('inspector_applications')
+    .select('id, user_id')
+    .eq('id', input.applicationId)
+    .maybeSingle()
+
+  if (error) {
+    if (error.code === '42703' || /column .* does not exist/i.test(error.message ?? '') || isMissingRelationError(error)) {
+      return { ok: false, reason: 'migration_required' }
+    }
+    throwIfError(error)
+  }
+  if (!application) return { ok: false, reason: 'not_found' }
+
+  const linkedUserId = application.user_id ?? null
+  if (linkedUserId) {
+    // `setInspectorStatus` refuses admin rows and returns null for them; the
+    // decision is still recorded on the application row below.
+    await setInspectorStatus(linkedUserId, input.decision, input.actorId)
+  }
+
+  const { error: updateError } = await admin
+    .from('inspector_applications')
+    .update({
+      status: input.decision,
+      reviewed_at: new Date().toISOString(),
+      reviewed_by: input.actorId,
+      decision_note: (input.note ?? '').trim().slice(0, 500),
+    })
+    .eq('id', input.applicationId)
+
+  if (updateError) {
+    if (updateError.code === '42703' || /column .* does not exist/i.test(updateError.message ?? '')) {
+      return { ok: false, reason: 'migration_required' }
+    }
+    throwIfError(updateError)
+  }
+
+  return { ok: true, linkedUserId }
+}
+
+/**
+ * Auto-activation on first sign-in.
+ *
+ * Recruitment no longer creates an account: an applicant submits an email and a
+ * mobile number, and — once approved — is activated the first time they sign in
+ * with that same **verified** email. The link is deliberately conservative:
+ *
+ *  - only `approved` applications qualify (a pending or rejected one never
+ *    promotes an account);
+ *  - the email must be one Clerk verified (`emailOfClerkUser`), never a typed
+ *    address;
+ *  - an application already linked to a different account is left alone;
+ *  - admins are skipped, so an owner/admin row can never be rewritten by a
+ *    matching application.
+ *
+ * Returns the updated user when a link happened, otherwise the user unchanged.
+ * Every failure path degrades to "no link" so a missing migration cannot break
+ * sign-in.
+ */
+export async function claimApprovedInspectorApplication(user: AppUser, email: string): Promise<AppUser> {
+  if (!email || user.role === 'admin' || user.inspectorStatus === 'approved') return user
+  const normalized = email.trim().toLowerCase()
+  if (!normalized) return user
+
+  const admin = getSupabaseAdmin()
+  const { data: application, error } = await admin
+    .from('inspector_applications')
+    .select('id, user_id, status')
+    .eq('email', normalized)
+    .eq('status', 'approved')
+    .order('submitted_at', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+
+  if (error || !application) return user
+  if (application.user_id && application.user_id !== user.id) return user
+
+  if (!application.user_id) {
+    const { error: linkError } = await admin
+      .from('inspector_applications')
+      .update({ user_id: user.id })
+      .eq('id', application.id)
+      .is('user_id', null)
+    // 23505 = the account already has its own application row; approving the
+    // account below still works because `setInspectorStatus` reads by user_id.
+    if (linkError && linkError.code !== '23505') return user
+  }
+
+  try {
+    const updated = await setInspectorStatus(user.id, 'approved', user.id)
+    return updated ?? user
+  } catch (error) {
+    console.error('claimApprovedInspectorApplication_failed', error)
+    return user
+  }
 }
 
 /**
@@ -501,6 +700,18 @@ export type AccountPhoneResult =
 export async function saveAccountPhone(userId: string, phone: string): Promise<AccountPhoneResult> {
   const normalized = normalizePhone(phone)
   if (!/^5\d{8}$/.test(normalized)) return { ok: false, reason: 'invalid_phone' }
+
+  // `ADMIN_PHONES` / `ADMIN_OWNER_PHONES` turn a stored number into a role, and
+  // nothing in this function proves the caller owns the number. So a listed number
+  // can never be *claimed* here: it only reaches a profile from a phone Clerk
+  // itself verified (`upsertUserFromClerk`). An account that already holds it may
+  // re-save it. The reply is the ordinary "taken" one, so it does not reveal which
+  // numbers are privileged.
+  if (isOwnerPhone(normalized) || isAdminPhone(normalized)) {
+    const current = await getUserById(userId)
+    if (!current) return { ok: false, reason: 'not_found' }
+    if (current.phone !== normalized) return { ok: false, reason: 'duplicate' }
+  }
 
   const { data, error } = await getSupabaseAdmin()
     .from('user_profiles')

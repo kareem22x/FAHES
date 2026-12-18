@@ -5,12 +5,12 @@ import { auth as clerkAuth } from '@clerk/nextjs/server'
 import { BadgeCheck, CarFront, FileText } from 'lucide-react'
 import BrandMark from '@/components/brand-mark'
 import { clerkAppearance } from '@/lib/clerk-appearance'
-import { safeReturnPath } from '@/lib/safe-return-path'
+import { postAuthUrl, safeReturnPath } from '@/lib/safe-return-path'
 
 export const metadata = { title: 'إنشاء حساب' }
 
 const steps = [
-  { icon: CarFront, title: 'أنشئ حسابك', text: 'بالبريد الإلكتروني أو Google — رقم الجوال اختياري.' },
+  { icon: CarFront, title: 'أنشئ حسابك', text: 'بالبريد الإلكتروني أو Google، وتضيف جوالك عند متابعة العروض.' },
   { icon: BadgeCheck, title: 'انشر طلب فحص', text: 'حدد موقع السيارة ونوع الفحص والموعد.' },
   { icon: FileText, title: 'استلم التقرير', text: 'قارن العروض وتابع الفحص حتى التقرير النهائي.' },
 ]
@@ -31,12 +31,14 @@ export default async function SignUpPage({
     if (userId) redirect(safeReturnPath(redirect_url))
   }
 
+  const afterAuth = postAuthUrl(redirect_url)
+
   return (
-    <main dir="rtl" className="auth-shell">
+    <main className="auth-shell">
       <aside className="auth-aside">
         <Link href="/" className="auth-brand" aria-label="فاحص — الصفحة الرئيسية">
           <BrandMark className="auth-brand-mark" />
-          <span>فاحص<span>.</span></span>
+          <span>فاحص</span>
         </Link>
         <div className="auth-aside-copy">
           <span className="auth-eyebrow"><BadgeCheck size={15} /> حساب مجاني</span>
@@ -57,8 +59,9 @@ export default async function SignUpPage({
       <section className="auth-panel">
         <div className="auth-card">
           <SignUp
-            forceRedirectUrl="/auth/complete"
-            fallbackRedirectUrl="/auth/complete"
+            forceRedirectUrl={afterAuth}
+            fallbackRedirectUrl={afterAuth}
+            signInForceRedirectUrl={afterAuth}
             appearance={clerkAppearance}
           />
         </div>

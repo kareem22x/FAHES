@@ -20,6 +20,7 @@ barqbot/
 .shots*/
 .opencode/
 dev-server.log
+local-build.log
 dev-run.log
 dev-server-live.log
 tsconfig.baseline.tsbuildinfo
@@ -86,3 +87,12 @@ dev-probe.log
 # علامة تطبيق منشور (أداة النشر) وبيانات مساحة العمل
 .wbapp_*.genie
 .workbuddy/
+
+# ── Local design/QA scratch ──────────────────────────────────────────────────
+# `design-preview/` holds previews, screenshots and one-off QA scripts; the only
+# tracked file there is `gen-icons.mjs`, which generates the PWA icons.
+design-preview/*
+!design-preview/gen-icons.mjs
+Claude outputs/
+publish-preview.bat
+start-local.bat

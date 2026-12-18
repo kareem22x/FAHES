@@ -1,28 +1,9 @@
 import Link from 'next/link'
-import BrandMark from '@/components/brand-mark'
-import SiteHeader from '@/components/site-header'
-import {
-  ArrowLeft,
-  Clock3,
-  Database,
-  FileSearch,
-  FileText,
-  Handshake,
-  Info,
-  Lock,
-  RefreshCw,
-  ShieldCheck,
-  UserRound,
-} from 'lucide-react'
+import SiteHeader, { SiteFooter } from '@/components/site-header'
+import { ArrowLeft, Clock3, Database, FileSearch, FileText, Handshake, Info, Lock, RefreshCw, UserRound } from 'lucide-react'
 import '../public-pages.css'
 
 export const metadata = { title: 'سياسة الخصوصية' }
-
-const navigation = [
-  { href: '/#how-it-works', label: 'كيف تعمل المنصة؟' },
-  { href: '/#services', label: 'خدمات الفحص' },
-  { href: '/#faq', label: 'الأسئلة الشائعة' },
-]
 
 /** Static string on purpose: a runtime date would opt the page out of static rendering. */
 const lastUpdated = 'سبتمبر 2026'
@@ -134,8 +115,8 @@ const sections: Section[] = [
     note: (
       <>
         الخيارات المتاحة حاليًا لإدارة بياناتك هي ما ورد في القائمة أعلاه.
-        <Link className="site-inline-link" href="/account">صفحة الحساب <ArrowLeft size={14} /></Link>
-        <Link className="site-inline-link" href="/help">مركز المساعدة <ArrowLeft size={14} /></Link>
+        <Link className="gv-link" href="/account">صفحة الحساب <ArrowLeft size={14} /></Link>
+        <Link className="gv-link" href="/help">مركز المساعدة <ArrowLeft size={14} /></Link>
       </>
     ),
   },
@@ -197,8 +178,8 @@ const sections: Section[] = [
     ],
     note: (
       <>
-        <Link className="site-inline-link" href="/dashboard">لوحة التحكم <ArrowLeft size={14} /></Link>
-        <Link className="site-inline-link" href="/help">مركز المساعدة <ArrowLeft size={14} /></Link>
+        <Link className="gv-link" href="/dashboard">لوحة التحكم <ArrowLeft size={14} /></Link>
+        <Link className="gv-link" href="/help">مركز المساعدة <ArrowLeft size={14} /></Link>
       </>
     ),
   },
@@ -206,12 +187,12 @@ const sections: Section[] = [
 
 export default function PrivacyPage() {
   return (
-    <main dir="rtl" className="site-shell">
-      <SiteHeader navigation={navigation} />
+    <main className="gv">
+      <SiteHeader />
 
       <section className="pub-hero">
-        <div className="site-container pub-hero-inner">
-          <span className="site-eyebrow site-eyebrow-light"><ShieldCheck size={14} /> بياناتك عندنا</span>
+        <div className="gv-wrap pub-hero-inner">
+          <nav className="gv-crumbs" aria-label="مسار التنقل"><Link href="/">الرئيسية</Link><span aria-current="page">سياسة الخصوصية</span></nav>
           <h1>سياسة الخصوصية</h1>
           <p>
             نوضّح هنا أي بيانات نجمعها في منصة فاحص، ولماذا نحتاجها، ومع من تُشارك، وكيف نحافظ عليها،
@@ -225,15 +206,15 @@ export default function PrivacyPage() {
       </section>
 
       <section className="pub-section">
-        <div className="site-container pub-layout">
-          <aside className="pub-toc">
+        <div className="gv-wrap pub-layout">
+          <aside className="pub-toc reveal">
             <h2>محتويات الصفحة</h2>
             <ol>
               {sections.map((section) => <li key={section.id}><a href={`#${section.id}`}>{section.title}</a></li>)}
             </ol>
           </aside>
 
-          <div className="pub-doc">
+          <div className="pub-doc stagger-on-view">
             {sections.map(({ id, title, icon: Icon, blocks, note }) => (
               <section key={id} id={id} className="app-panel">
                 <div className="app-panel-head">
@@ -253,16 +234,7 @@ export default function PrivacyPage() {
         </div>
       </section>
 
-      <footer className="site-footer">
-        <div className="site-container">
-          <div className="site-footer-main">
-            <div className="site-footer-brand"><Link href="/" className="site-brand"><BrandMark className="site-brand-mark" /><span>فاحص<span className="site-brand-period">.</span></span></Link><p>نفحص سيارتك في الشرقية، حتى لو كنت بمدينة ثانية.</p></div>
-            <div className="site-footer-links"><Link href="/terms">الشروط والأحكام</Link><Link href="/privacy">الخصوصية</Link><Link href="/help">مركز المساعدة</Link><Link href="/become-inspector">كن فاحصًا</Link></div>
-            <Link href="/requests/new" className="site-footer-cta">ابدأ طلب فحص <ArrowLeft size={15} /></Link>
-          </div>
-          <div className="site-footer-bottom"><span>© 2026 فاحص. جميع الحقوق محفوظة.</span><span>خدمة فحص سيارات المنطقة الشرقية.</span></div>
-        </div>
-      </footer>
+      <SiteFooter />
     </main>
   )
 }

@@ -398,7 +398,8 @@ function Choice({
             <Pressable
               key={option.value}
               accessibilityRole="radio"
-              accessibilityState={{ selected: active }}
+              accessibilityState={{ checked: active }}
+              aria-checked={active}
               onPress={() => onChange(option.value)}
               style={[
                 styles.choice,

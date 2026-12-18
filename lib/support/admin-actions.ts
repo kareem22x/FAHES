@@ -2,7 +2,9 @@
 
 import { revalidatePath } from 'next/cache'
 import { requireAdminAction, actionError, auditAdminAction } from '@/lib/admin/rbac'
+import { createNotification } from '@/lib/notifications/store'
 import { getSupabaseAdmin } from '@/lib/supabase/server'
+import { getUserById } from '@/lib/user-store'
 import {
   TICKET_PRIORITIES,
   TICKET_STATUSES,
@@ -10,9 +12,11 @@ import {
   assignTicket,
   claimTicket,
   escalateTicket,
+  getTicket,
   listCannedResponses,
   markFirstResponse,
   recordEvent,
+  unassignTicket,
   updateTicketPriority,
   updateTicketStatus,
   type EscalationTarget,
@@ -123,6 +127,17 @@ export async function claimTicketAction(
   }
 }
 
+/**
+ * Transfers a ticket to another staff member — or back to the unassigned pool
+ * when `adminId` is empty.
+ *
+ * This is the "تحويل إلى موظف آخر" control in the ticket workspace. It existed
+ * only as a server action with no UI, so in practice a ticket could be claimed
+ * but never handed to a colleague. Three guards keep the hand-off honest:
+ * the target must be an existing admin account, the transfer is recorded in the
+ * audit log, and the new assignee receives an in-app notification pointing at
+ * the ticket.
+ */
 export async function assignTicketAction(
   _prev: SupportActionState,
   formData: FormData,
@@ -131,15 +146,52 @@ export async function assignTicketAction(
     const { session } = await requireAdminAction('support:assign')
     const ticketId = ticketIdFrom(formData)
     const adminId = String(formData.get('adminId') ?? '')
-    if (!ticketId || !adminId) return { ok: false, message: 'بيانات غير صالحة' }
+    if (!ticketId) return { ok: false, message: 'بيانات غير صالحة' }
+
+    const ticket = await getTicket(ticketId)
+    if (!ticket) return { ok: false, message: 'التذكرة غير موجودة' }
+
+    // Empty target = hand the ticket back to the unassigned pool.
+    if (!adminId) {
+      if (ticket.assignedTo === null) return { ok: false, message: 'التذكرة غير مسندة أصلًا' }
+      await unassignTicket(ticketId, session.sub)
+      await auditAdminAction(session, 'support.ticket_unassigned', 'support_ticket', ticketId, {
+        previousAssignee: ticket.assignedTo,
+      })
+      revalidatePath('/admin/support')
+      revalidatePath(`/admin/support/${ticketId}`)
+      return { ok: true, message: 'أُعيدت التذكرة إلى قائمة غير المسندة' }
+    }
+
+    if (ticket.assignedTo === adminId) {
+      return { ok: false, message: 'التذكرة مسندة إلى هذا الموظف بالفعل' }
+    }
+
+    const target = await getUserById(adminId)
+    if (!target || target.role !== 'admin') {
+      return { ok: false, message: 'الموظف المحدد غير موجود أو ليس من فريق الإدارة' }
+    }
 
     const ok = await assignTicket(ticketId, session.sub, adminId)
     if (!ok) return { ok: false, message: 'التذكرة غير موجودة' }
 
     await auditAdminAction(session, 'support.ticket_assigned', 'support_ticket', ticketId, { adminId })
+
+    if (adminId !== session.sub) {
+      await createNotification({
+        userId: adminId,
+        kind: 'support',
+        severity: ticket.priority === 'critical' || ticket.priority === 'high' ? 'warning' : 'info',
+        title: 'حُوّلت إليك تذكرة دعم فني',
+        body: `${ticket.ticketNumber} — ${ticket.subject}`,
+        href: `/admin/support/${ticketId}`,
+        metadata: { ticketId, transferredBy: session.sub },
+      })
+    }
+
     revalidatePath('/admin/support')
     revalidatePath(`/admin/support/${ticketId}`)
-    return { ok: true, message: 'تم إسناد التذكرة' }
+    return { ok: true, message: `تم تحويل التذكرة إلى ${target.name}` }
   } catch (error) {
     return toState(actionError(error))
   }

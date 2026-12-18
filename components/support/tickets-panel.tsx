@@ -28,6 +28,8 @@ import {
 } from '@/lib/support/labels'
 import { formatArabicDate, formatArabicNumber } from '@/lib/inspection-status'
 import type { SupportTicket, TicketCategory, TicketStatus } from '@/lib/support/store'
+// Relative until this file is committed: the build refuses `@/` imports git does not track.
+import { normalizeSearch } from '../ui/filter-list'
 
 /**
  * The requester's support panel: their ticket list, a creation dialog, and a
@@ -57,6 +59,20 @@ const FAQS: Faq[] = [
   { q: 'كيف أوثّق رقم جوالي؟', a: 'يُرسل رمز مكوّن من ٦ أرقام إلى جوالك عند تسجيل الدخول. أدخله في شاشة التوثيق لفتح حسابك.' },
   { q: 'التقرير لم يصلني', a: 'تظهر التقارير المكتملة في «تقاريري» مباشرة بعد إرسال الفاحص لها. تأكد من اكتمال الفحص أولًا.' },
 ]
+
+/** The usual reasons to write. `answer` is shown first, because it may be all they need. */
+const TOPICS: { label: string; category: TicketCategory; answer?: string; needsRequest?: boolean }[] = [
+  { label: 'أبي أعدل الموعد أو العنوان', category: 'inspection_issue', needsRequest: true, answer: 'اكتب الموعد أو العنوان الجديد في الوصف، وفريق الدعم يتابعه معك.' },
+  { label: 'أبي ألغي الطلب', category: 'inspection_issue', needsRequest: true, answer: 'اكتب سبب الإلغاء، وإذا اخترت فاحص أو دفعت اذكر ذلك.' },
+  { label: 'ما وصلني أي عرض', category: 'inspection_issue', needsRequest: true, answer: 'العروض تجي من الفاحصين المتاحين في مدينة السيارة. تأكد إن الموعد ما فات.' },
+  { label: 'التقرير ما ظهر لي', category: 'inspection_issue', needsRequest: true, answer: 'التقرير يطلع في «تقاريري» بعد ما يرسله الفاحص. إذا حالة الطلب «اكتمل الفحص» وما لقيته، أرسل لنا.' },
+  { label: 'مشكلة في الدفع', category: 'payment', needsRequest: true, answer: 'إذا انخصم المبلغ والطلب ما تحدث، لا تدفع مرة ثانية. اكتب وقت العملية، ولا ترسل رقم بطاقتك.' },
+  { label: 'الموقع ما يشتغل صح', category: 'app_bug', answer: 'حدّث الصفحة أول. إذا رجعت المشكلة، أرفق صورة الشاشة واكتب وش كنت تسوي.' },
+  { label: 'ما أقدر أدخل حسابي', category: 'account_lock' },
+  { label: 'شيء ثاني', category: 'other' },
+]
+
+export type LinkableRequest = { id: string; label: string }
 
 type FilterKey = 'all' | TicketStatus
 
@@ -90,15 +106,26 @@ async function collectPosition(): Promise<{ latitude: number; longitude: number 
   })
 }
 
-export default function TicketsPanel({ tickets }: { tickets: SupportTicket[] }) {
+export default function TicketsPanel({
+  tickets,
+  requests = [],
+  initialRequestId = '',
+}: {
+  tickets: SupportTicket[]
+  requests?: LinkableRequest[]
+  initialRequestId?: string
+}) {
   const router = useRouter()
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(initialRequestId !== '')
   const [faqOpen, setFaqOpen] = useState(false)
   const [faqQuery, setFaqQuery] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
   const [filter, setFilter] = useState<FilterKey>('all')
 
+  const [query, setQuery] = useState('')
+  const [topic, setTopic] = useState<typeof TOPICS[number] | null>(null)
+  const [requestId, setRequestId] = useState(initialRequestId)
   const [subject, setSubject] = useState('')
   const [category, setCategory] = useState<TicketCategory>('inspection_issue')
   const [description, setDescription] = useState('')
@@ -123,15 +150,30 @@ export default function TicketsPanel({ tickets }: { tickets: SupportTicket[] }) 
     } satisfies Record<FilterKey, number>
   }, [tickets])
 
-  const visible = useMemo(
-    () => (filter === 'all' ? tickets : tickets.filter((ticket) => ticket.status === filter)),
-    [filter, tickets],
-  )
+  const requestLabels = useMemo(() => new Map(requests.map((request) => [request.id, request.label])), [requests])
+  const visible = useMemo(() => {
+    const words = normalizeSearch(query).split(' ').filter(Boolean)
+    return tickets.filter((ticket) => {
+      if (filter !== 'all' && ticket.status !== filter) return false
+      const text = normalizeSearch(`${ticket.ticketNumber} ${ticket.subject} ${ticket.body} ${ticket.inspectionId ?? ''} ${requestLabels.get(ticket.inspectionId ?? '') ?? ''}`)
+      return words.every((word) => text.includes(word))
+    })
+  }, [filter, query, requestLabels, tickets])
+
+  function chooseTopic(next: typeof TOPICS[number]) {
+    // Replaces the title only while it is still empty or came from another topic.
+    if (!subject.trim() || subject === topic?.label) setSubject(next.category === 'other' ? '' : next.label)
+    setCategory(next.category)
+    setTopic(next)
+    setError('')
+  }
 
   const activeCount = counts.open + counts.in_progress
   const closedCount = counts.resolved + counts.closed
 
   const reset = useCallback(() => {
+    setTopic(null)
+    setRequestId('')
     setSubject('')
     setCategory('inspection_issue')
     setDescription('')
@@ -156,6 +198,7 @@ export default function TicketsPanel({ tickets }: { tickets: SupportTicket[] }) 
           subject,
           category,
           body: description,
+          inspectionId: requestId || null,
           deviceInfo: collectDeviceInfo(),
           latitude: position?.latitude ?? null,
           longitude: position?.longitude ?? null,
@@ -218,7 +261,7 @@ export default function TicketsPanel({ tickets }: { tickets: SupportTicket[] }) 
       setError('تعذر الاتصال بالخادم. حاول مجددًا.')
       setSubmitting(false)
     }
-  }, [category, description, file, reset, router, subject])
+  }, [category, description, file, requestId, reset, router, subject])
 
   return (
     <div className="app-page">
@@ -280,7 +323,16 @@ export default function TicketsPanel({ tickets }: { tickets: SupportTicket[] }) 
         ))}
       </nav>
 
-      {visible.length === 0 ? (
+      {tickets.length > 3 && (
+        <label className="ui-filter-search">
+          <Search size={17} aria-hidden="true" />
+          <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="ابحث في تذاكرك" aria-label="ابحث في تذاكرك" />
+        </label>
+      )}
+
+      {visible.length === 0 && query.trim() ? (
+        <p role="status" className="ui-filter-empty">ما فيه تذكرة تطابق بحثك.</p>
+      ) : visible.length === 0 ? (
         <div className="app-empty is-panel">
           <span><LifeBuoy size={22} /></span>
           <strong>{filter === 'all' ? 'ما فتحت أي تذكرة بعد' : 'لا توجد تذاكر في هذه الحالة'}</strong>
@@ -305,7 +357,7 @@ export default function TicketsPanel({ tickets }: { tickets: SupportTicket[] }) 
                   <div className="app-vehicle-text">
                     <small>{ticket.ticketNumber}</small>
                     <h3>{ticket.subject}</h3>
-                    <p><Tag size={14} />{categoryLabels[ticket.category]}</p>
+                    <p><Tag size={14} />{categoryLabels[ticket.category]}{ticket.inspectionId && <> · {requestLabels.get(ticket.inspectionId) ?? `الطلب ${ticket.inspectionId}`}</>}</p>
                   </div>
                 </div>
                 <span className={`app-status ${ticketStatusClass[ticket.status]}`}>
@@ -338,6 +390,26 @@ export default function TicketsPanel({ tickets }: { tickets: SupportTicket[] }) 
             </header>
 
             <div className="app-modal-body">
+              <fieldset className="sup-topics">
+                <legend>وش المشكلة؟</legend>
+                <div>
+                  {TOPICS.map((item) => (
+                    <button key={item.label} type="button" aria-pressed={topic?.label === item.label} onClick={() => chooseTopic(item)}>{item.label}</button>
+                  ))}
+                </div>
+                {topic?.answer && <p role="status">{topic.answer}</p>}
+              </fieldset>
+
+              {requests.length > 0 && (
+                <label className="app-field">
+                  <span>عن أي طلب؟ {topic?.needsRequest ? '' : '(اختياري)'}</span>
+                  <select className="app-select" value={requestId} onChange={(event) => setRequestId(event.target.value)}>
+                    <option value="">مو عن طلب معيّن</option>
+                    {requests.map((request) => <option key={request.id} value={request.id}>{request.label} · {request.id}</option>)}
+                  </select>
+                </label>
+              )}
+
               <label className="app-field">
                 <span>عنوان المشكلة</span>
                 <input

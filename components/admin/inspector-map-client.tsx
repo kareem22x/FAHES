@@ -113,7 +113,7 @@ export function InspectorMapClient({ locations }: { locations: ReadonlyArray<Ins
           <button
             type="button"
             onClick={refit}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#e3eaf2] bg-white px-3 py-1.5 text-[11px] font-medium text-[#33465f] transition hover:bg-[#f4f8fd]"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#e2e1d7] bg-white px-3 py-1.5 text-[13px] font-medium text-[#5c6c71] transition hover:bg-[#f6efe3]"
           >
             <Crosshair size={13} />
             ملاءمة العرض
@@ -122,7 +122,7 @@ export function InspectorMapClient({ locations }: { locations: ReadonlyArray<Ins
             type="button"
             onClick={refreshNow}
             disabled={isPending}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#e3eaf2] bg-white px-3 py-1.5 text-[11px] font-medium text-[#33465f] transition hover:bg-[#f4f8fd] disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#e2e1d7] bg-white px-3 py-1.5 text-[13px] font-medium text-[#5c6c71] transition hover:bg-[#f6efe3] disabled:opacity-50"
           >
             <RefreshCw size={13} className={isPending ? 'animate-spin' : undefined} />
             تحديث
@@ -130,13 +130,13 @@ export function InspectorMapClient({ locations }: { locations: ReadonlyArray<Ins
         </div>
 
         <div className="flex items-center gap-3">
-          <span className="text-[11px] text-[#65768d]">
+          <span className="text-[13px] text-[#5c6c71]">
             {markers.length} على الخريطة
             {unplottable > 0 && <span className="text-amber-600"> · {unplottable} بدون إحداثيات</span>}
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] text-emerald-700 ring-1 ring-emerald-200">
+          <span className="inline-flex items-center gap-1.5 rounded bg-emerald-50 px-2.5 py-1 text-[13px] text-emerald-700 ring-1 ring-emerald-200">
             <StatusDot tone="good" pulse />
-            تحديث كل {REFRESH_MS / 1000} ثانية
+            {`تحديث كل ${REFRESH_MS / 1000} ثانية`}
           </span>
         </div>
       </div>
@@ -146,14 +146,14 @@ export function InspectorMapClient({ locations }: { locations: ReadonlyArray<Ins
         <GlassCard
           title="المواقع اللحظية"
           className="lg:col-span-3"
-          hint={selected ? <span className="text-[11px] text-[#65768d]">{selected.title}</span> : undefined}
+          hint={selected ? <span className="text-[13px] text-[#5c6c71]">{selected.title}</span> : undefined}
         >
           {markers.length === 0 ? (
             <EmptyState>
               <span className="flex flex-col items-center gap-2">
-                <MapPin size={20} className="text-[#94a3b8]" />
-                <span className="font-medium text-[#33465f]">لا مواقع مُبلَّغة بعد</span>
-                <span className="max-w-[34ch] text-[11px] leading-relaxed text-[#65768d]">
+                <MapPin size={20} className="text-[#5c6c71]" />
+                <span className="font-medium text-[#5c6c71]">لا مواقع مُبلَّغة بعد</span>
+                <span className="max-w-[34ch] text-[13px] leading-relaxed text-[#5c6c71]">
                   يظهر هنا موقع الفاحص لحظة إرساله من واجهة الميدان. الخريطة جاهزة وتعمل — تنتظر أول إشارة.
                 </span>
               </span>
@@ -169,14 +169,14 @@ export function InspectorMapClient({ locations }: { locations: ReadonlyArray<Ins
           )}
 
           {/* Legend */}
-          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-[#eef3f9] pt-3">
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-[#e2e1d7] pt-3">
             {LEGEND.map((entry) => (
-              <span key={entry.tone} className="inline-flex items-center gap-1.5 text-[10px] text-[#475d78]">
+              <span key={entry.tone} className="inline-flex items-center gap-1.5 text-[13px] text-[#5c6c71]">
                 <span className="fahes-legend-swatch" data-tone={entry.tone} />
                 {entry.label}
               </span>
             ))}
-            <span className="inline-flex items-center gap-1.5 text-[10px] text-[#475d78]">
+            <span className="inline-flex items-center gap-1.5 text-[13px] text-[#5c6c71]">
               <TriangleAlert size={11} className="text-rose-600" />
               موقع مزيف
             </span>
@@ -200,8 +200,8 @@ export function InspectorMapClient({ locations }: { locations: ReadonlyArray<Ins
                     onClick={() => setSelectedId(marker.id)}
                     className={`flex w-full items-center gap-3 rounded-lg border px-3 py-2.5 text-right transition ${
                       isSelected
-                        ? 'border-[#bfd7f5] bg-[#f2f7fe]'
-                        : 'border-[#e3eaf2] bg-slate-50/50 hover:bg-[#f7fafd]'
+                        ? 'border-[#cfcec3] bg-[#f6efe3]'
+                        : 'border-[#e2e1d7] bg-slate-50/50 hover:bg-[#f8f7f2]'
                     }`}
                   >
                     <StatusDot
@@ -209,19 +209,19 @@ export function InspectorMapClient({ locations }: { locations: ReadonlyArray<Ins
                       pulse={marker.pulse === true}
                     />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-xs font-medium text-[#102444]">{marker.title}</span>
-                      <span className="block text-[10px] text-[#65768d]">
+                      <span className="block truncate text-xs font-medium text-[#0c1c21]">{marker.title}</span>
+                      <span className="block text-[13px] text-[#5c6c71]">
                         {marker.subtitle || 'لا رقم'}
                         {age !== null && ` · ${formatArabicAgo(age)}`}
                       </span>
                     </span>
                     {marker.flagged && (
-                      <span className="rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-medium text-rose-700 ring-1 ring-rose-200">
+                      <span className="rounded bg-rose-50 px-2 py-0.5 text-[13px] font-medium text-rose-700 ring-1 ring-rose-200">
                         مزيف
                       </span>
                     )}
                     {!marker.flagged && stale && (
-                      <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-medium text-amber-700 ring-1 ring-amber-200">
+                      <span className="rounded bg-amber-50 px-2 py-0.5 text-[13px] font-medium text-amber-700 ring-1 ring-amber-200">
                         قديم
                       </span>
                     )}
@@ -237,16 +237,16 @@ export function InspectorMapClient({ locations }: { locations: ReadonlyArray<Ins
         <GlassPanel className="p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <p className="text-sm font-medium text-[#102444]">{selected.title}</p>
-              <p className="text-[11px] text-[#65768d]">{selected.subtitle || 'لا رقم مسجّل'}</p>
+              <p className="text-sm font-medium text-[#0c1c21]">{selected.title}</p>
+              <p className="text-[13px] text-[#5c6c71]">{selected.subtitle || 'لا رقم مسجّل'}</p>
             </div>
-            <span className="text-[10px] text-[#94a3b8]">اختر «ملاءمة العرض» للعودة إلى جميع الفاحصين</span>
+            <span className="text-[13px] text-[#5c6c71]">اختر «ملاءمة العرض» للعودة إلى جميع الفاحصين</span>
           </div>
           <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {selected.details?.slice(0, 4).map((detail) => (
               <div key={detail.label}>
-                <span className="block text-[10px] text-[#94a3b8]">{detail.label}</span>
-                <span className="text-[11px] font-medium text-[#33465f]">{detail.value}</span>
+                <span className="block text-[13px] text-[#5c6c71]">{detail.label}</span>
+                <span className="text-[13px] font-medium text-[#5c6c71]">{detail.value}</span>
               </div>
             ))}
           </div>

@@ -9,6 +9,7 @@ import {
   settlementMessage,
   type SettlementStatus,
 } from '@/lib/payments/payment-rules'
+import { paymentOutcomeMessage } from '@/lib/payments/payment-outcomes'
 import { getCustomerPaymentTarget, settlePaymentFromProvider } from '@/lib/payments/payment-store'
 
 /**
@@ -112,6 +113,18 @@ export async function POST(request: NextRequest) {
     paymentId,
     expectedInspectionId: inspectionId,
   })
+
+  // `ok` from the database means the result was *recorded*. A card declined at 3-D
+  // Secure is recorded as `failed` and also returns `ok`, so success is decided by
+  // the payment's own status.
+  if (outcome.status === 'ok' && outcome.paymentStatus !== 'paid') {
+    const result = outcome.paymentStatus === 'initiated' ? 'pending' : outcome.paymentStatus === 'failed' ? 'failed' : 'invalid'
+    const message = paymentOutcomeMessage(result)
+    return NextResponse.json(
+      { ok: false, reason: `payment_${outcome.paymentStatus ?? 'unknown'}`, outcome: result, message, error: message },
+      { status: result === 'pending' ? 202 : 402 },
+    )
+  }
 
   const payload = {
     ok: settlementIsSuccess(outcome.status),

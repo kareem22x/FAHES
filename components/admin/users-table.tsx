@@ -36,7 +36,7 @@ function UserRoleForm({
   const [state, formAction, pending] = useActionState(setUserRoleAction, null)
 
   if (!canEdit) {
-    return <span className="text-[10px] text-[#94a3b8]">{lockedReason ?? 'غير قابل للتعديل'}</span>
+    return <span className="text-[13px] text-[#5c6c71]">{lockedReason ?? 'غير قابل للتعديل'}</span>
   }
 
   return (
@@ -61,8 +61,8 @@ function UserRoleForm({
           </button>
         ))}
       </div>
-      {state && !state.ok && <span className="text-[10px] text-[#e11d48]">{state.message}</span>}
-      {state?.ok && <span className="text-[10px] text-[#15803d]">{state.message}</span>}
+      {state && !state.ok && <span className="text-[13px] text-[#a8372a]">{state.message}</span>}
+      {state?.ok && <span className="text-[13px] text-[#146b4a]">{state.message}</span>}
     </form>
   )
 }
@@ -90,7 +90,7 @@ export function UsersTable({
       exportValue: (row) => row.name,
       render: (row) => (
         <div className="flex min-w-0 flex-col">
-          <span className="flex items-center gap-1.5 truncate font-medium text-[#0f172a]">
+          <span className="flex items-center gap-1.5 truncate font-medium text-[#0c1c21]">
             {row.name}
             {ownerSet.has(row.id) && (
               <GlassBadge tone="warn">
@@ -98,7 +98,7 @@ export function UsersTable({
               </GlassBadge>
             )}
           </span>
-          <span dir="ltr" className="truncate text-right text-[10px] text-[#94a3b8]">
+          <span dir="ltr" className="truncate text-right text-[13px] text-[#5c6c71]">
             {row.id.slice(0, 8)}…
           </span>
         </div>
@@ -110,7 +110,7 @@ export function UsersTable({
       sortValue: (row) => row.phone ?? '',
       exportValue: (row) => row.phone ?? '',
       render: (row) => (
-        <span dir="ltr" className="text-[#475569]">
+        <span dir="ltr" className="text-[#5c6c71]">
           {maskPhone(row.phone)}
         </span>
       ),
@@ -121,7 +121,7 @@ export function UsersTable({
       sortValue: (row) => roleLabels[row.role] ?? row.role,
       exportValue: (row) => row.role,
       render: (row) => (
-        <span className={cn('inline-flex rounded-full px-2 py-0.5 text-[10px] font-medium', roleBadgeClasses[row.role])}>
+        <span className={cn('inline-flex rounded px-2 py-0.5 text-[13px] font-medium', roleBadgeClasses[row.role])}>
           {roleLabels[row.role] ?? row.role}
         </span>
       ),
@@ -131,7 +131,7 @@ export function UsersTable({
       header: 'حالة الفاحص',
       sortValue: (row) => inspectorStatusLabels[row.inspectorStatus] ?? row.inspectorStatus,
       exportValue: (row) => row.inspectorStatus,
-      render: (row) => <span className="text-[#475569]">{inspectorStatusLabels[row.inspectorStatus] ?? '—'}</span>,
+      render: (row) => <span className="text-[#5c6c71]">{inspectorStatusLabels[row.inspectorStatus] ?? '—'}</span>,
     },
     {
       key: 'inspections',
@@ -139,7 +139,7 @@ export function UsersTable({
       align: 'end',
       sortValue: (row) => row.inspectionCount,
       exportValue: (row) => row.inspectionCount,
-      render: (row) => <span className="text-[#334155]">{formatArabicNumber(row.inspectionCount)}</span>,
+      render: (row) => <span className="text-[#5c6c71]">{formatArabicNumber(row.inspectionCount)}</span>,
     },
     {
       key: 'lastLogin',
@@ -148,7 +148,7 @@ export function UsersTable({
       sortValue: (row) => row.lastLoginAt,
       exportValue: (row) => new Date(row.lastLoginAt).toISOString(),
       render: (row) => (
-        <time dir="ltr" className="text-[10px] text-[#94a3b8]">
+        <time dir="ltr" className="text-[13px] text-[#5c6c71]">
           {formatArabicDate(row.lastLoginAt)}
         </time>
       ),
@@ -180,7 +180,7 @@ export function UsersTable({
       render: (row) => (
         <Link
           href={`/admin/users/${row.id}`}
-          className="inline-flex items-center gap-1 text-[10px] text-[#2563eb] hover:text-[#1d4ed8]"
+          className="inline-flex items-center gap-1 text-[13px] text-[#8a5e2b] hover:text-[#8a5e2b]"
         >
           <ExternalLink className="size-3" /> عرض
         </Link>
@@ -203,7 +203,7 @@ export function UsersTable({
             {selectedIds.map((id) => (
               <input key={id} type="hidden" name="ids" value={id} />
             ))}
-            <span className="text-[11px] text-[#64748b]">تعيين الدور:</span>
+            <span className="text-[13px] text-[#5c6c71]">تعيين الدور:</span>
             {ROLE_OPTIONS.map((option) => (
               <button
                 key={option}
@@ -216,14 +216,14 @@ export function UsersTable({
                 {roleShort[option]}
               </button>
             ))}
-            <button type="button" onClick={clear} className="text-[10px] text-[#64748b] hover:text-[#0f172a]">
+            <button type="button" onClick={clear} className="text-[13px] text-[#5c6c71] hover:text-[#0c1c21]">
               مسح التحديد
             </button>
           </form>
         )}
       />
       {bulkState && (
-        <p className={cn('text-[11px]', bulkState.ok ? 'text-[#15803d]' : 'text-[#e11d48]')}>{bulkState.message}</p>
+        <p className={cn('text-[13px]', bulkState.ok ? 'text-[#146b4a]' : 'text-[#a8372a]')}>{bulkState.message}</p>
       )}
       <p className="admin-footnote">
         قواعد الحماية: لا يمكنك تغيير دور حسابك، وحسابات المالك محميّة، ومنح أو سحب صلاحية «مدير» للمالك فقط،

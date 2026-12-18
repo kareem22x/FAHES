@@ -18,7 +18,7 @@
  * responses are authenticated and must never be replayed from disk.
  */
 
-const VERSION = 'v1'
+const VERSION = 'v2'
 const STATIC_CACHE = `fahes-static-${VERSION}`
 
 const OFFLINE_URL = '/offline'

@@ -48,7 +48,7 @@ export function LiveRefresh({ intervalMs = 30_000 }: { intervalMs?: number }) {
             : '',
         )}
       >
-        <span className={cn('size-1.5 rounded-full', live ? 'bg-[#10b981]' : 'bg-[#94a3b8]')} />
+        <span className={cn('size-1.5 rounded-full', live ? 'bg-[#146b4a]' : 'bg-[#cfcec3]')} />
         بث مباشر
       </button>
     </div>

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useClerk, useUser } from '@clerk/nextjs'
+import { useI18n } from '@/lib/i18n/client'
 import {
   BadgeCheck,
   CarFront,
@@ -120,6 +121,7 @@ function AccountAvatar({ imageUrl, name, className }: { imageUrl?: string; name:
 
 export function AccountMenu({ role = 'customer' }: { role?: AccountRole }) {
   const { isLoaded, isSignedIn, user } = useUser()
+  const { t } = useI18n()
   const [open, setOpen] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
@@ -163,13 +165,13 @@ export function AccountMenu({ role = 'customer' }: { role?: AccountRole }) {
   if (!isSignedIn) {
     return (
       <Link href="/login" className="site-login account-signin">
-        تسجيل الدخول
+        {t('تسجيل الدخول')}
       </Link>
     )
   }
 
-  const name = user.fullName?.trim() || user.firstName || 'حسابي'
-  const contact = user.primaryEmailAddress?.emailAddress || user.primaryPhoneNumber?.phoneNumber || 'حساب فاحص'
+  const name = user.fullName?.trim() || user.firstName || t('حسابي')
+  const contact = user.primaryEmailAddress?.emailAddress || user.primaryPhoneNumber?.phoneNumber || t('حساب فاحص')
   const links = linksForRole(role)
 
   return (
@@ -192,14 +194,14 @@ export function AccountMenu({ role = 'customer' }: { role?: AccountRole }) {
       >
         <span className="account-trigger-text">
           <strong>{name}</strong>
-          <small>{role === 'inspector' ? 'فاحص معتمد' : role === 'admin' ? 'مشرف' : 'حساب عميل'}</small>
+          <small>{role === 'inspector' ? t('فاحص معتمد') : role === 'admin' ? t('مشرف') : t('حساب عميل')}</small>
         </span>
         <AccountAvatar imageUrl={user.imageUrl} name={name} className="account-avatar" />
         <ChevronDown className="account-chevron" size={15} aria-hidden="true" />
       </button>
 
       {open && (
-        <div className="account-dropdown" id={menuId} role="menu" ref={menuRef} aria-label="قائمة الحساب">
+        <div className="account-dropdown" id={menuId} role="menu" ref={menuRef} aria-label={t('قائمة الحساب')}>
           <div className="account-dropdown-head">
             <AccountAvatar imageUrl={user.imageUrl} name={name} className="account-avatar account-avatar-lg" />
             <div>
@@ -213,8 +215,8 @@ export function AccountMenu({ role = 'customer' }: { role?: AccountRole }) {
               <Link key={href} href={href} role="menuitem" onClick={() => close()}>
                 <span className="account-link-icon"><Icon size={17} /></span>
                 <span className="account-link-text">
-                  <strong>{label}</strong>
-                  <small>{hint}</small>
+                  <strong>{t(label)}</strong>
+                  <small>{t(hint)}</small>
                 </span>
               </Link>
             ))}
@@ -223,11 +225,11 @@ export function AccountMenu({ role = 'customer' }: { role?: AccountRole }) {
           <div className="account-dropdown-foot">
             <Link href={profileHrefForRole(role)} role="menuitem" onClick={() => close()}>
               <span className="account-link-icon"><UserRound size={16} /></span>
-              <span className="account-link-text"><strong>ملفي الشخصي</strong><small>البيانات والأمان</small></span>
+              <span className="account-link-text"><strong>{t('ملفي الشخصي')}</strong><small>{t('البيانات والأمان')}</small></span>
             </Link>
             <button type="button" role="menuitem" onClick={logout} disabled={signingOut}>
               <span className="account-link-icon account-link-icon-danger"><LogOut size={16} /></span>
-              <span className="account-link-text"><strong>{signingOut ? 'جارٍ الخروج…' : 'تسجيل الخروج'}</strong><small>إنهاء الجلسة على هذا الجهاز</small></span>
+              <span className="account-link-text"><strong>{signingOut ? t('جارٍ الخروج…') : t('تسجيل الخروج')}</strong><small>{t('إنهاء الجلسة على هذا الجهاز')}</small></span>
             </button>
           </div>
         </div>
@@ -239,27 +241,28 @@ export function AccountMenu({ role = 'customer' }: { role?: AccountRole }) {
 /** Expanded variant used inside the mobile menu panel, where a dropdown would clip. */
 export function AccountMenuInline({ role = 'customer' }: { role?: AccountRole }) {
   const { isLoaded, isSignedIn, user } = useUser()
+  const { t } = useI18n()
   const endSession = useEndSession()
 
   if (!isLoaded) return null
 
   if (!isSignedIn || !user) {
-    return <Link href="/login" className="site-mobile-account">تسجيل الدخول إلى حسابك</Link>
+    return <Link href="/login" className="site-mobile-account">{t('تسجيل الدخول إلى حسابك')}</Link>
   }
 
-  const name = user.fullName?.trim() || user.firstName || 'حسابي'
+  const name = user.fullName?.trim() || user.firstName || t('حسابي')
 
   return (
     <div className="site-mobile-account-card">
       <div className="site-mobile-account-head">
         <AccountAvatar imageUrl={user.imageUrl} name={name} className="account-avatar" />
-        <div><strong>{name}</strong><small>{role === 'inspector' ? 'فاحص معتمد' : 'حساب عميل'}</small></div>
+        <div><strong>{name}</strong><small>{role === 'inspector' ? t('فاحص معتمد') : t('حساب عميل')}</small></div>
       </div>
       {linksForRole(role).map(({ href, label, icon: Icon }) => (
-        <Link key={href} href={href}><Icon size={16} />{label}</Link>
+        <Link key={href} href={href}><Icon size={16} />{t(label)}</Link>
       ))}
-      <Link href={profileHrefForRole(role)}><UserRound size={16} />ملفي الشخصي</Link>
-      <button type="button" onClick={() => void endSession()}><LogOut size={16} />تسجيل الخروج</button>
+      <Link href={profileHrefForRole(role)}><UserRound size={16} />{t('ملفي الشخصي')}</Link>
+      <button type="button" onClick={() => void endSession()}><LogOut size={16} />{t('تسجيل الخروج')}</button>
     </div>
   )
 }

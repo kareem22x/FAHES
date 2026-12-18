@@ -50,15 +50,15 @@ export function VerifyIdentityForm({
   return (
     <div className="space-y-8">
       {/* Step 1: Phone */}
-      <div className="rounded-2xl border border-[#0b1f46]/10 p-5">
+      <div className="rounded-xl border border-[#cfcec3] p-5">
         <div className="flex items-center gap-3">
-          <span className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold ${phoneVerified ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'}`}>
+          <span className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold ${phoneVerified ? 'bg-green-100 text-green-700' : 'bg-[#f6efe3] text-[#8a5e2b]'}`}>
             {phoneVerified ? '\u2713' : '1'}
           </span>
-          <h2 className="text-base font-bold text-[#0b1f46]">توثيق رقم الجوال</h2>
+          <h2 className="text-base font-bold text-[#0c1c21]">توثيق رقم الجوال</h2>
         </div>
         {phoneVerified ? (
-          <p className="mt-3 text-sm text-green-600 font-medium">تم توثيق رقم الجوال بنجاح.</p>
+          <p className="mt-3 text-sm text-green-700 font-medium">تم توثيق رقم الجوال بنجاح.</p>
         ) : (
           <div className="mt-4">
             <AccountPhoneForm currentPhone={currentPhone} />
@@ -67,17 +67,17 @@ export function VerifyIdentityForm({
       </div>
 
       {/* Step 2: National ID */}
-      <div className={`rounded-2xl border p-5 ${phoneVerified ? 'border-[#0b1f46]/10' : 'border-[#0b1f46]/5 opacity-50'}`}>
+      <div className={`rounded-xl border p-5 ${phoneVerified ? 'border-[#cfcec3]' : 'border-[#e2e1d7] opacity-50'}`}>
         <div className="flex items-center gap-3">
-          <span className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold ${idSubmitted ? 'bg-green-100 text-green-700' : phoneVerified ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-400'}`}>
+          <span className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold ${idSubmitted ? 'bg-green-100 text-green-700' : phoneVerified ? 'bg-[#f6efe3] text-[#8a5e2b]' : 'bg-gray-100 text-gray-400'}`}>
             {idSubmitted ? '\u2713' : '2'}
           </span>
-          <h2 className="text-base font-bold text-[#0b1f46]">رقم الهوية الوطنية</h2>
+          <h2 className="text-base font-bold text-[#0c1c21]">رقم الهوية الوطنية</h2>
         </div>
         {phoneVerified && !idSubmitted && (
           <form onSubmit={handleSubmitNationalId} className="mt-4 space-y-4">
             <div>
-              <label htmlFor="nationalId" className="block text-sm font-medium text-[#607087] mb-2">
+              <label htmlFor="nationalId" className="block text-sm font-medium text-[#5c6c71] mb-2">
                 أدخل رقم هويتك (10 أرقام)
               </label>
               <input
@@ -89,34 +89,34 @@ export function VerifyIdentityForm({
                 value={nationalId}
                 onChange={(e) => setNationalId(e.target.value.replace(/\D/g, ''))}
                 placeholder="1XXXXXXXXX"
-                className="w-full rounded-xl border border-[#0b1f46]/15 px-4 py-3 text-center text-lg tracking-[0.3em] font-mono outline-none focus:border-[#0b1f46]/40"
+                className="w-full rounded border border-[#cfcec3] px-4 py-3 text-center text-lg tracking-[0.3em] font-mono outline-none focus:border-[#a8763a]"
               />
-              <p className="mt-2 text-xs text-[#607087]">
+              <p className="mt-2 text-xs text-[#5c6c71]">
                 يبدأ بـ 1 للسعوديين أو 2 للمقيمين. 10 أرقام بالضبط.
               </p>
             </div>
-            {error && <p className="text-sm text-red-500">{error}</p>}
+            {error && <p className="text-sm text-red-700">{error}</p>}
             <button
               type="submit"
               disabled={isPending || nationalId.length !== 10}
-              className="w-full rounded-full bg-[#0b1f46] px-5 py-3 text-sm font-bold text-white disabled:opacity-50"
+              className="w-full rounded bg-[#0c1c21] px-5 py-3 text-sm font-bold text-white disabled:opacity-50"
             >
               حفظ وتوثيق
             </button>
           </form>
         )}
         {idSubmitted && (
-          <p className="mt-3 text-sm text-green-600 font-medium">تم إدخال رقم الهوية بنجاح.</p>
+          <p className="mt-3 text-sm text-green-700 font-medium">تم إدخال رقم الهوية بنجاح.</p>
         )}
       </div>
 
       {/* Completion */}
       {currentStep === 'done' && (
-        <div className="rounded-2xl bg-green-50 border border-green-200 p-5 text-center">
+        <div className="rounded-xl bg-green-50 border border-green-200 p-5 text-center">
           <p className="text-sm font-bold text-green-700">تم توثيق حسابك بنجاح!</p>
           <button
             onClick={() => router.push('/account')}
-            className="mt-3 rounded-full bg-green-600 px-5 py-3 text-sm font-bold text-white"
+            className="mt-3 rounded bg-[#0c1c21] px-5 py-3 text-sm font-bold text-white"
           >
             المتابعة إلى حسابي
           </button>

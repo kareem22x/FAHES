@@ -1,10 +1,11 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { after, NextRequest, NextResponse } from 'next/server'
 import { getSession } from '@/lib/auth'
 import { resolveInspectorSession, isInspectorSession } from '@/lib/field/access'
 import { enforceApiRateLimit } from '@/lib/api-rate-limit'
 import { assertSameOrigin } from '@/lib/origin'
 import { inspectionResultOptions, expectedChecklistKeys } from '@/lib/inspection-report'
 import { getInspectionReport, saveInspectionReport } from '@/lib/inspection-report-store'
+import { prepareReportPdfAtSubmit } from '@/lib/report-pdf/service'
 
 export async function GET(
   _request: NextRequest,
@@ -88,7 +89,16 @@ export async function POST(
       notes: body.notes,
       submit: body.submit,
     })
-    if (status === 'ok') return NextResponse.json({ success: true, submitted: body.submit })
+    if (status === 'ok') {
+      // Sending the report also produces the complete PDF document, ready for
+      // the customer as soon as the report is visible. Runs after the response.
+      if (body.submit) {
+        after(async () => {
+          await prepareReportPdfAtSubmit(id, session.sub)
+        })
+      }
+      return NextResponse.json({ success: true, submitted: body.submit })
+    }
     if (status === 'incomplete_report') {
       return NextResponse.json({ error: 'أكمل جميع بنود الفحص قبل إرسال التقرير' }, { status: 400 })
     }

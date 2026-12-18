@@ -317,7 +317,7 @@ export type FieldPreferences = {
 }
 
 export const defaultFieldPreferences: FieldPreferences = {
-  darkMode: true,
+  darkMode: false,
   batterySaver: false,
   audioAlerts: true,
   haptics: true,

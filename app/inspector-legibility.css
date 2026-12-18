@@ -121,7 +121,7 @@
   z-index: 0;
   width: 1px;
   height: auto;
-  background: #dce4ec;
+  background: #efeee5;
   content: '';
 }
 .inspector-schedule-content > div > strong { font-size: var(--inspector-text-body); line-height: 1.5; }
@@ -292,9 +292,9 @@
 
 .inspector-dashboard {
   /* Thumb: brand blue at rest, darker and more opaque while grabbed. */
-  --ins-scroll-thumb: rgb(37 99 235 / 26%);
-  --ins-scroll-thumb-hover: rgb(37 99 235 / 46%);
-  --ins-scroll-thumb-active: rgb(37 99 235 / 62%);
+  --ins-scroll-thumb: rgb(12 28 33 / 28%);
+  --ins-scroll-thumb-hover: rgb(168 118 58 / 78%);
+  --ins-scroll-thumb-active: rgb(138 94 43 / 90%);
   --ins-scroll-track: transparent;
   /* The bar is drawn as a floating pill: a transparent border in the same
      colour as the track insets the thumb without needing a smaller width. */
@@ -383,7 +383,7 @@ body:has(.inspector-dashboard)::-webkit-scrollbar-thumb:active {
 
 /* Firefox has no pseudo-elements, so it keeps the resting colour — and that is
    the right trade: `scrollbar-color: transparent` would be unreachable. */
-.inspector-sidebar { scrollbar-color: rgb(37 99 235 / 18%) var(--ins-scroll-track); }
+.inspector-sidebar { scrollbar-color: rgb(12 28 33 / 18%) var(--ins-scroll-track); }
 .inspector-sidebar:hover { scrollbar-color: var(--ins-scroll-thumb) var(--ins-scroll-track); }
 
 /* ── Dark field surface ────────────────────────────────────────────────────

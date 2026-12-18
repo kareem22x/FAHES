@@ -7,6 +7,7 @@ import { Price } from '@/components/ui/saudi-riyal'
 import { requireRoles } from '@/lib/auth'
 import { getInspectorInspection } from '@/lib/inspection-store'
 import { getUserById } from '@/lib/user-store'
+import { splitBookingNotes } from '@/types/booking'
 
 export default async function InspectorInspectionPage({
   params,
@@ -23,12 +24,13 @@ export default async function InspectorInspectionPage({
   )
   if (!inspection) notFound()
 
+  const { listingUrl, text: customerNotes } = splitBookingNotes(inspection.notes)
   const isAssigned = inspection.assignedInspectorId === session.sub
   const dateFormat = new Intl.DateTimeFormat('ar-SA', { dateStyle: 'full', timeStyle: 'short' })
   const mapSearchUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${inspection.city} ${inspection.district} ${inspection.address}`)}`
 
   return (
-    <main dir="rtl" className="inspector-dashboard inspector-inspection-page">
+    <main className="inspector-dashboard inspector-inspection-page">
       <div className="inspector-detail-shell">
         <header className="inspector-detail-header">
           <Link href="/inspector/dashboard" className="inspector-back-link"><ArrowRight size={17} />العودة للوحة العمل</Link>
@@ -52,8 +54,8 @@ export default async function InspectorInspectionPage({
                   <small>بيانات المركبة</small>
                   <h2>{inspection.vehicle.make} {inspection.vehicle.model} {inspection.vehicle.year}</h2>
                   <div className="inspector-detail-tags">
-                    {inspection.vehicle.color && <span>اللون: {inspection.vehicle.color}</span>}
-                    {inspection.vehicle.mileage !== null && <span>الممشى: {new Intl.NumberFormat('ar-SA').format(inspection.vehicle.mileage)} كم</span>}
+                    <span>اللون: {inspection.vehicle.color || 'غير مذكور'}</span>
+                    <span>الممشى: {inspection.vehicle.mileage !== null ? `${new Intl.NumberFormat('ar-SA').format(inspection.vehicle.mileage)} كم` : 'غير مذكور'}</span>
                   </div>
                 </div>
               </section>
@@ -71,7 +73,12 @@ export default async function InspectorInspectionPage({
                 </div>
               </section>
 
-              {inspection.notes && <section className="inspector-detail-card"><h2>ملاحظات العميل</h2><p className="inspector-detail-notes">{inspection.notes}</p></section>}
+              <section className="inspector-detail-card">
+                <h2>رابط الإعلان</h2>
+                {/* Plain text on purpose: the customer typed this address and nobody has checked it. */}
+                <p className="inspector-detail-notes">{listingUrl ? <bdi dir="ltr">{listingUrl}</bdi> : 'غير مذكور'}</p>
+              </section>
+              <section className="inspector-detail-card"><h2>ملاحظات العميل</h2><p className="inspector-detail-notes">{customerNotes || 'غير مذكور'}</p></section>
 
               {isAssigned ? (
                 <InspectorWorkflow

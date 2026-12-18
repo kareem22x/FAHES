@@ -7,7 +7,17 @@ import { createInspection, listOpenInspectionsForInspector } from '@/lib/inspect
 import { isValidInspectionConsent } from '@/lib/inspection-booking'
 import { assertSameOrigin } from '@/lib/origin'
 import { getUserById, isApprovedInspector } from '@/lib/user-store'
-import { inspectionTermsVersion } from '@/types/booking'
+import { getKillSwitch } from '@/lib/system-settings'
+import {
+  bookingLimits,
+  hasValidListingLine,
+  inspectionTermsVersion,
+  isOptionalMileage,
+  isOptionalText,
+  isOptionalVin,
+  isRequiredText,
+  isVehicleYear,
+} from '@/types/booking'
 
 const allowedServices = ['فحص شامل', 'فحص ميكانيكي', 'فحص هيكل وبوية', 'فحص كمبيوتر']
 
@@ -63,22 +73,23 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'بيانات السيارة غير مكتملة' }, { status: 400 })
   }
   const car = vehicle as Record<string, unknown>
-  // Every field on an inspection request is mandatory — mirror the client rules
-  // so a hand-rolled request cannot slip through with a missing VIN or plate.
   const requiredStrings = [
     car.make,
     car.model,
-    car.vin,
-    car.color,
-    car.plateNumber,
     payload.city,
     payload.district,
     payload.address,
     payload.scheduledAt,
-    payload.notes,
   ]
   if (requiredStrings.some((value) => typeof value !== 'string' || !value.trim())) {
     return NextResponse.json({ error: 'أكمل بيانات السيارة وموقعها وموعد الفحص' }, { status: 400 })
+  }
+  const killSwitch = await getKillSwitch()
+  if (killSwitch.globalDisabled) {
+    return NextResponse.json({ error: 'الحجز متوقف مؤقتًا من إدارة المنصة. حاول لاحقًا.' }, { status: 503 })
+  }
+  if (typeof payload.city === 'string' && killSwitch.disabledCities.includes(payload.city)) {
+    return NextResponse.json({ error: 'الحجز غير متاح حاليًا في هذه المدينة. اختر مدينة أخرى أو حاول لاحقًا.' }, { status: 400 })
   }
   if (typeof payload.city === 'string' && !isOperationalCity(payload.city)) {
     return NextResponse.json({ error: 'التغطية متاحة حاليًا في مدن المنطقة الشرقية فقط' }, { status: 400 })
@@ -86,26 +97,30 @@ export async function POST(request: NextRequest) {
   if (!isValidInspectionConsent(payload.termsAccepted, payload.termsVersion)) {
     return NextResponse.json({ error: 'وافق على التعهد الحالي قبل نشر طلب الفحص' }, { status: 400 })
   }
+  if (typeof payload.notes === 'string' && !hasValidListingLine(payload.notes)) {
+    return NextResponse.json({ error: 'رابط الإعلان غير صحيح. انسخه كامل ويبدأ بـ https://' }, { status: 400 })
+  }
+  // Mileage, colour, VIN, plate and notes may be empty, but the keys must be there
+  // and anything filled in follows the same rules as the form.
   if (
-    typeof car.make !== 'string' || car.make.trim().length > 60 ||
-    typeof car.model !== 'string' || car.model.trim().length > 60 ||
-    typeof car.year !== 'number' || !Number.isInteger(car.year) ||
-    car.year < 1950 || car.year > new Date().getFullYear() + 1 ||
-    typeof car.vin !== 'string' || car.vin.trim().length < 5 || car.vin.trim().length > 40 ||
-    typeof car.color !== 'string' || car.color.trim().length > 40 ||
-    typeof car.plateNumber !== 'string' || car.plateNumber.trim().length > 20 ||
-    typeof car.mileage !== 'number' || !Number.isInteger(car.mileage) ||
-    car.mileage <= 0 || car.mileage > 2_000_000 ||
+    !isRequiredText(car.make, bookingLimits.make) ||
+    !isRequiredText(car.model, bookingLimits.model) ||
+    !isVehicleYear(car.year) ||
+    !isOptionalVin(car.vin) ||
+    !isOptionalText(car.color, bookingLimits.color) ||
+    // Any text up to the limit, as before: other clients may format a plate differently.
+    !isOptionalText(car.plateNumber, bookingLimits.plate) ||
+    !isOptionalMileage(car.mileage) ||
     typeof payload.city !== 'string' ||
-    typeof payload.district !== 'string' || payload.district.trim().length > 80 ||
-    typeof payload.address !== 'string' || payload.address.trim().length > 240 ||
+    !isRequiredText(payload.district, bookingLimits.district) ||
+    !isRequiredText(payload.address, bookingLimits.address) ||
     typeof payload.scheduledAt !== 'string' || Number.isNaN(Date.parse(payload.scheduledAt)) ||
     Date.parse(payload.scheduledAt) < Date.now() - 60_000 ||
     !Array.isArray(payload.services) || payload.services.length === 0 ||
     payload.services.length > allowedServices.length ||
     !payload.services.every((item): item is string => typeof item === 'string' && allowedServices.includes(item)) ||
     new Set(payload.services).size !== payload.services.length ||
-    typeof payload.notes !== 'string' || payload.notes.trim().length > 1000
+    !isOptionalText(payload.notes, bookingLimits.notes)
   ) {
     return NextResponse.json({ error: 'تحقق من بيانات السيارة وموقعها وموعدها ونوع الفحص' }, { status: 400 })
   }
@@ -120,17 +135,17 @@ export async function POST(request: NextRequest) {
         make: car.make.trim(),
         model: car.model.trim(),
         year: car.year,
-        mileage: typeof car.mileage === 'number' ? car.mileage : null,
-        color: typeof car.color === 'string' ? car.color.trim().slice(0, 40) : '',
-        vin: typeof car.vin === 'string' ? car.vin.trim().slice(0, 40) : '',
-        plateNumber: typeof car.plateNumber === 'string' ? car.plateNumber.trim().slice(0, 20) : '',
+        mileage: car.mileage,
+        color: car.color.trim(),
+        vin: car.vin.trim(),
+        plateNumber: car.plateNumber.trim(),
       },
       city: payload.city,
       district: payload.district.trim(),
       address: payload.address.trim(),
       services: payload.services,
       scheduledAt: payload.scheduledAt,
-      notes: typeof payload.notes === 'string' ? payload.notes.trim() : '',
+      notes: payload.notes.trim(),
       termsVersion: inspectionTermsVersion,
     })
     return NextResponse.json({ success: true, inspectionId: inspection.id }, { status: 201 })

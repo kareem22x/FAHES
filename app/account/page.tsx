@@ -7,8 +7,8 @@ export const metadata = { title: 'حسابي' }
 
 export default function AccountPage() {
   return (
-    <main className="account-shell" dir="rtl">
-      <SiteHeader navigation={[]} compact ctaLabel="اطلب فحصًا" />
+    <main className="account-shell">
+      <SiteHeader compact ctaLabel="اطلب فحصًا" />
       <div className="account-container">
         <section className="account-hero">
           <div>
@@ -24,7 +24,7 @@ export default function AccountPage() {
         <AccountProfile />
 
         <footer className="account-footer">
-          <Link href="/">فاحص<span>.</span></Link>
+          <Link href="/">فاحص</Link>
           <span>© 2026 فاحص. جميع الحقوق محفوظة.</span>
         </footer>
       </div>

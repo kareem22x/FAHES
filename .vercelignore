@@ -16,3 +16,24 @@ middleware.ts.backup
 
 # Environment files are configured in the Vercel project, never uploaded from disk.
 .env*
+
+# Local data, keys, notes and other projects. `vercel deploy` reads this file
+# instead of .gitignore, so everything private must be listed here as well.
+data/*
+!data/workshops.ts
+.clerk/
+.claude/
+.workbuddy/
+.wbapp_*
+.tmp-*
+tmp-*
+.cdp-profile/
+cdp-profile/
+supabase/.temp/
+barqbot/
+mobile/
+design-preview/
+Claude outputs/
+الخط السعودي/
+*.log
+preview-url.txt

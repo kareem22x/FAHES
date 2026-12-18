@@ -44,22 +44,22 @@ export default async function SupportAgentProfilePage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <nav className="flex items-center gap-1.5 text-[11px] text-[#65768d]">
-        <Link href="/admin/support" className="inline-flex items-center gap-1 hover:text-[#2563eb]">
+      <nav className="flex items-center gap-1.5 text-[13px] text-[#5c6c71]">
+        <Link href="/admin/support" className="inline-flex items-center gap-1 hover:text-[#8a5e2b]">
           <ArrowRight size={13} />
           الدعم الفني
         </Link>
         <span aria-hidden="true">/</span>
-        <span className="font-semibold text-[#102444]">ملفي الشخصي</span>
+        <span className="font-semibold text-[#0c1c21]">ملفي الشخصي</span>
       </nav>
 
       <header className="flex items-center gap-3">
-        <span className="flex size-10 items-center justify-center rounded-xl bg-[#eef4ff] text-[#2563eb]">
+        <span className="flex size-10 items-center justify-center rounded-xl bg-[#f6efe3] text-[#8a5e2b]">
           <LifeBuoy size={20} />
         </span>
         <div>
-          <h1 className="text-lg font-bold text-[#102444]">ملف موظف الدعم الفني</h1>
-          <p className="text-[11px] text-[#65768d]">
+          <h1 className="text-lg font-bold text-[#0c1c21]">ملف موظف الدعم الفني</h1>
+          <p className="text-[13px] text-[#5c6c71]">
             بياناتك، صلاحياتك، وحِمل التذاكر المسند إليك.
           </p>
         </div>

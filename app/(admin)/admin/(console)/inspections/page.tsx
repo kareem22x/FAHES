@@ -29,10 +29,11 @@ const toneMap: Record<'open' | 'progress' | 'done' | 'cancelled', Tone> = {
 export default async function AdminInspectionsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string }>
+  searchParams: Promise<{ status?: string; q?: string | string[] }>
 }) {
   await requireAdminPage()
   const params = await searchParams
+  const query = typeof params.q === 'string' ? params.q.slice(0, 100) : ''
   const status = validStatuses.includes(params.status as InspectionStatus)
     ? (params.status as InspectionStatus)
     : undefined
@@ -88,7 +89,7 @@ export default async function AdminInspectionsPage({
         })}
       </div>
 
-      <InspectionsTable rows={rows} />
+      <InspectionsTable key={query} rows={rows} initialQuery={query} />
 
       <p className="admin-footnote">
         قرارات المراجعة والملاحظات الإدارية تُخزَّن كأحداث تدقيق <code>append-only</code> لا كمُعرّفات قابلة

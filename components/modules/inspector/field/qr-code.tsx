@@ -61,8 +61,8 @@ export function QrCode({
       role="img"
       aria-label={title ?? 'رمز QR للتقارير'}
     >
-      <rect width={extent} height={extent} fill="#f8fafc" />
-      <path d={path.join('')} fill="#0b0f17" />
+      <rect width={extent} height={extent} fill="#ffffff" />
+      <path d={path.join('')} fill="#0c1c21" />
     </svg>
   )
 }

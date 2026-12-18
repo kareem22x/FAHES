@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { AlertTriangle, ArrowRight, CheckCircle2, Info, LoaderCircle, RefreshCw, ShieldCheck } from 'lucide-react'
 import {
+  isPaymentOutcome,
   paymentOutcomeMessage,
   paymentOutcomeTone,
   type PaymentOutcome,
@@ -53,6 +54,8 @@ type CheckoutResponse = {
   reason?: string
   error?: string
   message?: string
+  /** Set when the gateway gave a definite answer about the card. */
+  outcome?: string
 }
 
 /**
@@ -177,7 +180,14 @@ export function MoyasarCheckout({
             : typeof data.message === 'string'
               ? data.message
               : paymentOutcomeMessage('failed')
-        setOutcome('failed')
+        // Only the gateway's own answer is "failed". A 5xx or a rate limit says
+        // nothing about the card, and a refused match (409/404) means the money may
+        // have moved without being credited: neither may read as "not charged".
+        setOutcome(
+          isPaymentOutcome(data.outcome)
+            ? data.outcome
+            : response.status >= 500 || response.status === 429 ? 'pending' : 'invalid',
+        )
         setOutcomeText(message)
       } catch {
         // فشل شبكي: الدفعة قد تكون ناجحة فعلًا. لا نقول «فشل الدفع» — نقول
@@ -289,6 +299,7 @@ export function MoyasarCheckout({
   // ── حالة العودة من البوابة ────────────────────────────────────────────────
   if (initialPaymentId || initialOutcome) {
     const tone = outcome ? paymentOutcomeTone(outcome) : 'info'
+    const canRecheck = Boolean(initialPaymentId) && !settling && (outcome === 'pending' || outcome === 'invalid')
     return (
       <div className={`pay-outcome is-${tone}`} role="status" aria-live="polite">
         <span className="pay-outcome-icon" aria-hidden="true">
@@ -309,12 +320,25 @@ export function MoyasarCheckout({
               : tone === 'success'
                 ? 'تم الدفع'
                 : tone === 'error'
-                  ? 'لم يكتمل الدفع'
+                  ? outcome === 'failed' ? 'لم يكتمل الدفع' : 'تعذّر تأكيد الدفعة'
                   : 'الدفعة قيد المعالجة'}
           </strong>
           <p>{outcomeText ?? paymentOutcomeMessage('pending')}</p>
+          {canRecheck && (
+            <p>لا تدفع مرة ثانية قبل ما تتأكد من حالة هذه الدفعة.</p>
+          )}
         </div>
         <div className="pay-outcome-actions">
+          {outcome === 'failed' && !settling && (
+            <a href={`/dashboard/requests/${encodeURIComponent(inspectionId)}/pay`} className="btn btn-ghost btn-sm">
+              <RefreshCw size={15} /> جرّب مرة ثانية
+            </a>
+          )}
+          {canRecheck && (
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => { if (initialPaymentId) void confirmWithServer(initialPaymentId) }}>
+              <RefreshCw size={15} /> تحقّق من جديد
+            </button>
+          )}
           <Link href="/dashboard/requests" className="btn btn-primary btn-sm">
             <ArrowRight size={15} /> طلباتي
           </Link>
@@ -328,11 +352,8 @@ export function MoyasarCheckout({
       <div className="pay-outcome is-error" role="alert">
         <span className="pay-outcome-icon" aria-hidden="true"><AlertTriangle size={22} /></span>
         <div>
-          <strong>الدفع غير مُهيّأ على هذا النشر</strong>
-          <p>
-            لم يُضبط المفتاح العام لبوابة الدفع (NEXT_PUBLIC_MOYASAR_PUBLISHABLE_KEY)، فلا يمكن
-            عرض نموذج الدفع. تواصل مع الدعم لإتمام الدفع.
-          </p>
+          <strong>الدفع الإلكتروني غير متاح حاليًا</strong>
+          <p>لم يُخصم منك أي مبلغ. افتح تذكرة دعم ونساعدك في إتمام الطلب.</p>
         </div>
       </div>
     )

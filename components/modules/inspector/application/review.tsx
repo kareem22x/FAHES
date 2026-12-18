@@ -13,7 +13,7 @@ import type { InspectorApplicationDraft } from '@/lib/inspector-application'
 function Row({ label, value, ltr = false }: { label: string; value: string; ltr?: boolean }) {
   return (
     <div>
-      <dt className="text-[#78879a]">{label}</dt>
+      <dt className="text-[#5c6c71]">{label}</dt>
       <dd className="font-semibold" dir={ltr ? 'ltr' : undefined}>
         {value}
       </dd>
@@ -32,18 +32,19 @@ function experienceLabel(years: string): string {
 export function ApplicationReview({ draft }: { draft: InspectorApplicationDraft }) {
   return (
     <div className="mt-8 space-y-5">
-      <div className="rounded-xl border border-[#dce8f4] bg-[#f7f9fc] p-5 text-sm">
-        <h3 className="font-black text-[#0b1f46]">البيانات الشخصية</h3>
+      <div className="rounded-xl border border-[#e2e1d7] bg-[#f8f7f2] p-5 text-sm">
+        <h3 className="font-bold text-[#0c1c21]">البيانات الشخصية</h3>
         <dl className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Row label="الاسم الثلاثي" value={draft.fullName || '—'} />
+          <Row label="البريد الإلكتروني" value={draft.email || '—'} ltr />
           <Row label="رقم الهوية" value={draft.nationalId || '—'} ltr />
           <Row label="رقم الجوال" value={draft.phone || '—'} ltr />
           <Row label="العمر" value={draft.age ? `${draft.age} سنة` : '—'} />
         </dl>
       </div>
 
-      <div className="rounded-xl border border-[#dce8f4] bg-[#f7f9fc] p-5 text-sm">
-        <h3 className="font-black text-[#0b1f46]">الخبرات والشهادات</h3>
+      <div className="rounded-xl border border-[#e2e1d7] bg-[#f8f7f2] p-5 text-sm">
+        <h3 className="font-bold text-[#0c1c21]">الخبرات والشهادات</h3>
         <dl className="mt-3 space-y-3">
           <Row label="سنوات الخبرة" value={experienceLabel(draft.experienceYears)} />
           <Row label="وصف الخبرة" value={draft.experienceDetails || '—'} />
@@ -60,8 +61,8 @@ export function ApplicationReview({ draft }: { draft: InspectorApplicationDraft 
         </dl>
       </div>
 
-      <div className="rounded-xl border border-[#dce8f4] bg-[#f7f9fc] p-5 text-sm">
-        <h3 className="font-black text-[#0b1f46]">التغطية والتوفر</h3>
+      <div className="rounded-xl border border-[#e2e1d7] bg-[#f8f7f2] p-5 text-sm">
+        <h3 className="font-bold text-[#0c1c21]">التغطية والتوفر</h3>
         <dl className="mt-3 space-y-3">
           <Row label="مدن التغطية" value={draft.cities.join('، ') || '—'} />
           <Row label="مجالات الفحص" value={draft.specialties.join('، ') || '—'} />
@@ -74,9 +75,9 @@ export function ApplicationReview({ draft }: { draft: InspectorApplicationDraft 
         </dl>
       </div>
 
-      <p className="text-xs leading-6 text-[#78879a]">
+      <p className="text-xs leading-6 text-[#5c6c71]">
         بالضغط على «إرسال طلب الانضمام» أنت توافق على مراجعة بياناتك وتفعيل حسابك كفاحص بعد
-        الموافقة. تُراجع الطلبات من فريق المنصة، ونتواصل معك على رقم الجوال المسجّل.
+        الموافقة. تُراجع الطلبات من فريق المنصة، ونتواصل معك عبر بريدك الإلكتروني ورقم جوالك.
       </p>
     </div>
   )

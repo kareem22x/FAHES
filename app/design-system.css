@@ -2,13 +2,12 @@
    design-system.css — طبقة الدمج مع تطبيق فاحص (Next.js)
    ----------------------------------------------------------------------------
    هذه الطبقة **إضافية بالكامل** ولا تُعيد تعريف أي شيء موجود في
-   `globals.css` / `refresh.css` / `motion.css`. كل اسم هنا مُنَطّق:
+   `globals.css` / `refresh.css`. كل اسم هنا مُنَطّق:
 
      --ds-*     رموز (tokens)
      u-*        أدوات مساعدة (utilities)
      t-*        انتقالات (transitions)
      hover-*    وصفات تفاعل
-     data-reveal  ظهور عند التمرير
 
    لماذا لا يوجد Reset عالمي هنا؟
      الموقع القائم يملك بالفعل أساسًا بصريًا مكتملًا (`.site-shell`, خطوط,
@@ -23,7 +22,6 @@
      05. أدوات النصوص
      06. أدوات flex/grid
      07. نظام الانتقالات
-     08. الظهور عند التمرير ([data-reveal])
      09. الوصولية
      10. الطباعة
      11. انتقالات مطبَّقة على مكوّنات الموقع
@@ -47,25 +45,6 @@
   --ds-dur-slow: var(--dur-slow, 420ms);
   --ds-dur-reveal: 820ms;
 
-  /*
-    منحنى الظهور عند التمرير — مخصّص، مختلف عن `--ds-ease-out` العام عمدًا.
-
-    `--ds-ease-out` هو `cubic-bezier(.22, 1, .36, 1)` (ease-out-expo): يقطع
-    ~60% من المسافة في أول 15% من الزمن، فيبدو الدخول «قفزة» ثم ثباتًا — محسوس
-    وسريع. لم يكن مناسبًا لظهور بطيء عند التمرير.
-
-    المنحنى التالي يوزّع السرعة على مدى أطول: بداية هادئة، تسارع لطيف، ثم
-    هبوط ناعم طويل (`cubic-bezier(.16, .84, .34, 1)`). الفرق مقيس: عند 50%
-    من الزمن يقطع ~78% بدل ~93% ⇒ انتقال مرئي لا انزلاق مفاجئ.
-    قابل للتجاوز لكل عنصر عبر `--ds-reveal-ease`.
-  */
-  --ds-reveal-ease: cubic-bezier(0.16, 0.84, 0.34, 1);
-
-  /* ظهور عند التمرير — قابلة للتجاوز لكل عنصر */
-  --ds-reveal-distance: 34px;
-  --ds-reveal-scale: 0.965;
-  --ds-reveal-delay: 0ms;
-
   /* مسافات */
   --ds-space-1: 0.25rem;
   --ds-space-2: 0.5rem;
@@ -86,12 +65,12 @@
   --ds-radius-pill: var(--radius-pill, 999px);
 
   /* ألوان دلالية */
-  --ds-brand: var(--brand-600, #2563eb);
-  --ds-brand-strong: var(--brand-700, #1d4ed8);
-  --ds-brand-soft: var(--brand-100, #eff6ff);
-  --ds-ink: var(--color-text, #0f2444);
-  --ds-muted: var(--color-text-muted, #5f7086);
-  --ds-line: var(--color-border, #e2eaf4);
+  --ds-brand: var(--brand-600, #0c1c21);
+  --ds-brand-strong: var(--brand-700, #0c1c21);
+  --ds-brand-soft: var(--brand-100, #ffffff);
+  --ds-ink: var(--color-text, #0c1c21);
+  --ds-muted: var(--color-text-muted, #5c6c71);
+  --ds-line: var(--color-border, #e2e1d7);
   --ds-surface: var(--color-surface, #fff);
 
   /* ظلال */
@@ -325,7 +304,7 @@
 }
 .hover-glow:hover {
   box-shadow: var(--ds-shadow-brand);
-  border-color: var(--brand-300, #93c5fd);
+  border-color: var(--brand-300, #d9b473);
 }
 
 .hover-fade {
@@ -349,81 +328,6 @@
 
 
 /* ==========================================================================
-   08. الظهور عند التمرير
-   --------------------------------------------------------------------------
-   الحالة المخفيّة مُقيَّدة بـ `html.ds-js` — وهو صنف يُضاف من سكربت مضمّن
-   قبل رسم الصفحة. بذلك:
-     · لا يوجد وميض (flash) عند التحميل.
-     · إذا كان JavaScript معطّلًا لا يُضاف الصنف وتبقى كل العناصر ظاهرة.
-   ========================================================================== */
-
-html.ds-js [data-reveal] {
-  opacity: 0;
-  will-change: opacity, transform;
-  /*
-    `--reveal-delay` is written inline by the engine (`animations.js`) from the
-    `data-reveal-delay` / `data-reveal-stagger` attributes; `--ds-reveal-delay`
-    is the design-system default (0ms). Both are honoured, in that order —
-    reading only `--ds-reveal-delay` silently made every declared delay a no-op.
-
-    The two properties are given *different durations on purpose*: opacity runs
-    the full length, transform finishes ~18% earlier. When they share one
-    duration the element arrives and fades out of lockstep, which reads as a
-    single abrupt "pop". Letting the slide settle slightly before the fade
-    completes is the main reason the entrance feels liquid rather than snappy.
-  */
-  transition:
-    opacity var(--ds-reveal-dur, var(--ds-dur-reveal)) var(--ds-reveal-ease) var(--reveal-delay, var(--ds-reveal-delay)),
-    transform calc(var(--ds-reveal-dur, var(--ds-dur-reveal)) * 0.82) var(--ds-reveal-ease) var(--reveal-delay, var(--ds-reveal-delay));
-}
-
-/* الاتجاهات */
-html.ds-js [data-reveal='up'] {
-  transform: translate3d(0, var(--ds-reveal-distance), 0);
-}
-html.ds-js [data-reveal='down'] {
-  transform: translate3d(0, calc(var(--ds-reveal-distance) * -1), 0);
-}
-html.ds-js [data-reveal='left'] {
-  transform: translate3d(calc(var(--ds-reveal-distance) * -1), 0, 0);
-}
-html.ds-js [data-reveal='right'] {
-  transform: translate3d(var(--ds-reveal-distance), 0, 0);
-}
-
-/* اتجاهات منطقية: start تعني «من جهة بداية القراءة» */
-html.ds-js [data-reveal='start'] {
-  transform: translate3d(calc(var(--ds-reveal-distance) * -1), 0, 0);
-}
-html.ds-js [dir='rtl'] [data-reveal='start'] {
-  transform: translate3d(var(--ds-reveal-distance), 0, 0);
-}
-html.ds-js [data-reveal='end'] {
-  transform: translate3d(var(--ds-reveal-distance), 0, 0);
-}
-html.ds-js [dir='rtl'] [data-reveal='end'] {
-  transform: translate3d(calc(var(--ds-reveal-distance) * -1), 0, 0);
-}
-
-html.ds-js [data-reveal='zoom'] {
-  transform: scale(var(--ds-reveal-scale));
-}
-html.ds-js [data-reveal='zoom-in'] {
-  transform: scale(1.06);
-}
-html.ds-js [data-reveal='fade'] {
-  transform: none;
-}
-
-/* الحالة النهائية — تُكتب بعد كل ما سبق لتتغلّب عليه */
-html.ds-js [data-reveal].is-revealed {
-  opacity: 1;
-  transform: none;
-  will-change: auto;
-}
-
-
-/* ==========================================================================
    09. الوصولية
    ========================================================================== */
 
@@ -444,13 +348,6 @@ html.ds-js [data-reveal].is-revealed {
    10. الطباعة
    ========================================================================== */
 
-@media print {
-  html.ds-js [data-reveal] {
-    opacity: 1 !important;
-    transform: none !important;
-  }
-}
-
 
 /* ==========================================================================
    11. انتقالات مطبَّقة على مكوّنات الموقع
@@ -468,92 +365,9 @@ html.ds-js [data-reveal].is-revealed {
     backdrop-filter var(--ds-dur) var(--ds-ease-out);
 }
 
-/* --- 11.2 زر قائمة الجوال ------------------------------------------------ */
-:where(.site-menu-toggle) {
-  transition:
-    transform var(--ds-dur-fast) var(--ds-ease-out),
-    border-color var(--ds-dur-fast) var(--ds-ease-out),
-    background-color var(--ds-dur-fast) var(--ds-ease-out),
-    color var(--ds-dur-fast) var(--ds-ease-out);
-}
-.site-menu-toggle:active { transform: scale(0.94); }
-
-:where(.site-mobile-nav nav > a) {
-  transition:
-    background-color var(--ds-dur-fast) var(--ds-ease-out),
-    color var(--ds-dur-fast) var(--ds-ease-out);
-}
-
-/* دخول ناعم للوحة الجوال عند فتحها (opacity + transform فقط)
-   `backwards` لا `both`: الحركة المنتهية بـ`both` تُبقي إطارها الأخير مُطبَّقًا
-   للأبد، و`ds-panel-in` ينتهي عند `transform: translate3d(0,0,0)` — أي مصفوفة
-   محايدة تحتلّ خانة `transform` نهائيًا وتمنع أي تحويم أو `transform` يكتبه JS
-   على اللوحة. مع `backwards` يتحرّر `transform` فور انتهاء الحركة. */
-.site-mobile-nav.is-open {
-  animation: ds-panel-in var(--ds-dur-slow) var(--ds-ease-out) backwards;
-}
-
 @keyframes ds-panel-in {
   from { opacity: 0; transform: translate3d(0, -10px, 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-
-/* --- 11.3 شعار الموقع ---------------------------------------------------- */
-:where(.site-brand-mark) {
-  transition: transform var(--ds-dur) var(--ds-ease-spring);
-}
-.site-brand:hover .site-brand-mark { transform: scale(1.07) rotate(-3deg); }
-
-/* --- 11.4 الشريط العلوي -------------------------------------------------- */
-:where(.site-topline-inner > a) {
-  transition:
-    color var(--ds-dur-fast) var(--ds-ease-out),
-    opacity var(--ds-dur-fast) var(--ds-ease-out);
-}
-:where(.site-topline-inner > a svg) {
-  transition: transform var(--ds-dur) var(--ds-ease-out);
-}
-.site-topline-inner > a:hover svg { transform: translateX(-3px); }
-
-/* --- 11.5 الروابط النصية ------------------------------------------------- */
-:where(.site-inline-link) {
-  transition:
-    color var(--ds-dur-fast) var(--ds-ease-out),
-    opacity var(--ds-dur-fast) var(--ds-ease-out);
-}
-:where(.site-text-link svg) {
-  transition: transform var(--ds-dur) var(--ds-ease-out);
-}
-.site-text-link:hover svg { transform: translateX(-3px); }
-
-:where(.site-footer-cta) {
-  transition:
-    color var(--ds-dur-fast) var(--ds-ease-out),
-    opacity var(--ds-dur-fast) var(--ds-ease-out);
-}
-
-/* --- 11.6 روابط التذييل: كانت يتغيّر لونها فجأة --------------------------- */
-:where(.site-footer-links a) {
-  transition:
-    color var(--ds-dur-fast) var(--ds-ease-out),
-    transform var(--ds-dur-fast) var(--ds-ease-out);
-}
-.site-footer-links a:hover { transform: translateY(-1px); }
-
-/* --- 11.7 (محذوف) شرائح المدن في الشريط المتحرك ------------------------
-   `.site-city-track` كان شريطًا متحركًا بأسماء المدن، وقد استُبدل بالقسم
-   `components/cities-section.tsx`. القاعدة كانت ميتة (لا شيء يستخدم الصنف)
-   فحُذفت. */
-
-/* --- 11.8 (محذوف) أزرار معرض المدن --------------------------------------
-   كانت هذه القاعدة تخصّ `.city-gallery-button`، وقد استُبدل المعرض بمكوّن
-   `components/cities-section.tsx` الذي يبني أزراره بأدوات Tailwind مباشرةً.
-   لا تُعِد إضافة قواعد غير مُطبَّقة في layer لأصناف هذا المعرض: القواعد غير
-   المُطبَّقة تتقدّم على كل أدوات Tailwind فتُبطل تنسيق المكوّن بصمت. */
-
-/* --- 11.9 مؤشّر «مباشر»: نبضة خفيفة (opacity + transform فقط) ------------ */
-.site-live-dot {
-  animation: ds-live-pulse 2.6s var(--ds-ease-in-out) infinite;
 }
 
 @keyframes ds-live-pulse {

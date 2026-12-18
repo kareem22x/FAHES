@@ -60,8 +60,8 @@ export default async function AdminSecurityPage() {
         <GlassCard title="طبقات الحماية المطبّقة">
           <ul className="flex flex-col gap-2.5">
             {LAYERS.map((layer) => (
-              <li key={layer} className="flex gap-2.5 text-[11px] leading-6 text-[#334155]">
-                <CheckCircle2 className="mt-1 size-3.5 shrink-0 text-[#15803d]" />
+              <li key={layer} className="flex gap-2.5 text-[13px] leading-6 text-[#5c6c71]">
+                <CheckCircle2 className="mt-1 size-3.5 shrink-0 text-[#146b4a]" />
                 <span>{layer}</span>
               </li>
             ))}
@@ -72,19 +72,19 @@ export default async function AdminSecurityPage() {
           <GlassCard title="إعدادات البيئة">
             <ul className="flex flex-col gap-1.5">
               {config.map((item) => (
-                <li key={item.name} className="flex items-center gap-2.5 rounded-lg border border-[#e2e8f0] bg-[#f8fafc] px-3 py-2">
+                <li key={item.name} className="flex items-center gap-2.5 rounded-lg border border-[#e2e1d7] bg-[#f8f7f2] px-3 py-2">
                   {item.ok ? (
-                    <CheckCircle2 className="size-3.5 shrink-0 text-[#15803d]" />
+                    <CheckCircle2 className="size-3.5 shrink-0 text-[#146b4a]" />
                   ) : (
-                    <XCircle className="size-3.5 shrink-0 text-[#e11d48]" />
+                    <XCircle className="size-3.5 shrink-0 text-[#a8372a]" />
                   )}
                   <span className="min-w-0 flex-1">
-                    <span dir="ltr" className="block truncate text-[11px] font-medium text-[#0f172a]">
+                    <span dir="ltr" className="block truncate text-[13px] font-medium text-[#0c1c21]">
                       {item.name}
                     </span>
-                    <span className="block text-[10px] text-[#64748b]">{item.note}</span>
+                    <span className="block text-[13px] text-[#5c6c71]">{item.note}</span>
                   </span>
-                  <span className={item.ok ? 'text-[10px] text-[#15803d]' : 'text-[10px] text-[#e11d48]'}>
+                  <span className={item.ok ? 'text-[13px] text-[#146b4a]' : 'text-[13px] text-[#a8372a]'}>
                     {item.ok ? 'مضبوط' : 'غير مضبوط'}
                   </span>
                 </li>
@@ -94,9 +94,9 @@ export default async function AdminSecurityPage() {
 
           <GlassCard title="حسابات المالك">
             {owners.length === 0 ? (
-              <p className="text-[11px] leading-6 text-[#64748b]">
+              <p className="text-[13px] leading-6 text-[#5c6c71]">
                 لا يوجد حساب مالك مُعرَّف. أضف معرّف Clerk إلى{' '}
-                <span dir="ltr" className="font-medium text-[#0f172a]">
+                <span dir="ltr" className="font-medium text-[#0c1c21]">
                   ADMIN_OWNER_CLERK_IDS
                 </span>
                 .
@@ -104,10 +104,10 @@ export default async function AdminSecurityPage() {
             ) : (
               <ul className="flex flex-col gap-1.5">
                 {owners.map((owner) => (
-                  <li key={owner.id} className="flex items-center gap-2.5 rounded-lg border border-[#fde68a] bg-[#fffbeb] px-3 py-2">
-                    <Crown className="size-3.5 shrink-0 text-[#b45309]" />
-                    <span className="min-w-0 flex-1 truncate text-[11px] text-[#0f172a]">{owner.name}</span>
-                    <span className="text-[10px] text-[#b45309]">بلا بوابة رمز</span>
+                  <li key={owner.id} className="flex items-center gap-2.5 rounded-lg border border-[#ead9c0] bg-[#fbf6ec] px-3 py-2">
+                    <Crown className="size-3.5 shrink-0 text-[#8f5b14]" />
+                    <span className="min-w-0 flex-1 truncate text-[13px] text-[#0c1c21]">{owner.name}</span>
+                    <span className="text-[13px] text-[#8f5b14]">بلا بوابة رمز</span>
                   </li>
                 ))}
               </ul>
@@ -118,21 +118,21 @@ export default async function AdminSecurityPage() {
 
       <GlassPanel className="p-5">
         <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="text-sm font-medium text-[#0f172a]">آخر الأحداث الأمنية</h2>
-          <Link href="/admin/audit-logs" className="text-[11px] text-[#2563eb] hover:text-[#1d4ed8]">
+          <h2 className="text-sm font-medium text-[#0c1c21]">آخر الأحداث الأمنية</h2>
+          <Link href="/admin/audit-logs" className="text-[13px] text-[#8a5e2b] hover:text-[#8a5e2b]">
             السجل الكامل
           </Link>
         </div>
         {securityEvents.length === 0 ? (
-          <div className="flex items-center gap-2.5 rounded-xl border border-dashed border-[#e2e8f0] bg-[#f8fafc] px-5 py-8 text-[11px] text-[#64748b]">
-            <ShieldCheck className="size-4 text-[#15803d]" /> لا توجد محاولات وصول مرفوضة مسجّلة — الوضع هادئ.
+          <div className="flex items-center gap-2.5 rounded-xl border border-dashed border-[#e2e1d7] bg-[#f8f7f2] px-5 py-8 text-[13px] text-[#5c6c71]">
+            <ShieldCheck className="size-4 text-[#146b4a]" /> لا توجد محاولات وصول مرفوضة مسجّلة — الوضع هادئ.
           </div>
         ) : (
-          <ul className="divide-y divide-[#f1f5f9]">
+          <ul className="divide-y divide-[#e2e1d7]">
             {securityEvents.slice(0, 12).map((event) => (
               <li key={event.id} className="flex items-center justify-between gap-3 py-2">
                 <GlassBadge tone={auditEventTone(event.event_type)}>{auditEventLabel(event.event_type)}</GlassBadge>
-                <time dir="ltr" className="text-[10px] text-[#94a3b8]">
+                <time dir="ltr" className="text-[13px] text-[#5c6c71]">
                   {formatArabicDate(event.created_at, { dateStyle: 'short', timeStyle: 'short' })}
                 </time>
               </li>
@@ -141,7 +141,7 @@ export default async function AdminSecurityPage() {
         )}
       </GlassPanel>
 
-      <div className="flex items-start gap-2.5 rounded-xl border border-[#fde68a] bg-[#fffbeb] p-4 text-[11px] leading-6 text-[#b45309]">
+      <div className="flex items-start gap-2.5 rounded-xl border border-[#ead9c0] bg-[#fbf6ec] p-4 text-[13px] leading-6 text-[#8f5b14]">
         <AlertTriangle className="mt-0.5 size-4 shrink-0" />
         <span>
           لا تُشارك رمز الإدارة ولا مفاتيح البيئة مع أي شخص. تغيير أي متغير بيئة يتطلب إعادة تشغيل الخادم ليصبح ساريًا.

@@ -25,32 +25,32 @@ export default async function AdminReportsPage() {
     <div className="flex flex-col gap-4">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <GlassPanel className="p-4">
-          <div className="flex items-center gap-2 text-[#65768d]">
+          <div className="flex items-center gap-2 text-[#5c6c71]">
             <FileText size={15} />
-            <span className="text-[11px]">تقارير منشأة</span>
+            <span className="text-[13px]">تقارير منشأة</span>
           </div>
-          <p className="mt-2 text-2xl font-semibold text-[#102444]">{withReport}</p>
+          <p className="mt-2 text-2xl font-semibold text-[#0c1c21]">{withReport}</p>
         </GlassPanel>
         <GlassPanel className="p-4">
-          <div className="flex items-center gap-2 text-[#65768d]">
+          <div className="flex items-center gap-2 text-[#5c6c71]">
             <Archive size={15} />
-            <span className="text-[11px]">فحوصات مكتملة</span>
+            <span className="text-[13px]">فحوصات مكتملة</span>
           </div>
           <p className="mt-2 text-2xl font-semibold text-emerald-600">{completed.length}</p>
         </GlassPanel>
         <GlassPanel className="p-4">
-          <div className="flex items-center gap-2 text-[#65768d]">
+          <div className="flex items-center gap-2 text-[#5c6c71]">
             <FileText size={15} />
-            <span className="text-[11px]">بدون تقرير</span>
+            <span className="text-[13px]">بدون تقرير</span>
           </div>
           <p className="mt-2 text-2xl font-semibold text-amber-600">{Math.max(0, withoutReport)}</p>
         </GlassPanel>
         <GlassPanel className="p-4">
-          <div className="flex items-center gap-2 text-[#65768d]">
+          <div className="flex items-center gap-2 text-[#5c6c71]">
             <Archive size={15} />
-            <span className="text-[11px]">نسبة التغطية</span>
+            <span className="text-[13px]">نسبة التغطية</span>
           </div>
-          <p className="mt-2 text-2xl font-semibold text-sky-600">
+          <p className="mt-2 text-2xl font-semibold text-[#8a5e2b]">
             {completed.length > 0 ? Math.round((withReport / completed.length) * 100) : 0}%
           </p>
         </GlassPanel>
@@ -81,13 +81,13 @@ export default async function AdminReportsPage() {
                   )?.inspectorName
                   return (
                     <tr key={inspection.id}>
-                      <td className="font-medium text-[#102444]">{inspection.id}</td>
-                      <td className="text-xs text-[#475d78]">
+                      <td className="font-medium text-[#0c1c21]">{inspection.id}</td>
+                      <td className="text-xs text-[#5c6c71]">
                         {inspection.vehicle.make} {inspection.vehicle.model}
                       </td>
-                      <td className="text-xs text-[#65768d]">{inspectorName || '—'}</td>
-                      <td className="text-xs text-[#65768d]">{inspection.city}</td>
-                      <td className="text-[10px] text-[#65768d]">
+                      <td className="text-xs text-[#5c6c71]">{inspectorName || '—'}</td>
+                      <td className="text-xs text-[#5c6c71]">{inspection.city}</td>
+                      <td className="text-[13px] text-[#5c6c71]">
                         {new Date(inspection.createdAt).toLocaleDateString('ar-SA', { dateStyle: 'short' })}
                       </td>
                       <td>
@@ -108,7 +108,7 @@ export default async function AdminReportsPage() {
                             <Download size={12} /> عرض
                           </a>
                         ) : (
-                          <span className="text-[10px] text-[#94a3b8]">—</span>
+                          <span className="text-[13px] text-[#5c6c71]">—</span>
                         )}
                       </td>
                     </tr>

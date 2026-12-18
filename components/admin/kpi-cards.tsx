@@ -11,10 +11,10 @@ import type { TrendPoint } from '@/lib/admin/store'
 type Tone = 'sky' | 'emerald' | 'amber' | 'rose' | 'violet'
 
 const accents: Record<Tone, { stroke: string; bar: string }> = {
-  sky: { stroke: '#0c73dd', bar: 'bg-sky-400' },
-  emerald: { stroke: '#10b981', bar: 'bg-emerald-400' },
-  amber: { stroke: '#f59e0b', bar: 'bg-amber-400' },
-  rose: { stroke: '#f43f5e', bar: 'bg-rose-400' },
+  sky: { stroke: '#8a5e2b', bar: 'bg-[#c79a5a]' },
+  emerald: { stroke: '#146b4a', bar: 'bg-emerald-400' },
+  amber: { stroke: '#c98a2e', bar: 'bg-amber-400' },
+  rose: { stroke: '#a8372a', bar: 'bg-rose-400' },
   violet: { stroke: '#8b5cf6', bar: 'bg-violet-400' },
 }
 
@@ -56,13 +56,13 @@ export function KpiCard({
       whileHover={{ y: -2, scale: 1.01 }}
       transition={{ type: 'spring', stiffness: 400, damping: 25 }}
     >
-      <div className="relative min-w-0 overflow-hidden rounded-[9px] border border-[#e3eaf2] bg-white p-3.5 sm:p-4 shadow-[0_1px_0_0_rgba(255,255,255,0.5)_inset]">
+      <div className="relative min-w-0 overflow-hidden rounded border border-[#e2e1d7] bg-white p-3.5 sm:p-4 ">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <p className="text-[11px] text-[#65768d]">{label}</p>
-            <p className="mt-1.5 text-[clamp(20px,2.4vw,26px)] leading-tight font-medium text-[#102244]">
+            <p className="text-[13px] text-[#5c6c71]">{label}</p>
+            <p className="mt-1.5 text-[clamp(20px,2.4vw,26px)] leading-tight font-medium text-[#0c1c21]">
               {formatArabicNumber(value)}
-              {suffix && <span className="mr-1 text-xs font-normal text-[#8592a1]">{suffix}</span>}
+              {suffix && <span className="mr-1 text-xs font-normal text-[#5c6c71]">{suffix}</span>}
             </p>
           </div>
           {delta !== null && (
@@ -77,7 +77,7 @@ export function KpiCard({
           )}
         </div>
 
-        {hint && <p className="mt-1 text-[10px] text-[#8592a1]">{hint}</p>}
+        {hint && <p className="mt-1 text-[13px] text-[#5c6c71]">{hint}</p>}
 
         {series.length > 0 && (
           <div className="mt-3 h-10" aria-hidden="true">
@@ -93,12 +93,12 @@ export function KpiCard({
                 <Tooltip
                   contentStyle={{
                     background: 'rgba(255,255,255,.97)',
-                    border: '1px solid #e3eaf2',
-                    borderRadius: 8,
-                    fontSize: 11,
-                    color: '#102244',
+                    border: '1px solid #e2e1d7',
+                    borderRadius: 4,
+                    fontSize: 13,
+                    color: '#0c1c21',
                   }}
-                  labelStyle={{ color: '#65768d', fontSize: 10 }}
+                  labelStyle={{ color: '#5c6c71', fontSize: 13 }}
                   formatter={(value) => [formatArabicNumber(Number(value)), '']}
                 />
                 <Area

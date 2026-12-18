@@ -92,7 +92,7 @@ export function InspectorProfileSettings({
         <div>
           <span className="inspector-section-kicker"><MapPin size={14} /> نطاق العمل</span>
           <h2 id="inspector-settings-title" className="mt-2 text-xl font-bold">مدن الفحص والتوفر</h2>
-          <p className="mt-2 max-w-xl text-sm leading-7 text-[#687870]">
+          <p className="mt-2 max-w-xl text-sm leading-7 text-[#5c6c71]">
             اختر المدن التي تستطيع الوصول إليها، وحدّث توفرك حسب جدولك.
           </p>
         </div>
@@ -130,8 +130,8 @@ export function InspectorProfileSettings({
         })}
       </div>
 
-      <div className="mt-5 flex flex-col gap-4 border-t border-[#e8ebe6] pt-5 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-xs leading-6 text-[#77827b]">
+      <div className="mt-5 flex flex-col gap-4 border-t border-[#e2e1d7] pt-5 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-xs leading-6 text-[#5c6c71]">
           حالة التوفر ومدن العمل تحددان الطلبات التي تظهر لك وإمكانية إرسال عرض عليها.
         </p>
         <button
@@ -145,7 +145,7 @@ export function InspectorProfileSettings({
         </button>
       </div>
 
-      {error && <p role="alert" className="mt-4 text-sm font-semibold text-[#a6463a]">{error}</p>}
+      {error && <p role="alert" className="mt-4 text-sm font-semibold text-[#a8372a]">{error}</p>}
       {message && <p role="status" className="mt-4 text-sm font-semibold text-[#316c4c]">{message}</p>}
     </section>
   )

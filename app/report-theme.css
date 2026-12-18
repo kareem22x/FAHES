@@ -1,0 +1,291 @@
+/* ==========================================================================
+   Inspection report — «حبر ونحاس» document theme
+   --------------------------------------------------------------------------
+   Scoped under `.cu-report` (the report root `#inspection-report-content`), so
+   the rest of the customer app keeps its own rules. The same rules cover the
+   on-screen report, the printed page (`@media print`) and the PDF clone
+   (`.is-pdf`, applied by ExportReportPdfButton before html2canvas captures it).
+
+   Tokens come from public-theme.css (`--fh-*`): ink, brass, paper, hairlines.
+   ========================================================================== */
+
+.cu-report {
+  --tone-sound: #146b4a;
+  gap: 20px;
+  color: var(--fh-ink);
+  font-family: var(--fh-font);
+}
+.cu-report :is(h2, h3) { letter-spacing: -.01em; }
+
+/* Result tones, in the ink/brass palette (green stays for «سليم» only). */
+.cu-report .is-sound { --tone: #e3f1ea; --tone-ink: #146b4a; }
+.cu-report .is-note { --tone: #f6ecd9; --tone-ink: #8f5b14; }
+.cu-report .is-damaged { --tone: #f6e3df; --tone-ink: #a8372a; }
+.cu-report .is-painted { --tone: #efe8dc; --tone-ink: #8a5e2b; }
+.cu-report .is-replaced { --tone: #e4edf0; --tone-ink: #1f5560; }
+.cu-report .is-unknown, .cu-report .is-empty { --tone: #edece4; --tone-ink: #5c6c71; }
+
+/* ── Cover band ────────────────────────────────────────────────────────── */
+.cu-report .cu-report-head {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 18px 24px;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--fh-ink);
+  padding: 30px 32px 26px;
+  color: var(--fh-paper);
+}
+.cu-report .cu-report-head::before {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(to left, rgb(248 247 242 / 4%) 1px, transparent 1px), linear-gradient(to bottom, rgb(248 247 242 / 4%) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: linear-gradient(to left, #000, transparent 76%);
+  mask-image: linear-gradient(to left, #000, transparent 76%);
+  content: '';
+  pointer-events: none;
+}
+.cu-report .cu-report-head::after {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 26px;
+  bottom: 26px;
+  width: 3px;
+  border-start-end-radius: 3px;
+  border-end-end-radius: 3px;
+  background: var(--fh-brass);
+  content: '';
+}
+.cu-report .cu-report-head-main { position: relative; min-width: 0; }
+.cu-report .cu-report-kicker { display: inline-flex; align-items: center; gap: 9px; color: var(--fh-brass-light); font-size: 12px; font-weight: 600; }
+.cu-report .cu-report-kicker::before { width: 22px; height: 1px; flex: none; background: var(--fh-brass); content: ''; }
+.cu-report .cu-report-head h2 { margin-top: 10px; color: var(--fh-paper); font-size: 32px; font-weight: 800; line-height: 1.35; letter-spacing: -.022em; }
+.cu-report .cu-report-head p { margin-top: 8px; color: #b9c6c6; font-size: 13px; line-height: 1.9; }
+.cu-report .cu-report-head p bdi { color: var(--fh-brass-light); font-weight: 600; letter-spacing: .02em; }
+
+/* Document stamp */
+.cu-report .cu-report-stamp {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 104px;
+  border: 1.5px solid rgb(217 180 115 / 70%);
+  border-radius: 12px;
+  padding: 10px 14px 9px;
+  color: var(--fh-brass-light);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+  transform: rotate(-3deg);
+}
+.cu-report .cu-report-stamp::before { position: absolute; inset: 3px; border: 1px solid rgb(217 180 115 / 30%); border-radius: 8px; content: ''; pointer-events: none; }
+.cu-report .cu-report-stamp small { color: #c6d1d2; font-size: 10px; font-weight: 600; }
+.cu-report .cu-report-stamp svg { width: 24px; height: 24px; border-radius: 7px; }
+
+/* Actions live on screen only; the PDF clone removes them entirely. */
+.cu-report .app-report-actions { position: relative; grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.cu-report .app-report-actions .btn { min-height: 40px; gap: 7px; border-radius: 10px; padding: 0 16px; font-size: 13px; font-weight: 600; box-shadow: none; transition: background-color .18s ease, border-color .18s ease, color .18s ease; }
+.cu-report .app-report-actions .btn:hover { transform: none; box-shadow: none; }
+.cu-report .app-report-actions .btn-ghost { border-color: rgb(248 247 242 / 26%); background: transparent; color: var(--fh-paper); }
+.cu-report .app-report-actions .btn-ghost:hover { border-color: var(--fh-paper); background: rgb(248 247 242 / 10%); color: var(--fh-paper); }
+.cu-report .app-report-actions .btn-primary { border-color: var(--fh-paper); background: var(--fh-paper); color: var(--fh-ink); }
+.cu-report .app-report-actions .btn-primary:hover { border-color: var(--fh-brass-light); background: var(--fh-brass-light); color: var(--fh-ink); }
+.cu-report .cu-link { display: inline-flex; min-height: 40px; align-items: center; gap: 6px; padding-inline: 6px; color: var(--fh-brass-light); font-size: 13px; font-weight: 600; }
+.cu-report .cu-link:hover { color: var(--fh-paper); text-decoration: none; }
+
+/* ── Panels ────────────────────────────────────────────────────────────── */
+.cu-report .app-panel { border: 1px solid var(--fh-line); border-radius: 16px; background: var(--fh-surface); padding: 24px 26px 26px; box-shadow: none; }
+.cu-report .app-panel-head { align-items: flex-start; gap: 14px; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--fh-line-2); }
+.cu-report .app-panel-head h2 { color: var(--fh-ink); font-size: 20px; font-weight: 700; line-height: 1.45; }
+.cu-report .app-panel-head p { margin-top: 4px; color: var(--fh-muted); font-size: 12.5px; line-height: 1.85; }
+.cu-report .app-panel > h2 { color: var(--fh-ink); font-size: 16px; font-weight: 700; }
+.cu-report .app-panel > p { margin-top: 6px; color: var(--fh-muted); font-size: 13px; line-height: 1.9; }
+.cu-report .cu-stack { gap: 20px; counter-reset: rep-sec; }
+.cu-report .cu-stack > .app-panel { counter-increment: rep-sec; }
+.cu-report .cu-stack > .app-panel > .app-panel-head h2::before {
+  display: inline-block;
+  margin-inline-end: 10px;
+  border-radius: 6px;
+  background: var(--fh-brass-wash);
+  padding: 2px 7px;
+  color: var(--fh-brass-deep);
+  content: counter(rep-sec, decimal-leading-zero);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .04em;
+  line-height: 1.5;
+  vertical-align: 2px;
+  direction: ltr;
+}
+
+/* ── Health summary ────────────────────────────────────────────────────── */
+.cu-report .cu-result { gap: 0; overflow: hidden; border: 1px solid var(--fh-line); border-radius: 18px; background: var(--fh-surface); padding: 0; }
+.cu-report .cu-result-copy { padding: 26px 28px 22px; }
+.cu-report .cu-result-copy h2 { color: var(--fh-ink); font-size: 26px; font-weight: 800; line-height: 1.4; letter-spacing: -.018em; }
+.cu-report .cu-result-copy > p { margin-top: 6px; color: var(--fh-muted); font-size: 13.5px; line-height: 1.9; }
+.cu-report .cu-result-bar { height: 12px; gap: 3px; margin-top: 22px; overflow: hidden; border-radius: 999px; }
+.cu-report .cu-result-bar span { min-width: 8px; border-radius: 0; background: var(--tone-ink); }
+.cu-report .cu-result-tally { gap: 8px; margin-top: 16px; }
+.cu-report .cu-result-tally li { min-height: 38px; gap: 7px; border: 1px solid var(--fh-line); border-radius: 999px; background: var(--fh-surface); padding: 0 13px 0 6px; color: var(--fh-ink); font-size: 12.5px; font-weight: 600; }
+.cu-report .cu-result-tally li b { color: var(--fh-ink); font-size: 14px; font-weight: 700; }
+.cu-report .cu-result-tally .cu-mark { width: 20px; height: 20px; }
+.cu-report .cu-result-rule { border-top: 1px solid var(--fh-line-2); background: var(--fh-paper); padding: 15px 28px 17px; }
+.cu-report .cu-result-rule p { color: var(--fh-muted); font-size: 12.5px; line-height: 1.95; }
+.cu-report .cu-result-rule strong { color: var(--fh-ink); font-weight: 700; }
+
+/* ── Results marks and labels ──────────────────────────────────────────── */
+.cu-report .cu-result-label { gap: 7px; color: var(--fh-ink); font-size: 12.5px; font-weight: 700; }
+.cu-report .cu-mark { width: 20px; height: 20px; }
+
+/* ── «اللي طلبته من الفاحص» ─────────────────────────────────────────────── */
+.cu-report .cu-asked { display: grid; gap: 8px; border-top: 0; }
+.cu-report .cu-asked > div { grid-template-columns: 170px minmax(0, 1fr); gap: 14px; border: 1px solid var(--fh-line); border-inline-start: 4px solid var(--fh-ok); border-radius: 12px; padding: 12px 14px; }
+.cu-report .cu-asked > div.is-note { border-inline-start-color: var(--fh-warn); }
+.cu-report .cu-asked dt { color: var(--fh-ink); font-size: 13.5px; font-weight: 700; }
+.cu-report .cu-asked dt a { border-bottom: 1.5px solid var(--fh-brass); padding-bottom: 1px; color: var(--fh-ink); text-decoration: none; }
+.cu-report .cu-asked dd { color: var(--fh-ink); font-size: 13.5px; line-height: 1.85; }
+.cu-report .cu-asked-note { margin-top: 12px; color: var(--fh-ink); font-size: 13.5px; line-height: 1.9; }
+
+/* ── «ابدأ بهذه البنود» ─────────────────────────────────────────────────── */
+.cu-report .cu-findings { display: grid; gap: 8px; border-top: 0; }
+.cu-report .cu-findings li {
+  min-height: 0;
+  align-items: flex-start;
+  gap: 14px;
+  border: 1px solid var(--fh-line);
+  border-inline-start: 4px solid var(--tone-ink);
+  border-radius: 12px;
+  padding: 13px 15px 13px 13px;
+}
+.cu-report .cu-findings li:last-child { border-bottom-color: var(--fh-line); }
+.cu-report .cu-findings strong { color: var(--fh-ink); font-size: 14px; font-weight: 700; }
+.cu-report .cu-findings small { margin-top: 2px; color: var(--fh-muted); font-size: 12px; }
+.cu-report .cu-finding-text > p { margin-top: 5px; color: var(--fh-ink); font-size: 13px; line-height: 1.85; }
+.cu-report .cu-finding-text summary { min-height: 36px; color: var(--fh-brass-deep); font-size: 12.5px; font-weight: 600; }
+.cu-report .cu-finding-text details p { border: 1px solid var(--fh-line-2); border-radius: 10px; background: var(--fh-paper); margin-bottom: 8px; padding: 10px 12px; color: var(--fh-muted); font-size: 12.5px; line-height: 1.85; }
+
+/* ── «اسأل البائع» ──────────────────────────────────────────────────────── */
+.cu-report .cu-questions ol { display: grid; gap: 8px; border-top: 0; }
+.cu-report .cu-questions li { align-items: flex-start; gap: 11px; border: 1px solid var(--fh-line); border-radius: 12px; padding: 12px 13px; }
+.cu-report .cu-questions li:last-child { border-bottom: 1px solid var(--fh-line); padding-bottom: 12px; }
+.cu-report .cu-questions li > span { display: grid; width: 26px; height: 26px; min-width: 26px; place-items: center; border-radius: 50%; background: var(--fh-brass-wash); color: var(--fh-brass-deep); font-size: 11.5px; font-weight: 700; line-height: 1; }
+.cu-report .cu-questions li p { color: var(--fh-ink); font-size: 13.5px; line-height: 1.85; }
+.cu-report .cu-questions .app-copy-questions { min-height: 40px; border: 1px solid var(--fh-ink); border-radius: 10px; background: var(--fh-ink); padding: 0 15px; color: var(--fh-paper); font-size: 12.5px; font-weight: 600; box-shadow: none; }
+.cu-report .cu-questions .app-copy-questions:hover { background: var(--fh-ink-2); transform: none; }
+
+/* ── Checklist table ───────────────────────────────────────────────────── */
+.cu-report .cu-checklist { border-top: 0; }
+.cu-report .cu-checklist > li { grid-template-columns: 190px minmax(0, 1fr); gap: 18px; border-bottom: 1px solid var(--fh-line); padding-block: 15px; }
+.cu-report .cu-checklist > li:first-child { padding-top: 4px; }
+.cu-report .cu-checklist > li:last-child { padding-bottom: 4px; }
+.cu-report .cu-checklist h3 { color: var(--fh-ink); font-size: 13.5px; font-weight: 700; line-height: 1.65; }
+.cu-report .cu-checklist h3 small { margin-top: 2px; color: var(--fh-muted); font-size: 11.5px; font-weight: 500; }
+.cu-report .cu-checklist ul { gap: 9px; }
+.cu-report .cu-checklist ul li { gap: 5px; border: 1px solid var(--fh-line-2); border-inline-start: 3px solid var(--tone-ink); border-radius: 10px; background: var(--fh-surface); padding: 8px 10px; }
+.cu-report .cu-checklist ul li.is-sound { border: 1px solid var(--fh-line-2); border-inline-start: 3px solid transparent; background: var(--fh-paper); }
+.cu-report .cu-checklist ul span { color: var(--fh-ink); font-size: 12.5px; line-height: 1.65; }
+.cu-report .cu-checklist ul .is-sound span { color: var(--fh-muted); }
+.cu-report .cu-checklist .is-sound .cu-result-label { color: var(--fh-muted); font-weight: 500; }
+.cu-report .cu-checklist span em { color: var(--fh-muted); font-size: 11.5px; }
+.cu-report .cu-section-photos { min-height: 34px; color: var(--fh-brass-deep); font-size: 12.5px; }
+.cu-report .cu-inspector-note { margin-top: 18px; border: 1px solid var(--fh-line-2); border-inline-start: 3px solid var(--fh-brass); border-radius: 12px; background: var(--fh-brass-wash); padding: 14px 16px; }
+.cu-report .cu-inspector-note h3 { color: var(--fh-brass-deep); font-size: 12.5px; font-weight: 700; }
+.cu-report .cu-inspector-note p { margin-top: 4px; color: var(--fh-ink); font-size: 13.5px; line-height: 1.9; }
+
+/* ── Media ─────────────────────────────────────────────────────────────── */
+.cu-report .app-media-item, .cu-report .cu-photo { border-color: var(--fh-line); border-radius: 12px; background: var(--fh-paper-2); }
+.cu-report .app-media-item:hover, .cu-report .cu-photo:hover { border-color: var(--fh-brass); transform: none; }
+.cu-report .cu-photo-tag { inset-block-end: 8px; inset-inline-start: 8px; border-radius: 999px; background: rgb(12 28 33 / 82%); padding: 3px 10px; color: var(--fh-paper); font-size: 11px; font-weight: 600; }
+.cu-report .cu-photo-doc { background: var(--fh-paper-2); color: var(--fh-ink); }
+.cu-report .cu-photo-doc strong { font-size: 12.5px; }
+.cu-report .cu-photo i { width: 44px; height: 44px; background: rgb(248 247 242 / 92%); color: var(--fh-ink); }
+.cu-report .report-pdf-video-placeholder { border: 1px dashed var(--fh-line); border-radius: 12px; background: var(--fh-paper-2); color: var(--fh-muted); font-size: 12px; font-weight: 600; }
+.cu-report .cu-photo-tabs button, .cu-report .ui-filter-tabs button { min-height: 38px; border: 1px solid var(--fh-line); border-radius: 999px; background: var(--fh-surface); padding: 0 14px; color: var(--fh-muted); font-size: 12.5px; font-weight: 600; }
+.cu-report .cu-photo-tabs button:hover, .cu-report .ui-filter-tabs button:hover { border-color: var(--fh-brass); color: var(--fh-ink); }
+.cu-report .cu-photo-tabs button[aria-pressed='true'], .cu-report .ui-filter-tabs button[aria-pressed='true'] { border-color: var(--fh-ink); background: var(--fh-ink); color: var(--fh-paper); }
+.cu-report .cu-photo-tabs span, .cu-report .ui-filter-tabs span { color: inherit; font-size: 11.5px; font-weight: 500; opacity: .8; }
+
+/* ── Vehicle info + limits ─────────────────────────────────────────────── */
+.cu-report .cu-info { border-top: 0; }
+.cu-report .cu-info > div { align-items: baseline; gap: 14px; border-bottom: 1px solid var(--fh-line-2); padding-block: 10px; }
+.cu-report .cu-info dt { color: var(--fh-muted); font-size: 12.5px; font-weight: 500; }
+.cu-report .cu-info dd { color: var(--fh-ink); font-size: 13px; font-weight: 600; }
+
+/* ── Jump bar (phones / tablets) ───────────────────────────────────────── */
+.cu-report .cu-jump { top: 68px; border-bottom: 1px solid var(--fh-line); background: rgb(248 247 242 / 94%); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.cu-report .cu-jump a { color: var(--fh-muted); font-size: 13px; font-weight: 600; }
+.cu-report .cu-jump a:hover { color: var(--fh-ink); }
+
+/* ── The PDF clone (`is-pdf`) ──────────────────────────────────────────────
+   Captured by html2canvas with no outer padding: the A4 margins and the page
+   footer are added by the exporter, and the capture is cut into page slices. */
+.cu-report.is-pdf {
+  display: flex;
+  width: 100%;
+  max-width: none;
+  flex-direction: column;
+  gap: 14px;
+  background: #fff;
+  padding: 0;
+  color: var(--fh-ink);
+}
+.cu-report.is-pdf .cu-report-head { border-radius: 14px; padding: 26px 28px 24px; }
+.cu-report.is-pdf .cu-report-head h2 { font-size: 28px; }
+.cu-report.is-pdf .cu-stack, .cu-report.is-pdf .app-aside { gap: 14px; }
+.cu-report.is-pdf .cu-page, .cu-report.is-pdf .app-panel { padding: 20px 22px 22px; }
+.cu-report.is-pdf .cu-result-copy { padding: 22px 22px 18px; }
+.cu-report.is-pdf .cu-result-rule { padding: 13px 22px 15px; }
+.cu-report.is-pdf .cu-result-copy h2 { font-size: 22px; }
+.cu-report.is-pdf .cu-checklist > li { grid-template-columns: 164px minmax(0, 1fr); gap: 14px; }
+.cu-report.is-pdf .cu-checklist ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.cu-report.is-pdf .cu-photos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.cu-report.is-pdf .cu-photo-tag { position: absolute; }
+.cu-report.is-pdf .cu-jump, .cu-report.is-pdf .app-report-actions, .cu-report.is-pdf .cu-photo-tabs, .cu-report.is-pdf .ui-filter-tabs, .cu-report.is-pdf .cu-section-photos { display: none !important; }
+.cu-report.is-pdf .app-panel { break-inside: avoid; }
+.cu-report.is-pdf .cu-findings li, .cu-report.is-pdf .cu-questions li, .cu-report.is-pdf .cu-checklist > li, .cu-report.is-pdf .cu-info > div, .cu-report.is-pdf .cu-asked > div { break-inside: avoid; }
+
+/* ── Print ─────────────────────────────────────────────────────────────── */
+@media print {
+  @page { size: A4; margin: 12mm; }
+  .cu-report { gap: 14px; background: #fff !important; }
+  /* Paper does not print backgrounds: the dark band turns into a ruled header. */
+  .cu-report .cu-report-head { border: 1px solid var(--fh-line); background: #fff !important; padding: 18px 20px 16px; }
+  .cu-report .cu-report-head::before, .cu-report .cu-report-head::after { display: none; }
+  .cu-report .cu-report-head h2 { color: var(--fh-ink) !important; font-size: 24px; }
+  .cu-report .cu-report-head p { color: var(--fh-muted) !important; }
+  .cu-report .cu-report-head p bdi { color: var(--fh-brass-deep) !important; }
+  .cu-report .cu-report-kicker { color: var(--fh-brass-deep); }
+  .cu-report .cu-report-stamp { border-color: var(--fh-brass); color: var(--fh-brass-deep); }
+  .cu-report .cu-report-stamp small { color: var(--fh-muted); }
+  .cu-report .cu-report-stamp svg { border-radius: 7px; }
+  .cu-report .app-panel, .cu-report .cu-result { border: 1px solid var(--fh-line) !important; border-radius: 12px; background: #fff !important; }
+  .cu-report .cu-result-copy, .cu-report .cu-result-rule { padding: 16px 18px; }
+  .cu-report .cu-result-rule { background: var(--fh-paper) !important; }
+  .cu-report .cu-result-bar span, .cu-report .cu-result-tally li, .cu-report .cu-findings li, .cu-report .cu-checklist ul li, .cu-report .cu-inspector-note, .cu-report .cu-questions li > span, .cu-report .cu-asked > div { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .cu-report .cu-report-stamp { display: none; }
+  .cu-report .cu-stack, .cu-report .app-aside { gap: 12px; }
+  .cu-report .cu-checklist > li { grid-template-columns: 164px minmax(0, 1fr); }
+}
+
+/* ── Responsive ────────────────────────────────────────────────────────── */
+@media (max-width: 720px) {
+  .cu-report .cu-report-head { grid-template-columns: minmax(0, 1fr); border-radius: 16px; padding: 22px 20px 20px; }
+  .cu-report .cu-report-head::after { top: 20px; bottom: 20px; }
+  .cu-report .cu-report-head h2 { font-size: 24px; }
+  .cu-report .cu-report-stamp { display: none; }
+  .cu-report .app-report-actions { gap: 8px; }
+  .cu-report .app-report-actions .btn { flex: 1 1 0; padding-inline: 10px; }
+  .cu-report .app-panel { padding: 18px 16px 18px; }
+  .cu-report .cu-result-copy { padding: 20px 18px 16px; }
+  .cu-report .cu-result-copy h2 { font-size: 21px; }
+  .cu-report .cu-result-rule { padding: 13px 18px 15px; }
+  .cu-report .cu-asked > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .cu-report .cu-findings li { padding: 12px; }
+  .cu-report .cu-questions li { padding: 11px 12px; }
+}

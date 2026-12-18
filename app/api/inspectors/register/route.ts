@@ -2,12 +2,12 @@ import type { NextRequest } from 'next/server'
 import { handleInspectorIntake } from '@/lib/inspector-intake'
 
 /**
- * Intake for the sign-up wizard at `/inspector-signup`.
+ * Second intake alias, kept for existing clients (the mobile app and any cached
+ * bundle) that still post here.
  *
- * The Clerk account is created in the browser before this is called, so by the
- * time the request lands there is a session and the flow is identical to
- * `/api/inspectors/apply`. The two keep separate rate-limit buckets so a burst
- * on one cannot exhaust the other.
+ * Recruitment is a single public application now — email + mobile, no account —
+ * so this is behaviourally identical to `/api/inspectors/apply`. It keeps its
+ * own rate-limit bucket so a burst on one endpoint cannot exhaust the other.
  */
 export async function POST(request: NextRequest) {
   return handleInspectorIntake(request, 'inspector-register')

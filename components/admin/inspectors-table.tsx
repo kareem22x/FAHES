@@ -78,14 +78,14 @@ function StatusForm({ row }: { row: InspectorRow }) {
           type="button"
           onClick={() => setConfirming(true)}
           title="إزالة من قائمة الفاحصين وإعادة الحساب إلى عميل"
-          className="flex items-center gap-1 self-start text-[10px] text-[#94a3b8] transition-colors hover:text-[#e11d48]"
+          className="flex items-center gap-1 self-start text-[13px] text-[#5c6c71] transition-colors hover:text-[#a8372a]"
         >
           <Trash2 size={11} /> إزالة
         </button>
       )}
 
       {state && (
-        <span className={cn('text-[10px]', state.ok ? 'text-[#15803d]' : 'text-[#e11d48]')}>{state.message}</span>
+        <span className={cn('text-[13px]', state.ok ? 'text-[#146b4a]' : 'text-[#a8372a]')}>{state.message}</span>
       )}
     </form>
   )
@@ -108,8 +108,8 @@ export function InspectorsTable({ rows }: { rows: InspectorRow[] }) {
       exportValue: (row) => row.name,
       render: (row) => (
         <div className="flex min-w-0 flex-col">
-          <span className="truncate font-medium text-[#0f172a]">{row.name}</span>
-          <span dir="ltr" className="text-right text-[10px] text-[#94a3b8]">
+          <span className="truncate font-medium text-[#0c1c21]">{row.name}</span>
+          <span dir="ltr" className="text-right text-[13px] text-[#5c6c71]">
             {maskPhone(row.phone)}
           </span>
         </div>
@@ -131,7 +131,7 @@ export function InspectorsTable({ rows }: { rows: InspectorRow[] }) {
       header: 'الخبرة',
       sortValue: (row) => row.experienceYears ?? -1,
       exportValue: (row) => row.experienceYears ?? '',
-      render: (row) => <span className="text-[#475569]">{experienceLabel(row.experienceYears)}</span>,
+      render: (row) => <span className="text-[#5c6c71]">{experienceLabel(row.experienceYears)}</span>,
     },
     {
       key: 'cities',
@@ -139,7 +139,7 @@ export function InspectorsTable({ rows }: { rows: InspectorRow[] }) {
       sortValue: (row) => row.cities.length,
       exportValue: (row) => row.cities.join(' | '),
       render: (row) => (
-        <span className="text-[10px] leading-5 text-[#475569]">
+        <span className="text-[13px] leading-5 text-[#5c6c71]">
           {row.cities.length > 0 ? row.cities.join('، ') : '—'}
         </span>
       ),
@@ -149,7 +149,7 @@ export function InspectorsTable({ rows }: { rows: InspectorRow[] }) {
       key: 'specialties',
       header: 'مجالات الفحص',
       render: (row) => (
-        <span className="text-[10px] leading-5 text-[#475569]">
+        <span className="text-[13px] leading-5 text-[#5c6c71]">
           {row.specialties.length > 0 ? row.specialties.join('، ') : '—'}
         </span>
       ),
@@ -161,7 +161,7 @@ export function InspectorsTable({ rows }: { rows: InspectorRow[] }) {
       sortValue: (row) => (row.hasEquipment ? 1 : 0),
       exportValue: (row) => (row.hasEquipment === null ? '' : row.hasEquipment ? 'متوفرة' : 'غير متوفرة'),
       render: (row) => (
-        <span className="text-[10px] text-[#475569]">
+        <span className="text-[13px] text-[#5c6c71]">
           {row.hasEquipment === null ? '—' : row.hasEquipment ? 'متوفرة' : 'غير متوفرة'}
         </span>
       ),

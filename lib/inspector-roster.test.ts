@@ -22,6 +22,11 @@ function user(overrides: Partial<AppUser> & { id: string }): AppUser {
 
 function application(overrides: Partial<InspectorApplicationRow> & { user_id: string }): InspectorApplicationRow {
   return {
+    id: 'app-1',
+    email: null,
+    status: 'pending',
+    reviewed_at: null,
+    decision_note: '',
     full_name: 'محمد عبدالله القحطاني',
     national_id: '1234567890',
     phone: '0512345678',

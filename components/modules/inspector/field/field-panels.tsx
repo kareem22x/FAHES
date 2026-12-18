@@ -276,7 +276,7 @@ export function FieldQrArchive({
                   <strong style={{ display: 'block', color: 'var(--field-text)', fontSize: 14 }}>
                     {inspection.vehicleLabel}
                   </strong>
-                  <small style={{ display: 'block', marginTop: 4, color: 'var(--field-text-muted)', fontSize: 12 }}>
+                  <small style={{ display: 'block', marginTop: 4, color: 'var(--field-text-muted)', fontSize: 13 }}>
                     {inspection.id} · {inspection.city} · {new Intl.DateTimeFormat('ar-SA', { dateStyle: 'medium' }).format(new Date(inspection.completedAt))}
                   </small>
                 </div>

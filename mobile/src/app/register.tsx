@@ -268,7 +268,8 @@ export default function RegisterScreen() {
                 <Pressable
                   key={card.role}
                   accessibilityRole="radio"
-                  accessibilityState={{ selected }}
+                  accessibilityState={{ checked: selected }}
+                  aria-checked={selected}
                   accessibilityLabel={card.title}
                   onPress={() => {
                     setRole(card.role)

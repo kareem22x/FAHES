@@ -78,7 +78,7 @@ function relativeTime(ms: number) {
 }
 
 const severityTone: Record<AppNotification['severity'], string> = {
-  info: 'bg-sky-50 text-sky-600',
+  info: 'bg-[#f6efe3] text-[#8a5e2b]',
   success: 'bg-emerald-50 text-emerald-600',
   warning: 'bg-amber-50 text-amber-600',
   critical: 'bg-rose-50 text-rose-600',
@@ -219,7 +219,7 @@ export default function InspectorDashboardHeader({
         >
           {unread > 0 ? <BellRing size={17} /> : <Bell size={17} />}
           {unread > 0 && (
-            <span className="absolute -top-1 -left-1 grid min-w-[16px] place-items-center rounded-full bg-rose-500 px-1 text-[9px] font-bold leading-[16px] text-white">
+            <span className="absolute -top-1 -left-1 grid min-w-[16px] place-items-center rounded bg-rose-500 px-1 text-[13px] font-bold leading-[16px] text-white">
               {unread > 9 ? '٩+' : unread}
             </span>
           )}
@@ -232,13 +232,13 @@ export default function InspectorDashboardHeader({
             aria-label="الإشعارات"
             className="absolute left-0 top-[calc(100%+10px)] z-50 w-[330px] max-w-[calc(100vw-32px)] overflow-hidden rounded-xl border border-white/70 bg-white/85 shadow-2xl backdrop-blur-xl"
           >
-            <div className="flex items-center justify-between gap-2 border-b border-[#e3eaf2] px-3.5 py-3">
-              <strong className="text-[12px] text-[#102444]">الإشعارات</strong>
+            <div className="flex items-center justify-between gap-2 border-b border-[#e2e1d7] px-3.5 py-3">
+              <strong className="text-[13px] text-[#0c1c21]">الإشعارات</strong>
               {unread > 0 && (
                 <button
                   type="button"
                   onClick={() => void markAllRead()}
-                  className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[10px] font-medium text-[#0b5cad] transition hover:bg-[#eef4fb]"
+                  className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[13px] font-medium text-[#8a5e2b] transition hover:bg-[#f6efe3]"
                 >
                   <CheckCheck size={13} />
                   تعليم الكل كمقروء
@@ -248,7 +248,7 @@ export default function InspectorDashboardHeader({
 
             <div className="max-h-[360px] overflow-y-auto">
               {notifications.length === 0 ? (
-                <p className="px-4 py-8 text-center text-[11px] text-[#788699]">لا توجد إشعارات حتى الآن.</p>
+                <p className="px-4 py-8 text-center text-[13px] text-[#5c6c71]">لا توجد إشعارات حتى الآن.</p>
               ) : (
                 notifications.map((item) => {
                   const inner = (
@@ -258,11 +258,11 @@ export default function InspectorDashboardHeader({
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="flex items-center gap-1.5">
-                          <strong className="truncate text-[11px] text-[#102444]">{item.title}</strong>
-                          {item.readAt === null && <span className="size-1.5 shrink-0 rounded-full bg-sky-500" />}
+                          <strong className="truncate text-[13px] text-[#0c1c21]">{item.title}</strong>
+                          {item.readAt === null && <span className="size-1.5 shrink-0 rounded-full bg-[#a8763a]" />}
                         </span>
-                        {item.body && <span className="mt-0.5 block truncate text-[10px] text-[#65768d]">{item.body}</span>}
-                        <span className="mt-0.5 block text-[9px] text-[#9aa7b8]">{relativeTime(item.createdAt)}</span>
+                        {item.body && <span className="mt-0.5 block truncate text-[13px] text-[#5c6c71]">{item.body}</span>}
+                        <span className="mt-0.5 block text-[13px] text-[#5c6c71]">{relativeTime(item.createdAt)}</span>
                       </span>
                     </>
                   )
@@ -271,12 +271,12 @@ export default function InspectorDashboardHeader({
                       key={item.id}
                       href={item.href}
                       onClick={() => setBellOpen(false)}
-                      className={`flex items-start gap-2.5 px-3.5 py-2.5 transition hover:bg-[#f5f9ff] ${item.readAt === null ? 'bg-[#f8fbff]' : ''}`}
+                      className={`flex items-start gap-2.5 px-3.5 py-2.5 transition hover:bg-[#f8f7f2] ${item.readAt === null ? 'bg-[#f8f7f2]' : ''}`}
                     >
                       {inner}
                     </Link>
                   ) : (
-                    <div key={item.id} className={`flex items-start gap-2.5 px-3.5 py-2.5 ${item.readAt === null ? 'bg-[#f8fbff]' : ''}`}>
+                    <div key={item.id} className={`flex items-start gap-2.5 px-3.5 py-2.5 ${item.readAt === null ? 'bg-[#f8f7f2]' : ''}`}>
                       {inner}
                     </div>
                   )
@@ -311,19 +311,19 @@ export default function InspectorDashboardHeader({
             aria-label="قائمة الحساب"
             className="absolute left-0 top-[calc(100%+10px)] z-50 w-[290px] max-w-[calc(100vw-32px)] overflow-hidden rounded-xl border border-white/70 bg-white/85 shadow-2xl backdrop-blur-xl"
           >
-            <div className="flex items-center gap-3 border-b border-[#e3eaf2] px-4 py-3.5">
-              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#e5ede6] text-[13px] font-bold text-[#0b1f46]">
+            <div className="flex items-center gap-3 border-b border-[#e2e1d7] px-4 py-3.5">
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#efeee5] text-[13px] font-bold text-[#0c1c21]">
                 {initialsOf(name)}
               </span>
               <div className="min-w-0">
-                <strong className="block truncate text-[12px] text-[#102444]">{name}</strong>
-                <small dir="ltr" className="block text-[10px] text-[#65768d]">{phone || 'رقم غير مضاف'}</small>
+                <strong className="block truncate text-[13px] text-[#0c1c21]">{name}</strong>
+                <small dir="ltr" className="block text-[13px] text-[#5c6c71]">{phone || 'رقم غير مضاف'}</small>
               </div>
             </div>
 
             <div className="px-4 py-3">
               <span
-                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-medium ring-1 ring-inset ${
+                className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-[13px] font-medium ring-1 ring-inset ${
                   verified
                     ? 'bg-emerald-50 text-emerald-700 ring-emerald-200'
                     : 'bg-amber-50 text-amber-700 ring-amber-200'
@@ -334,7 +334,7 @@ export default function InspectorDashboardHeader({
               </span>
             </div>
 
-            <div className="border-t border-[#e3eaf2] py-1">
+            <div className="border-t border-[#e2e1d7] py-1">
               {/* Two destinations, not one, because they are two different things.
                   The profile lives inside the inspector workspace (work scope,
                   availability, verification state); the security settings are
@@ -345,7 +345,7 @@ export default function InspectorDashboardHeader({
                 href="/inspector/settings"
                 role="menuitem"
                 onClick={() => setMenuOpen(false)}
-                className="flex items-center gap-2.5 px-4 py-2.5 text-[11px] text-[#33465f] transition hover:bg-[#f5f9ff]"
+                className="flex items-center gap-2.5 px-4 py-2.5 text-[13px] text-[#5c6c71] transition hover:bg-[#f8f7f2]"
               >
                 <UserRound size={15} />
                 الملف الشخصي والإعدادات
@@ -355,7 +355,7 @@ export default function InspectorDashboardHeader({
                 href="/account"
                 role="menuitem"
                 onClick={() => setMenuOpen(false)}
-                className="flex items-center gap-2.5 px-4 py-2.5 text-[11px] text-[#33465f] transition hover:bg-[#f5f9ff]"
+                className="flex items-center gap-2.5 px-4 py-2.5 text-[13px] text-[#5c6c71] transition hover:bg-[#f8f7f2]"
               >
                 <ShieldCheck size={15} />
                 إعدادات الأمان والتحقق
@@ -365,20 +365,20 @@ export default function InspectorDashboardHeader({
                 type="button"
                 role="menuitem"
                 onClick={() => setTheme(isDark ? 'light' : 'dark')}
-                className="flex w-full items-center gap-2.5 px-4 py-2.5 text-[11px] text-[#33465f] transition hover:bg-[#f5f9ff]"
+                className="flex w-full items-center gap-2.5 px-4 py-2.5 text-[13px] text-[#5c6c71] transition hover:bg-[#f8f7f2]"
               >
                 {mounted && isDark ? <Sun size={15} /> : <Moon size={15} />}
                 {mounted && isDark ? 'التبديل إلى المظهر الفاتح' : 'التبديل إلى المظهر الداكن'}
               </button>
             </div>
 
-            <div className="border-t border-[#e3eaf2] py-1">
+            <div className="border-t border-[#e2e1d7] py-1">
               <button
                 type="button"
                 role="menuitem"
                 onClick={() => void logout()}
                 disabled={signingOut}
-                className="flex w-full items-center gap-2.5 px-4 py-2.5 text-[11px] text-rose-600 transition hover:bg-rose-50 disabled:opacity-60"
+                className="flex w-full items-center gap-2.5 px-4 py-2.5 text-[13px] text-rose-600 transition hover:bg-rose-50 disabled:opacity-60"
               >
                 <LogOut size={15} />
                 {signingOut ? 'جارٍ الخروج…' : 'تسجيل الخروج'}
@@ -388,7 +388,7 @@ export default function InspectorDashboardHeader({
         )}
       </div>
 
-      <ChevronDown size={13} className="hidden text-[#9aa7b8] sm:block" aria-hidden="true" />
+      <ChevronDown size={13} className="hidden text-[#5c6c71] sm:block" aria-hidden="true" />
     </div>
   )
 }

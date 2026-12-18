@@ -2,40 +2,40 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { ArrowLeft, Menu, X } from 'lucide-react'
+import { usePathname } from 'next/navigation'
+import { Menu, X } from 'lucide-react'
 import BrandMark from '@/components/brand-mark'
+import ScrollProgress from '@/components/scroll-progress'
+import LocaleSwitcher from '@/components/locale-switcher'
 import { AccountMenu, AccountMenuInline } from '@/components/modules/account/account-menu'
+import { useI18n } from '@/lib/i18n/client'
 
-export type HeaderNavItem = { href: string; label: string }
+/** One navigation for every public page, so the header never changes between them. */
+const navigation = [
+  { href: '/#services', label: 'خدمات الفحص', labelEn: 'Inspection services' },
+  { href: '/#how-it-works', label: 'دليل الخدمة', labelEn: 'Service guide' },
+  { href: '/#checklist', label: 'بنود الفحص', labelEn: 'Inspection checklist' },
+  { href: '/#cities', label: 'مناطق التغطية', labelEn: 'Coverage areas' },
+  { href: '/#faq', label: 'الأسئلة الشائعة', labelEn: 'FAQ' },
+]
 
 /**
- * Sticky public header: brand, section navigation, the account menu (avatar)
- * and the primary call to action. Below 900px the navigation collapses into a
- * panel that also carries the account links, so a signed-in customer can reach
- * طلباتي / لوحة التحكم from any phone without hunting for a login button.
+ * Public header: the notice line, the brand, the navigation and the account
+ * menu. Below 1120px the navigation collapses into a panel that also carries the
+ * account links. `compact` drops the navigation inside a task such as booking.
  */
 export default function SiteHeader({
-  navigation,
   ctaHref = '/requests/new',
   ctaLabel = 'اطلب فحصًا',
   compact = false,
 }: {
-  navigation: HeaderNavItem[]
   ctaHref?: string
   ctaLabel?: string
   compact?: boolean
 }) {
+  const pathname = usePathname()
+  const { t } = useI18n()
   const [open, setOpen] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
-
-  useEffect(() => {
-    function onScroll() {
-      setScrolled(window.scrollY > 8)
-    }
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
 
   useEffect(() => {
     if (!open) return
@@ -47,45 +47,73 @@ export default function SiteHeader({
   }, [open])
 
   return (
-    <header className={`site-header ${scrolled ? 'is-scrolled' : ''}`}>
-      <div className={`site-container site-header-inner ${compact ? 'is-compact' : ''}`}>
-        <Link href="/" className="site-brand" aria-label="فاحص — الصفحة الرئيسية">
-          <BrandMark className="site-brand-mark" priority />
-          <span>فاحص<span className="site-brand-period">.</span></span>
-        </Link>
-
-        <nav className="site-nav" aria-label="التنقل الرئيسي">
-          {navigation.map((item) => <Link key={item.href} href={item.href}>{item.label}</Link>)}
-        </nav>
-
-        <div className="site-header-actions">
-          <AccountMenu />
-          <Link href={ctaHref} className="site-button site-button-small shine">{ctaLabel} <ArrowLeft size={16} /></Link>
+    <>
+      <ScrollProgress />
+      <div className="gv-top">
+        <div className="gv-wrap">
+          <span>{t('منصة خاصة مستقلة لفحص السيارات المستعملة، وليست جهة حكومية')}</span>
+          <Link href="/help">{t('المساعدة والدعم')}</Link>
         </div>
-
-        <button
-          type="button"
-          className="site-menu-toggle"
-          aria-expanded={open}
-          aria-controls="site-mobile-nav"
-          aria-label={open ? 'إغلاق القائمة' : 'فتح القائمة'}
-          onClick={() => setOpen((value) => !value)}
-        >
-          {open ? <X size={20} /> : <Menu size={20} />}
-        </button>
       </div>
-
-      <div id="site-mobile-nav" className={`site-mobile-nav ${open ? 'is-open' : ''}`} hidden={!open}>
-        <nav aria-label="قائمة الجوال">
-          {navigation.map((item) => (
-            <Link key={item.href} href={item.href} onClick={() => setOpen(false)}>{item.label}</Link>
-          ))}
-          <AccountMenuInline />
-          <Link className="site-mobile-cta" href={ctaHref} onClick={() => setOpen(false)}>
-            {ctaLabel} <ArrowLeft size={16} />
+      <header className="gv-header">
+        <div className="gv-wrap gv-header-in">
+          <Link href="/" className="gv-brand" aria-label={t('فاحص، الصفحة الرئيسية')}>
+            <BrandMark className="gv-brand-mark" priority />
+            <span><b>فاحص</b><small>{t('فحص السيارات المستعملة')}</small></span>
           </Link>
+          {!compact && (
+            <nav className="gv-nav" aria-label={t('التنقل الرئيسي')}>
+              {[{ href: '/', label: 'الرئيسية', labelEn: 'Home' }, ...navigation].map((item) => {
+                const current = item.href === pathname
+                return (
+                  <Link key={item.href} href={item.href} className={current ? 'is-current' : undefined} aria-current={current ? 'page' : undefined}>
+                    {t(item.label, item.labelEn)}
+                  </Link>
+                )
+              })}
+            </nav>
+          )}
+          <div className="gv-header-end">
+            <LocaleSwitcher />
+            <AccountMenu />
+            {compact && <Link href={ctaHref} className="gv-btn">{t(ctaLabel)}</Link>}
+          </div>
+          <button
+            type="button"
+            className="gv-menu"
+            aria-expanded={open}
+            aria-controls="gv-mobile"
+            aria-label={open ? t('إغلاق القائمة') : t('فتح القائمة')}
+            onClick={() => setOpen((value) => !value)}
+          >
+            {open ? <X size={24} /> : <Menu size={24} />}
+          </button>
+        </div>
+        <nav id="gv-mobile" className="gv-mobile" aria-label={t('قائمة الجوال')} hidden={!open}>
+          {navigation.map((item) => (
+            <Link key={item.href} href={item.href} onClick={() => setOpen(false)}>{t(item.label, item.labelEn)}</Link>
+          ))}
+          <Link href="/help" onClick={() => setOpen(false)}>{t('المساعدة والدعم')}</Link>
+          <AccountMenuInline />
         </nav>
+      </header>
+    </>
+  )
+}
+
+export function SiteFooter() {
+  const { t } = useI18n()
+  return (
+    <footer className="gv-footer">
+      <div className="gv-wrap gv-footer-in">
+        <div><h2>{t('الخدمة')}</h2><Link href="/requests/new">{t('طلب فحص سيارة')}</Link><Link href="/#services">{t('أنواع الفحص')}</Link><Link href="/#cities">{t('مناطق التغطية')}</Link></div>
+        <div><h2>{t('الدعم والمساعدة')}</h2><Link href="/help">{t('مركز المساعدة')}</Link><Link href="/support/tickets">{t('تذاكر الدعم')}</Link><Link href="/#faq">{t('الأسئلة الشائعة')}</Link></div>
+        <div><h2>{t('عن فاحص')}</h2><Link href="/become-inspector">{t('انضم كفاحص')}</Link><Link href="/terms">{t('الشروط والأحكام')}</Link><Link href="/privacy">{t('سياسة الخصوصية')}</Link></div>
       </div>
-    </header>
+      <div className="gv-wrap gv-footer-end">
+        <span className="gv-footer-brand"><BrandMark className="gv-brand-mark" tone="paper" />{t('فاحص')}</span>
+        <span>{t('© 2026 فاحص. جميع الحقوق محفوظة.')}</span>
+      </div>
+    </footer>
   )
 }

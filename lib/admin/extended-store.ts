@@ -683,7 +683,6 @@ export type AnalyticsSummary = {
   totalRevenue: number
   avgDuration: number | null
   violationCount: number
-  openDisputes: number
   openTickets: number
   cityDistribution: { city: string; count: number }[]
   inspectionTrend: { date: string; count: number; completed: number }[]
@@ -702,7 +701,6 @@ export async function getAnalyticsSummary(): Promise<AnalyticsSummary> {
     activeInspectorsResult,
     pendingResult,
     violationsResult,
-    disputesResult,
     ticketsResult,
     inspectorStatsResult,
   ] = await Promise.all([
@@ -714,8 +712,7 @@ export async function getAnalyticsSummary(): Promise<AnalyticsSummary> {
     supabase.from('user_profiles').select('*', { count: 'exact', head: true }).eq('inspector_status', 'approved'),
     supabase.from('user_profiles').select('*', { count: 'exact', head: true }).eq('inspector_status', 'pending'),
     supabase.from('inspector_violations').select('*', { count: 'exact', head: true }).eq('resolved', false),
-    supabase.from('disputes').select('*', { count: 'exact', head: true }).in('status', ['open', 'under_review']),
-    supabase.from('inspector_support_tickets').select('*', { count: 'exact', head: true }).in('status', ['open', 'in_review']),
+    supabase.from('support_tickets').select('*', { count: 'exact', head: true }).not('status', 'in', '(resolved,closed)'),
     supabase.from('inspector_stats').select('inspector:inspector_id(name), total_inspections, completed_count, avg_rating').order('total_inspections', { ascending: false }).limit(10),
   ])
 
@@ -779,7 +776,6 @@ export async function getAnalyticsSummary(): Promise<AnalyticsSummary> {
     totalRevenue: 0, // Would need pricing data to compute
     avgDuration: null,
     violationCount: violationsResult.count ?? 0,
-    openDisputes: disputesResult.count ?? 0,
     openTickets: ticketsResult.count ?? 0,
     cityDistribution,
     inspectionTrend,

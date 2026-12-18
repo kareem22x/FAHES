@@ -88,12 +88,12 @@ export function StaffProfile({
       <GlassPanel className="p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="flex size-11 items-center justify-center rounded-xl bg-[#eef4ff] text-[#2563eb]">
+            <div className="flex size-11 items-center justify-center rounded-xl bg-[#f6efe3] text-[#8a5e2b]">
               <IdCard size={22} />
             </div>
             <div>
-              <h2 className="text-sm font-semibold text-[#102444]">{name}</h2>
-              <p className="text-[11px] text-[#65768d]">
+              <h2 className="text-sm font-semibold text-[#0c1c21]">{name}</h2>
+              <p className="text-[13px] text-[#5c6c71]">
                 {isOwner ? 'مالك المنصة' : 'مشرف منصة'} · {roleLabels[role] ?? role}
               </p>
             </div>
@@ -134,8 +134,8 @@ export function StaffProfile({
         </dl>
 
         {surface !== null && (
-          <p className="mt-4 rounded-lg border border-[#e3eaf2] bg-[#f8fafc] px-3 py-2 text-[11px] leading-5 text-[#65768d]">
-            أنت تعمل حاليًا من واجهة <strong className="text-[#102444]">{surface === 'support' ? 'الدعم الفني' : surface === 'inspector' ? 'الفاحص' : 'العميل'}</strong>.
+          <p className="mt-4 rounded-lg border border-[#e2e1d7] bg-[#f8f7f2] px-3 py-2 text-[13px] leading-5 text-[#5c6c71]">
+            أنت تعمل حاليًا من واجهة <strong className="text-[#0c1c21]">{surface === 'support' ? 'الدعم الفني' : surface === 'inspector' ? 'الفاحص' : 'العميل'}</strong>.
             وضع العرض يغيّر مساحة العمل المعروضة، ولا يغيّر دور حسابك أو صلاحياته.
           </p>
         )}
@@ -144,8 +144,8 @@ export function StaffProfile({
       {/* ── Privileges ───────────────────────────────────────────────────── */}
       <GlassPanel className="p-5">
         <div className="flex items-center gap-2">
-          <ShieldCheck size={16} className="text-[#2563eb]" />
-          <h2 className="text-sm font-semibold text-[#102444]">الصلاحيات</h2>
+          <ShieldCheck size={16} className="text-[#8a5e2b]" />
+          <h2 className="text-sm font-semibold text-[#0c1c21]">الصلاحيات</h2>
         </div>
         <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
           {[
@@ -154,13 +154,13 @@ export function StaffProfile({
             'مراجعة الطلبات والتقارير',
             'الدعم الفني والتذاكر',
           ].map((item) => (
-            <li key={item} className="flex items-center gap-2 text-[11px] text-[#475d78]">
+            <li key={item} className="flex items-center gap-2 text-[13px] text-[#5c6c71]">
               <BadgeCheck size={14} className="shrink-0 text-emerald-600" />
               {item}
             </li>
           ))}
         </ul>
-        <p className="mt-4 text-[11px] leading-6 text-[#77827b]">
+        <p className="mt-4 text-[13px] leading-6 text-[#5c6c71]">
           الصلاحيات تُشتق من معرّف الحساب في بيئة الخادم، لا من قيمة مخزّنة في قاعدة البيانات — لذلك
           لا يمكن رفعها من الواجهة.
         </p>
@@ -170,8 +170,8 @@ export function StaffProfile({
       {workload && (
         <GlassPanel className="p-5">
           <div className="flex items-center gap-2">
-            <LifeBuoy size={16} className="text-[#2563eb]" />
-            <h2 className="text-sm font-semibold text-[#102444]">حِمل الدعم الفني</h2>
+            <LifeBuoy size={16} className="text-[#8a5e2b]" />
+            <h2 className="text-sm font-semibold text-[#0c1c21]">حِمل الدعم الفني</h2>
           </div>
           <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
             <Metric
@@ -197,7 +197,7 @@ export function StaffProfile({
               tone="neutral"
             />
           </div>
-          <Link href="/admin/support" className="mt-4 inline-flex items-center gap-1 text-[11px] font-semibold text-[#2563eb] hover:underline">
+          <Link href="/admin/support" className="mt-4 inline-flex items-center gap-1 text-[13px] font-semibold text-[#8a5e2b] hover:underline">
             الانتقال إلى لوحة الدعم الفني <ArrowLeft size={14} />
           </Link>
         </GlassPanel>
@@ -206,24 +206,24 @@ export function StaffProfile({
       {/* ── Account-level security ───────────────────────────────────────── */}
       <GlassPanel className="p-5">
         <div className="flex items-center gap-2">
-          <MonitorSmartphone size={16} className="text-[#2563eb]" />
-          <h2 className="text-sm font-semibold text-[#102444]">الأمان وإعدادات الحساب</h2>
+          <MonitorSmartphone size={16} className="text-[#8a5e2b]" />
+          <h2 className="text-sm font-semibold text-[#0c1c21]">الأمان وإعدادات الحساب</h2>
         </div>
-        <p className="mt-2 text-[11px] leading-6 text-[#65768d]">
+        <p className="mt-2 text-[13px] leading-6 text-[#5c6c71]">
           بيانات الدخول وكلمة المرور وتوثيق الهوية تُدار على مستوى الحساب نفسه، لا على مستوى لوحة
           الإدارة — وهي المكان الوحيد الذي يمكن تغييرها منه.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           <Link
             href="/account"
-            className="inline-flex items-center gap-1 rounded-lg border border-[#e3eaf2] bg-white px-3 py-2 text-[11px] font-semibold text-[#102444] transition-colors hover:border-[#c9d8ea] hover:bg-[#f8fafc]"
+            className="inline-flex items-center gap-1 rounded-lg border border-[#e2e1d7] bg-white px-3 py-2 text-[13px] font-semibold text-[#0c1c21] transition-colors hover:border-[#cfcec3] hover:bg-[#f8f7f2]"
           >
             إعدادات الحساب والأمان <ArrowLeft size={14} />
           </Link>
           {!phoneVerified && (
             <Link
               href="/verify-phone"
-              className="inline-flex items-center gap-1 rounded-lg bg-[#2563eb] px-3 py-2 text-[11px] font-semibold text-white transition-colors hover:bg-[#1d4ed8]"
+              className="inline-flex items-center gap-1 rounded-lg bg-[#0c1c21] px-3 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[#16333a]"
             >
               توثيق الرقم الآن <ArrowLeft size={14} />
             </Link>
@@ -244,12 +244,12 @@ function Row({
   children: React.ReactNode
 }) {
   return (
-    <div className="flex items-center justify-between gap-3 border-b border-[#f0f4f9] pb-2 last:border-0">
-      <dt className="flex items-center gap-2 text-[11px] text-[#65768d]">
-        <span className="text-[#94a3b8]">{icon}</span>
+    <div className="flex items-center justify-between gap-3 border-b border-[#e2e1d7] pb-2 last:border-0">
+      <dt className="flex items-center gap-2 text-[13px] text-[#5c6c71]">
+        <span className="text-[#5c6c71]">{icon}</span>
         {label}
       </dt>
-      <dd className="text-[11px] font-semibold text-[#102444]">{children}</dd>
+      <dd className="text-[13px] font-semibold text-[#0c1c21]">{children}</dd>
     </div>
   )
 }
@@ -266,11 +266,11 @@ function Metric({
   tone: 'good' | 'warn' | 'neutral'
 }) {
   const valueTone =
-    tone === 'good' ? 'text-emerald-600' : tone === 'warn' ? 'text-amber-600' : 'text-[#102444]'
+    tone === 'good' ? 'text-emerald-600' : tone === 'warn' ? 'text-amber-600' : 'text-[#0c1c21]'
   return (
-    <div className="rounded-lg border border-[#e3eaf2] bg-[#f8fafc] px-3 py-3">
-      <div className="flex items-center gap-1.5 text-[10px] text-[#65768d]">
-        <span className="text-[#94a3b8]">{icon}</span>
+    <div className="rounded-lg border border-[#e2e1d7] bg-[#f8f7f2] px-3 py-3">
+      <div className="flex items-center gap-1.5 text-[13px] text-[#5c6c71]">
+        <span className="text-[#5c6c71]">{icon}</span>
         {label}
       </div>
       <p className={`mt-1.5 text-lg font-bold tabular-nums ${valueTone}`}>{value}</p>

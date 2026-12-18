@@ -1,264 +1,203 @@
+import type { Metadata } from 'next'
+import Image from 'next/image'
 import Link from 'next/link'
-import BrandMark from '@/components/brand-mark'
-import SiteHeader from '@/components/site-header'
-import ScrollProgress from '@/components/scroll-progress'
-import TiltFrame from '@/components/tilt-frame'
-import FaqAccordion from '@/components/faq-accordion'
-import CitiesSection from '@/components/cities-section'
+import { ArrowLeft, CarFront, ChevronDown, Clock3, Cpu, FileText, MapPin, ShieldCheck, Users, Wallet, Wrench } from 'lucide-react'
+import SiteHeader, { SiteFooter } from '@/components/site-header'
 import CountUp from '@/components/count-up'
-import FloatingParticles from '@/components/motion/particle-system'
-import { SUPPORTED_CITIES } from '@/lib/locations/saudi-cities'
-import {
-  ArrowLeft,
-  BadgeCheck,
-  CarFront,
-  Check,
-  ClipboardCheck,
-  Clock3,
-  FileText,
-  MapPin,
-  ShieldCheck,
-  Star,
-  TriangleAlert,
-} from 'lucide-react'
+import { expectedChecklistKeys, inspectionSections } from '@/lib/inspection-report'
+import { COMING_SOON_CITIES, SUPPORTED_CITIES, supportedCityProfiles } from '@/lib/locations/saudi-cities'
+import { siteUrl } from '@/lib/utils'
+import { inspectionServices } from '@/types/booking'
+import { QuickRequest, ServiceTabs } from './home-parts'
 
-const steps = [
-  { number: '01', title: 'حدد موقع السيارة', text: 'اختر مدينتها وحيّها في المنطقة الشرقية، حتى لو كنت في مدينة ثانية.' },
-  { number: '02', title: 'يصلها الفاحص', text: 'فاحص قريب يزور السيارة ويفحصها على الطبيعة.' },
-  { number: '03', title: 'استلم تقريرك', text: 'تقرير بالصور والملاحظات يصلك وين ما كنت.' },
-]
+export const metadata: Metadata = { alternates: { canonical: '/' } }
 
 const services = [
-  { icon: CarFront, title: 'فحص شامل', text: 'صورة متكاملة عن حالة السيارة من الداخل والخارج.' },
-  { icon: ShieldCheck, title: 'فحص الهيكل والبوية', text: 'كشف الحوادث والرشوش وآثار الإصلاح.' },
-  { icon: FileText, title: 'فحص ميكانيكي', text: 'تقييم المحرك والقير والأنظمة الأساسية.' },
-  { icon: ClipboardCheck, title: 'فحص حسب الطلب', text: 'اختر النقاط التي تهمك قبل اتخاذ قرارك.' },
+  { slug: 'full', icon: CarFront, title: 'فحص شامل', text: 'معاينة السيارة من الداخل والخارج في تقرير واحد. الخيار الأنسب إذا لم تحدد المشكلة بعد.' },
+  { slug: 'body', icon: ShieldCheck, title: 'فحص الهيكل والبوية', text: 'الكشف عن آثار الحوادث والرش وإصلاحات الهيكل الظاهرة.' },
+  { slug: 'mechanical', icon: Wrench, title: 'فحص ميكانيكي', text: 'تقييم حالة المحرك وناقل الحركة ونظام التعليق.' },
+  { slug: 'computer', icon: Cpu, title: 'فحص كمبيوتر', text: 'قراءة أعطال الكمبيوتر وسجل الصيانة.' },
 ]
+
+const steps = [
+  { title: 'انشر طلبك', text: 'حدد مدينة السيارة وحيّها ونوع الفحص. النشر بدون أي مبلغ.' },
+  { title: 'اختر العرض المناسب', text: 'يرسل لك الفاحصون أسعارهم، فتقارن بينها وتقبل ما يناسبك.' },
+  { title: 'يزور الفاحص السيارة', text: 'تتم المعاينة في موقع السيارة، وتستغرق عادةً من 30 إلى 60 دقيقة.' },
+  { title: 'استلم التقرير', text: 'يصلك التقرير في حسابك بالصور والملاحظات ونتيجة كل بند.' },
+]
+
+const sample = [
+  { name: 'المحرك', state: 'سليم', tone: 'ok' },
+  { name: 'ناقل الحركة', state: 'سليم', tone: 'ok' },
+  { name: 'الهيكل الخارجي', state: 'مرشوش', tone: 'info' },
+  { name: 'المكيف', state: 'ملاحظة', tone: 'warn' },
+  { name: 'الإطارات', state: 'متضرر', tone: 'bad' },
+]
+
+const cityList = `${SUPPORTED_CITIES.slice(0, -1).join('، ')}، و${SUPPORTED_CITIES[SUPPORTED_CITIES.length - 1]}`
 
 const faqs = [
-  { question: 'أقدر أفحص السيارة وأنا في مدينة ثانية؟', answer: 'نعم، حدد موقع السيارة في الشرقية وسيتوجه الفاحص إليها، وتستلم التقرير عن بُعد.' },
-  { question: 'وش المدن والمحافظات اللي تشملها التغطية؟', answer: 'تشمل التغطية مدن ومحافظات المنطقة الشرقية، من الدمام والخبر إلى الأحساء والجبيل وحفر الباطن.' },
-  { question: 'كم يستغرق فحص السيارة؟', answer: 'يستغرق الفحص عادةً من 30 إلى 60 دقيقة، حسب نوع الفحص وحالة السيارة.' },
-  { question: 'ماذا يتضمن تقرير الفحص؟', answer: 'تحصل على ملاحظات الفاحص وصور للسيارة وتقييم واضح لأهم أجزائها.' },
+  { question: 'هل يمكنني فحص السيارة وأنا في مدينة أخرى؟', answer: 'نعم. حدد موقع السيارة في المنطقة الشرقية، ويتوجه إليها الفاحص، ويصلك التقرير في حسابك أينما كنت.' },
+  { question: 'ما المدن التي تشملها التغطية؟', answer: `نغطي حاليًا ${cityList}. باقي مدن المنطقة الشرقية قيد التغطية.` },
+  { question: 'كم سعر الفحص؟', answer: 'يحدد كل فاحص سعره على طلبك، فتقارن العروض وتختار. نشر الطلب بدون أي مبلغ، ولا يبدأ الفحص قبل أن تقبل عرضًا.' },
+  { question: 'كم يستغرق الفحص؟', answer: 'يستغرق عادةً من 30 إلى 60 دقيقة، بحسب نوع الفحص وحالة السيارة.' },
+  { question: 'هل يغني الفحص عن مركز الصيانة؟', answer: 'لا. الفحص معاينة ظاهرية في موقع السيارة، ولا يكشف العيوب المخفية ولا يغني عن مركز صيانة متخصص.' },
 ]
 
-const navigation = [
-  { href: '#how-it-works', label: 'كيف تعمل المنصة؟' },
-  { href: '#services', label: 'خدمات الفحص' },
-  { href: '#cities', label: 'مناطق التغطية' },
-  { href: '#faq', label: 'الأسئلة الشائعة' },
-]
-
-const proofPoints = [
-  { icon: ShieldCheck, title: 'فاحصون مستقلون', text: 'رأي مهني ومحايد' },
-  { icon: FileText, title: 'تقرير واضح', text: 'تفاصيل تساعدك تقرر' },
-  { icon: MapPin, title: 'مدن الشرقية', text: 'الفحص عند السيارة' },
-  { icon: Clock3, title: 'أنت في مكانك', text: 'تقريرك يصلك عن بُعد' },
-]
-
-const stats = [
-  { value: SUPPORTED_CITIES.length, suffix: '', label: 'مدن مدعومة', note: 'متاحة الآن في المنطقة الشرقية' },
-  { value: services.length, suffix: '', label: 'أنواع فحص', note: 'شامل، هيكل، ميكانيكي، حسب الطلب' },
-  { value: 3, suffix: '', label: 'خطوات فقط', note: 'من إرسال الطلب إلى التقرير' },
-  { value: 60, suffix: '', label: 'دقيقة', note: 'متوسط مدة الفحص الميداني' },
-]
-
-const reportChecks = [
-  { label: 'الهيكل والبوية', state: 'سليم', good: true },
-  { label: 'المحرك والقير', state: 'سليم', good: true },
-  { label: 'الإطارات', state: 'تحتاج متابعة', good: false },
-] as const
+function structuredData() {
+  const url = siteUrl()
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Service',
+        name: 'فاحص — فحص سيارات في المنطقة الشرقية',
+        serviceType: 'فحص سيارات قبل الشراء',
+        url,
+        provider: { '@type': 'Organization', name: 'فاحص', url, logo: `${url}/icons/icon-512.png` },
+        areaServed: SUPPORTED_CITIES.map((name) => ({ '@type': 'City', name })),
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: faqs.map((item) => ({
+          '@type': 'Question',
+          name: item.question,
+          acceptedAnswer: { '@type': 'Answer', text: item.answer },
+        })),
+      },
+    ],
+  }
+}
 
 export default function Page() {
   return (
-    <main className="site-shell">
-      <ScrollProgress />
+    <div className="gv">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData()).replace(/</g, '\\u003c') }}
+      />
+      <SiteHeader />
 
-      <div className="site-topline">
-        <div className="site-container site-topline-inner">
-          <span className="site-live-dot" />
-          <span>سيارتك بالشرقية؟ نفحصها وأنت في مدينة ثانية</span>
-          <Link href="/requests/new">اطلب فحصك الآن <ArrowLeft size={14} /></Link>
-        </div>
-      </div>
-
-      <SiteHeader navigation={navigation} />
-
-      <section className="site-hero">
-        <div className="site-hero-aurora" aria-hidden="true" />
-        <div className="site-hero-veil" aria-hidden="true" />
-        <FloatingParticles count={22} className="hero-particles" aria-hidden="true" />
-
-        <div className="site-container site-hero-grid">
-          <div className="site-hero-copy hero-stagger">
-            <div className="site-eyebrow site-eyebrow-light">فحص سيارات في المنطقة الشرقية</div>
-            <h1>فحص سيارات احترافي<br /><span>في المنطقة الشرقية</span></h1>
-            <p className="site-hero-description">
-              اطلب فاحصًا إلى موقع السيارة، وتابع طلبك واستلم تقريرًا مفصلًا بالصور والملاحظات لمساعدتك على اتخاذ قرار الشراء.
-            </p>
-            <div className="site-hero-actions">
-              <Link href="/requests/new" className="site-button site-button-light shine magnetic-button">اطلب فحص سيارتك <ArrowLeft size={18} /></Link>
-              <Link href="/become-inspector" className="site-text-link">انضم كفاحص <ArrowLeft size={16} /></Link>
+      <main>
+        <section className="gv-hero">
+          <Image src="/cities/khobar.webp" alt="" fill priority sizes="100vw" className="gv-hero-photo" />
+          <div className="gv-wrap gv-hero-in">
+            <div className="gv-hero-text">
+              <p className="gv-eyebrow">فحص مستقل · المنطقة الشرقية</p>
+              <h1>فحص السيارات المستعملة <span>في المنطقة الشرقية</span></h1>
+              <p className="gv-lead">فاحص مستقل يزور السيارة في موقعها، ويرسل لك تقريرًا مصورًا بنتيجة {expectedChecklistKeys.length} بندًا، حتى لو كنت في مدينة أخرى.</p>
+              <div className="gv-hero-actions">
+                <Link href="/requests/new" className="gv-btn is-white">ابدأ طلب فحص <ArrowLeft size={18} /></Link>
+                <Link href="#how-it-works" className="gv-hero-link">دليل الخدمة <ArrowLeft size={16} /></Link>
+              </div>
+              <div className="gv-stats">
+                <div><strong><CountUp to={expectedChecklistKeys.length} /></strong><span>بندًا مفحوصًا</span></div>
+                <div><strong><bdi dir="ltr">30–60</bdi></strong><span>دقيقة في الموقع</span></div>
+                <div><strong><CountUp to={SUPPORTED_CITIES.length} /></strong><span>مدن ومحافظات</span></div>
+                <div><strong><CountUp to={services.length} /></strong><span>أنواع فحص</span></div>
+              </div>
             </div>
-            <div className="site-hero-proof">
-              <div className="site-proof-avatars" aria-hidden="true"><MapPin size={19} /></div>
-              <p><strong>مدن ومحافظات الشرقية</strong><span>حدد موقع السيارة عند الطلب</span></p>
-              <span className="site-proof-divider" />
-              <p className="site-rating"><strong><Star size={14} fill="currentColor" /> طلب · عرض · تقرير</strong><span>تابعها من حسابك</span></p>
+            <QuickRequest
+              cities={supportedCityProfiles.map((city) => ({ value: city.slug, label: city.name }))}
+              services={inspectionServices.map((service) => ({ value: service.slug, label: service.name }))}
+            />
+          </div>
+        </section>
+
+        <section id="services" className="gv-section">
+          <div className="gv-wrap">
+            <div className="gv-head reveal"><span className="gv-idx">ما نقدّمه</span><h2>خدمات الفحص</h2><p>اختر نوع الفحص الذي تحتاجه، وابدأ طلبك مباشرة.</p></div>
+            <ul className="gv-cards stagger-on-view">
+              {services.map(({ slug, icon: Icon, title, text }, index) => (
+                <li key={slug} className={index === 0 ? 'gv-card is-feature' : 'gv-card'}>
+                  {index === 0 && <span className="gv-card-tag">الأكثر طلبًا</span>}
+                  <span className="gv-icon" aria-hidden="true"><Icon size={20} /></span>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                  <Link href={`/requests/new?service=${slug}`} className="gv-btn" aria-label={`اطلب ${title}`}>اطلب الخدمة <ArrowLeft size={15} /></Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section id="how-it-works" className="gv-section is-tint">
+          <div className="gv-wrap gv-guide">
+            <div>
+              <div className="gv-head reveal"><span className="gv-idx">كيف تعمل الخدمة</span><h2>دليل الخدمة</h2><p>كل ما تحتاج معرفته قبل أن تطلب الفحص.</p></div>
+              <ServiceTabs tabs={[
+                { id: 'steps', label: 'خطوات الطلب', content: <ol className="gv-steps stagger-on-view">{steps.map((step) => <li key={step.title}><h3>{step.title}</h3><p>{step.text}</p></li>)}</ol> },
+                { id: 'needs', label: 'المتطلبات', content: <ul className="gv-list stagger-on-view"><li>الشركة المصنعة والموديل وسنة الصنع</li><li>مدينة السيارة وحيّها</li><li>الموعد المناسب للفحص</li><li>رابط إعلان السيارة، إن وجد (اختياري)</li></ul> },
+                { id: 'report', label: 'محتوى التقرير', content: <ul className="gv-list stagger-on-view"><li>نتيجة كل بند من بنود الفحص الـ{expectedChecklistKeys.length}</li><li>البنود التي تحتاج مراجعة قبل الشراء</li><li>صور السيارة وملاحظات الفاحص</li><li>أسئلة جاهزة ترسلها للبائع عن الملاحظات</li></ul> },
+              ]} />
             </div>
+            <aside className="gv-facts reveal" aria-label="بطاقة الخدمة">
+              <span className="gv-facts-kicker">بطاقة الخدمة</span>
+              <dl>
+                <div><dt><Users size={22} aria-hidden="true" />الفئة المستفيدة</dt><dd>مشترو السيارات المستعملة</dd></div>
+                <div><dt><Clock3 size={22} aria-hidden="true" />مدة الفحص</dt><dd>من 30 إلى 60 دقيقة عادةً</dd></div>
+                <div><dt><MapPin size={22} aria-hidden="true" />مكان الفحص</dt><dd>في موقع السيارة</dd></div>
+                <div><dt><Wallet size={22} aria-hidden="true" />تكلفة الخدمة</dt><dd>بحسب عرض الفاحص الذي تقبله، ونشر الطلب بدون أي مبلغ</dd></div>
+              </dl>
+              <Link href="/requests/new" className="gv-btn is-wide">ابدأ الخدمة</Link>
+            </aside>
           </div>
+        </section>
 
-          <div className="site-hero-art" data-reveal="zoom" aria-label="معاينة تقرير فحص سيارة">
-            <TiltFrame className="site-hero-frame">
-              <div className="site-art-glow" aria-hidden="true" />
-              <div className="site-art-grid" aria-hidden="true" />
-
-              <div className="tilt-layer tilt-layer-top">
-                <div className="site-float-note site-float-note-top">
-                  <span className="site-note-icon"><BadgeCheck size={19} /></span>
-                  <span><strong>فاحص معتمد</strong><small>تم التحقق من بياناته</small></span>
-                  <Check size={17} className="site-note-check" />
-                </div>
+        <section id="checklist" className="gv-section">
+          <div className="gv-wrap gv-check">
+            <div>
+              <div className="gv-head reveal"><span className="gv-idx">التقرير</span><h2>بنود الفحص</h2><p>{expectedChecklistKeys.length} بندًا في {inspectionSections.length} أقسام، يسجل الفاحص نتيجة كل بند منها.</p></div>
+              <div className="gv-acc is-grid stagger-on-view">
+                {inspectionSections.map((section) => (
+                  <details key={section.id}>
+                    <summary>{section.title}<ChevronDown size={20} aria-hidden="true" /></summary>
+                    <ul>{section.items.map((item) => <li key={item.id}>{item.label}</li>)}</ul>
+                  </details>
+                ))}
               </div>
-
-              <article className="site-report-card">
-                <div className="site-report-head">
-                  <div><span className="site-report-kicker">خدمة فاحص</span><strong>فحص ميداني للسيارة</strong></div>
-                  <span className="site-report-status"><span /> مكتمل</span>
-                </div>
-                <div className="site-car-visual">
-                  <div className="site-car-orbit site-car-orbit-one" aria-hidden="true" />
-                  <div className="site-car-orbit site-car-orbit-two" aria-hidden="true" />
-                  <span className="site-car-icon"><CarFront size={92} strokeWidth={1.05} /></span>
-                </div>
-                <div className="site-report-body">
-                  <div className="site-score">
-                    <svg viewBox="0 0 72 72" className="site-score-ring" aria-hidden="true">
-                      <circle cx="36" cy="36" r="30" className="site-score-track" />
-                      <circle cx="36" cy="36" r="30" className="site-score-arc" />
-                    </svg>
-                    <div className="site-score-value"><strong>92</strong><small>نقاط الثقة</small></div>
-                  </div>
-                  <ul className="site-report-checks">
-                    {reportChecks.map((check) => (
-                      <li key={check.label}>
-                        <span className={`site-check-icon ${check.good ? 'is-good' : 'is-warn'}`}>
-                          {check.good ? <Check size={13} /> : <TriangleAlert size={13} />}
-                        </span>
-                        <span>{check.label}</span>
-                        <small className={check.good ? 'is-good' : 'is-warn'}>{check.state}</small>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div className="site-report-footer"><span><ClipboardCheck size={16} /> 48 بندًا مفحوصًا</span><span>التقرير كامل <ArrowLeft size={14} /></span></div>
-              </article>
-
-              <div className="tilt-layer tilt-layer-bottom">
-                <div className="site-float-note site-float-note-bottom">
-                  <span className="site-map-pin"><MapPin size={18} /></span>
-                  <span><strong>الفاحص في موقع السيارة</strong><small>أنت تتابع من أي مكان</small></span>
-                  <span className="site-ping" />
-                </div>
-              </div>
-
-              <span className="site-art-caption"><Clock3 size={14} /> تقريرك جاهز بعد الفحص مباشرة</span>
-            </TiltFrame>
-          </div>
-        </div>
-      </section>
-
-      <section className="site-trust-strip" aria-label="مزايا فاحص">
-        <div className="site-container site-trust-grid stagger-on-view">
-          {proofPoints.map(({ icon: Icon, title, text }) => (
-            <div key={title}><span className="site-trust-icon"><Icon size={21} /></span><span><strong>{title}</strong><small>{text}</small></span></div>
-          ))}
-        </div>
-      </section>
-
-      <section className="site-stats" aria-label="فاحص بالأرقام">
-        <div className="site-container site-stats-grid stagger-on-view">
-          {stats.map((stat) => (
-            <div key={stat.label} className="site-stat">
-              <strong><CountUp to={stat.value} suffix={stat.suffix} /></strong>
-              <span className="site-stat-label">{stat.label}</span>
-              <small>{stat.note}</small>
             </div>
-          ))}
-        </div>
-      </section>
-
-      <section id="how-it-works" className="site-section">
-        <div className="site-container">
-          <div className="site-section-heading" data-reveal="start">
-            <div><span className="site-eyebrow">خطوات سهلة وواضحة</span><h2>من طلبك إلى تقريرك،<br /><span>كل شيء بمكانه.</span></h2></div>
-            <p>أنت بعيد عن السيارة؟ نتولى الفحص في موقعها ونوصل لك النتيجة.</p>
+            <figure className="gv-sample reveal">
+              <figcaption><FileText size={22} aria-hidden="true" /><b>تقرير الفحص</b><span>نموذج توضيحي</span></figcaption>
+              <ul>{sample.map((row) => <li key={row.name}><span>{row.name}</span><em data-tone={row.tone}>{row.state}</em></li>)}</ul>
+              <p>تظهر النتائج الأخرى في تقريرك بنفس الطريقة، ومعها صور السيارة.</p>
+            </figure>
           </div>
-          <div className="site-steps-grid stagger-on-view">
-            {steps.map((step, index) => (
-              <div key={step.number} className="site-step-card">
-                <div className="site-step-top"><span className="site-step-number">{step.number}</span><span className="site-step-icon">{[<MapPin key="pin" size={21} />, <BadgeCheck key="badge" size={21} />, <FileText key="file" size={21} />][index]}</span></div>
-                <h3>{step.title}</h3>
-                <p>{step.text}</p>
-                <span className="site-step-line" />
-              </div>
-            ))}
+        </section>
+
+        <section id="cities" className="gv-section is-tint">
+          <div className="gv-wrap">
+            <div className="gv-head reveal"><span className="gv-idx">التغطية</span><h2>مناطق التغطية</h2><p>اختر المدينة التي توجد فيها السيارة.</p></div>
+            <ul className="gv-cities stagger-on-view">
+              {supportedCityProfiles.map((city) => (
+                <li key={city.slug}>
+                  <Link href={`/requests/new?city=${city.slug}`}>
+                    <span className="gv-city-photo"><Image src={city.image} alt="" fill sizes="(max-width: 700px) 50vw, 240px" /></span>
+                    <b>{city.name}</b><ArrowLeft size={18} aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <p className="gv-note">{COMING_SOON_CITIES.length} مدينة أخرى في المنطقة الشرقية قيد التغطية. الصور توضيحية.</p>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section id="services" className="site-services-section">
-        <div className="site-container">
-          <div className="site-section-heading site-services-heading" data-reveal="start">
-            <div><span className="site-eyebrow">خدمات الفحص</span><h2>حلول فحص تناسب <span>احتياجاتك</span></h2></div>
-            <Link href="/requests/new" className="site-inline-link hover-nudge-parent">كل خدمات الفحص <ArrowLeft size={16} className="hover-nudge" /></Link>
-          </div>
-          <div className="site-services-grid stagger-on-view">
-            {services.map(({ icon: Icon, title, text }, index) => (
-              <div key={title} className={`site-service-card site-service-${index + 1}`}>
-                <span className="site-service-icon"><Icon size={22} /></span>
-                <span className="site-service-number">0{index + 1}</span>
-                <h3>{title}</h3><p>{text}</p>
-                <Link href="/requests/new" aria-label={`اطلب ${title}`}><ArrowLeft size={17} /></Link>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <CitiesSection />
-
-      <section id="faq" className="site-section site-faq-section">
-        <div className="site-container site-faq-grid">
-          <div className="site-faq-intro" data-reveal="end"><span className="site-eyebrow">إجابات واضحة</span><h2>الأسئلة <span>الشائعة</span></h2><p>تعرّف على إجراءات الفحص والخدمات المتاحة قبل تقديم طلبك.</p><Link href="/requests/new" className="site-inline-link hover-nudge-parent">ابدأ طلبك <ArrowLeft size={16} className="hover-nudge" /></Link></div>
-          <FaqAccordion items={faqs} />
-        </div>
-      </section>
-
-      <section className="site-final-cta">
-        <div className="site-container">
-          <div className="site-final-cta-panel" data-reveal="zoom">
-            <span className="site-cta-icon"><CarFront size={26} /></span>
-            <h2>اطلب فحص سيارتك بثقة</h2>
-            <p>فحص ميداني في منطقة الشرقية وتقرير مفصّل بالصور والملاحظات يمكنك متابعته عن بُعد.</p>
-            <div className="site-final-cta-actions">
-              <Link href="/requests/new" className="site-button site-button-light shine">اطلب فحص سيارتك <ArrowLeft size={17} /></Link>
-              <Link href="/become-inspector" className="site-cta-ghost">انضم كفاحص</Link>
+        <section id="faq" className="gv-section">
+          <div className="gv-wrap">
+            <div className="gv-head is-row reveal"><div><span className="gv-idx">قبل أن تطلب</span><h2>الأسئلة الشائعة</h2><p>إجابات مختصرة عن خدمة الفحص.</p></div><Link href="/help" className="gv-btn is-line">المزيد من الأسئلة</Link></div>
+            <div className="gv-acc stagger-on-view">
+              {faqs.map((item) => (
+                <details key={item.question}>
+                  <summary>{item.question}<ChevronDown size={20} aria-hidden="true" /></summary>
+                  <p>{item.answer}</p>
+                </details>
+              ))}
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </main>
 
-      <footer className="site-footer">
-        <div className="site-container">
-          <div className="site-footer-main" data-reveal="up">
-            <div className="site-footer-brand"><Link href="/" className="site-brand"><BrandMark className="site-brand-mark" /><span>فاحص<span className="site-brand-period">.</span></span></Link><p>نفحص سيارتك في الشرقية، حتى لو كنت بمدينة ثانية.</p></div>
-            <div className="site-footer-links"><Link href="/terms">الشروط والأحكام</Link><Link href="/privacy">الخصوصية</Link><Link href="/help">مركز المساعدة</Link><Link href="/become-inspector">كن فاحصًا</Link></div>
-            <Link href="/requests/new" className="site-footer-cta">ابدأ طلب فحص <ArrowLeft size={15} /></Link>
-          </div>
-          <div className="site-footer-bottom" data-reveal="fade" data-reveal-delay="120"><span>© 2026 فاحص. جميع الحقوق محفوظة.</span><span>خدمة فحص سيارات المنطقة الشرقية.</span></div>
-        </div>
-      </footer>
-    </main>
+      <SiteFooter />
+    </div>
   )
 }

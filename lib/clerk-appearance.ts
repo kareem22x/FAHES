@@ -5,39 +5,39 @@ type Appearance = ComponentProps<typeof SignIn>['appearance']
 
 /**
  * One Clerk look for both auth screens so the hosted forms match the product
- * palette instead of Clerk's default indigo. Variable names follow the Clerk 7
- * appearance API (`colorForeground`, `colorInput`, `colorMutedForeground`).
+ * palette («حبر ونحاس») instead of Clerk's default indigo. Variable names follow
+ * the Clerk 7 appearance API (`colorForeground`, `colorInput`, `colorMutedForeground`).
  */
 export const clerkAppearance: Appearance = {
   variables: {
-    colorPrimary: '#0d74e3',
-    colorForeground: '#0f2444',
-    colorMutedForeground: '#5f7086',
+    colorPrimary: '#0c1c21',
+    colorForeground: '#0c1c21',
+    colorMutedForeground: '#5c6c71',
     colorBackground: '#ffffff',
     colorInput: '#ffffff',
-    colorInputForeground: '#0f2444',
-    colorBorder: '#e2eaf4',
-    colorRing: 'rgba(13, 116, 227, 0.18)',
-    borderRadius: '14px',
-    fontFamily: "'Alexandria', Tahoma, Arial, sans-serif",
-    fontSize: '15px',
+    colorInputForeground: '#0c1c21',
+    colorBorder: '#cfcec3',
+    colorRing: 'rgba(168, 118, 58, 0.28)',
+    borderRadius: '10px',
+    fontFamily: 'var(--fh-font, var(--font-site))',
+    fontSize: '16px',
   },
   elements: {
     rootBox: 'w-full',
     cardBox: 'w-full shadow-none',
-    card: 'w-full border border-[#e2eaf4] rounded-[20px] shadow-[0_18px_55px_rgba(10,31,68,.10)] p-6 sm:p-7',
-    headerTitle: 'font-extrabold text-[#0f2444]',
-    headerSubtitle: 'text-[#5f7086]',
-    socialButtonsBlockButton: 'border-[#e2eaf4] rounded-xl hover:border-[#7bb6ff]',
-    formFieldLabel: 'font-bold text-[#41546f]',
-    formFieldInput: 'rounded-xl border-[#e2eaf4] focus:border-[#0d74e3]',
-    formButtonPrimary: 'rounded-full font-bold shadow-[0_12px_30px_rgba(13,116,227,.24)] normal-case',
-    footerActionLink: 'font-bold text-[#0a5cc0]',
-    identityPreview: 'rounded-xl border-[#e2eaf4]',
-    otpCodeFieldInput: 'rounded-xl',
-    formResendCodeLink: 'font-bold text-[#0a5cc0]',
-    dividerText: 'text-[#98a6b8]',
-    badge: 'rounded-full',
+    card: 'w-full border border-[#e2e1d7] rounded-2xl shadow-none p-6 sm:p-7',
+    headerTitle: 'font-bold text-[#0c1c21]',
+    headerSubtitle: 'text-[#5c6c71]',
+    socialButtonsBlockButton: 'border-[#e2e1d7] rounded-xl hover:border-[#a8763a]',
+    formFieldLabel: 'font-medium text-[#0c1c21]',
+    formFieldInput: 'rounded-xl border-[#cfcec3] focus:border-[#a8763a]',
+    formButtonPrimary: 'rounded-xl font-semibold shadow-none normal-case',
+    footerActionLink: 'font-bold text-[#8a5e2b]',
+    identityPreview: 'rounded-xl border-[#e2e1d7]',
+    otpCodeFieldInput: 'rounded-lg',
+    formResendCodeLink: 'font-bold text-[#8a5e2b]',
+    dividerText: 'text-[#5c6c71]',
+    badge: 'rounded-lg',
     alert: 'rounded-xl',
   },
 }

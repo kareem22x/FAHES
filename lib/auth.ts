@@ -16,7 +16,7 @@ import { isValidSaudiMobile, normalizePhone } from '@/lib/phone'
 import type { Surface } from '@/lib/surfaces'
 import type { Role } from '@/types/domain'
 import { dashboardPath } from '@/lib/post-auth-path'
-import { clearsPhoneGate, getUserByClerkId, getUserById, isOwnerClerkId, isOwnerPhone, isPlatformAdmin, isPlatformOwner, ownerEmailAllowlist, upsertUserFromClerk } from '@/lib/user-store'
+import { claimApprovedInspectorApplication, clearsPhoneGate, getUserByClerkId, getUserById, isOwnerClerkId, isOwnerPhone, isPlatformAdmin, isPlatformOwner, ownerEmailAllowlist, upsertUserFromClerk } from '@/lib/user-store'
 
 export type AppSession = {
   sub: string
@@ -99,11 +99,13 @@ function verifiedPhoneNumber(user: NonNullable<Awaited<ReturnType<typeof clerkCu
 function emailOfClerkUser(
   user: NonNullable<Awaited<ReturnType<typeof clerkCurrentUser>>>,
 ): string | null {
-  return (
-    user.primaryEmailAddress?.emailAddress ??
-    user.emailAddresses?.[0]?.emailAddress ??
-    null
-  )
+  // Ownership is granted by email, so only an address Clerk has *verified* counts.
+  // A signed-in user can attach any address to their profile; until the code is
+  // entered it proves nothing.
+  const verified = (address: { verification?: { status?: string | null } | null } | null | undefined) =>
+    address?.verification?.status === 'verified'
+  if (verified(user.primaryEmailAddress)) return user.primaryEmailAddress?.emailAddress ?? null
+  return user.emailAddresses?.find(verified)?.emailAddress ?? null
 }
 
 /**
@@ -124,10 +126,7 @@ async function clerkEmailFor(clerkUserId: string): Promise<string | null> {
   try {
     const user = await clerkCurrentUser()
     if (!user || user.id !== clerkUserId) return null
-    const email =
-      user.primaryEmailAddress?.emailAddress ??
-      user.emailAddresses?.[0]?.emailAddress ??
-      null
+    const email = emailOfClerkUser(user)
     ownerEmailCache.set(clerkUserId, { email, at: now })
     return email
   } catch {
@@ -152,6 +151,23 @@ export async function getSession(): Promise<AppSession | null> {
     // `upsert_clerk_user` يُحسب من المسند المُمرَّر، ونسيان البريد يعني صفًّا
     // `is_admin = false` لمالكٍ بالبريد — أي مسند ملكية رابع متناقض.
     user = await upsertUserFromClerk(clerkUser.id, phone, name, emailOfClerkUser(clerkUser))
+  }
+
+  /**
+   * ── تفعيل الفاحص المعتمد عند أول دخول ────────────────────────────────────
+   *
+   * التوظيف صار بلا حساب: المتقدم يرسل بريده وجواله، وعند الاعتماد يُربط
+   * الحساب بأول تسجيل دخول بنفس البريد **الموثّق** في Clerk. الفحص يقتصر على
+   * حساب بلا حالة فاحص (`none`) وغير مدير، والفشل يسقط إلى «بلا ربط» حتى لا
+   * يمنع ترحيلٌ ناقص تسجيل الدخول. البريد يُقرأ من ذاكرة `clerkEmailFor`
+   * القصيرة (٥ دقائق) فلا يُكلِّف نداءً في كل تنقّل.
+   */
+  if (user.role !== 'admin' && user.inspectorStatus === 'none') {
+    const verifiedEmail = await clerkEmailFor(clerkSession.userId)
+    if (verifiedEmail) {
+      const linked = await claimApprovedInspectorApplication(user, verifiedEmail)
+      if (linked !== user) user = linked
+    }
   }
 
   const jar = await cookies()

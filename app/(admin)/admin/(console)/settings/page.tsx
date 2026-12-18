@@ -6,7 +6,7 @@ import { GlassPanel, GlassCard, GlassBadge, EmptyState, Notice } from '@/compone
 import { KillSwitchToggle } from '@/components/admin/kill-switch-toggle'
 import { StaffProfile } from '@/components/admin/staff-profile'
 import { getUserById } from '@/lib/user-store'
-import { Settings as SettingsIcon, Power, Shield, Zap, IdCard } from 'lucide-react'
+import { Settings as SettingsIcon, Power, IdCard } from 'lucide-react'
 
 export const dynamic = 'force-dynamic'
 export const metadata = { title: 'الإعدادات — فاحص' }
@@ -39,9 +39,6 @@ export default async function AdminSettingsPage() {
   if (!user) redirect('/auth/complete')
 
   const killSwitch = settings.find((s) => s.key === 'kill_switch')
-  const auditRate = settings.find((s) => s.key === 'audit_sample_rate')
-  const pricingDefaults = settings.find((s) => s.key === 'pricing_defaults')
-  const dispatchSettings = settings.find((s) => s.key === 'dispatch_settings')
 
   const isKilled = killSwitch ? Boolean((killSwitch.value as { global_disabled?: boolean })?.global_disabled) : false
   const disabledCities = killSwitch ? ((killSwitch.value as { disabled_cities?: string[] })?.disabled_cities ?? []) : []
@@ -50,8 +47,8 @@ export default async function AdminSettingsPage() {
     <div className="flex flex-col gap-4">
       {/* ── حسابي ────────────────────────────────────────────────────────── */}
       <header className="flex items-center gap-2">
-        <IdCard size={16} className="text-[#2563eb]" />
-        <h1 className="text-sm font-bold text-[#102444]">حسابي</h1>
+        <IdCard size={16} className="text-[#8a5e2b]" />
+        <h1 className="text-sm font-bold text-[#0c1c21]">حسابي</h1>
       </header>
 
       <StaffProfile
@@ -67,9 +64,9 @@ export default async function AdminSettingsPage() {
       />
 
       {/* ── إعدادات المنصة ───────────────────────────────────────────────── */}
-      <header className="mt-2 flex items-center gap-2 border-t border-[#e3eaf2] pt-4">
-        <SettingsIcon size={16} className="text-[#2563eb]" />
-        <h1 className="text-sm font-bold text-[#102444]">إعدادات المنصة</h1>
+      <header className="mt-2 flex items-center gap-2 border-t border-[#e2e1d7] pt-4">
+        <SettingsIcon size={16} className="text-[#8a5e2b]" />
+        <h1 className="text-sm font-bold text-[#0c1c21]">إعدادات المنصة</h1>
       </header>
 
       {migrationPending && (
@@ -86,9 +83,9 @@ export default async function AdminSettingsPage() {
               <Power size={20} className={isKilled ? 'text-rose-600' : 'text-emerald-600'} />
             </div>
             <div>
-              <h2 className="text-sm font-semibold text-[#102444]">مفتاح الطوارئ</h2>
-              <p className="text-[11px] text-[#65768d]">
-                {isKilled ? 'النظام متعطّل عالميًا' : 'النظام يعمل بشكل طبيعي'}
+              <h2 className="text-sm font-semibold text-[#0c1c21]">مفتاح الطوارئ</h2>
+              <p className="text-[13px] text-[#5c6c71]">
+                {isKilled ? 'الطلبات الجديدة متوقفة — العملاء لا يستطيعون نشر طلب فحص' : 'النظام يعمل — بإمكان العملاء نشر طلبات جديدة'}
               </p>
             </div>
           </div>
@@ -97,59 +94,11 @@ export default async function AdminSettingsPage() {
         {disabledCities.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-1.5">
             {disabledCities.map((city) => (
-              <span key={city} className="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] text-rose-700">{city}</span>
+              <span key={city} className="rounded bg-rose-100 px-2 py-0.5 text-[13px] text-rose-700">{city}</span>
             ))}
           </div>
         )}
       </GlassPanel>
-
-      {/* Settings grid */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {auditRate && (
-          <GlassCard title="نسبة مراجعة الجودة">
-            <div className="flex items-center gap-3">
-              <Shield size={20} className="text-sky-600" />
-              <div>
-                <p className="text-2xl font-semibold text-[#102444]">
-                  {Math.round(((auditRate.value as { rate?: number } | null)?.rate ?? 0) * 100) || 10}%
-                </p>
-                <p className="text-[10px] text-[#65768d]">من التقارير تُحال لمراجعة بشرية</p>
-              </div>
-            </div>
-          </GlassCard>
-        )}
-
-        {pricingDefaults && (
-          <GlassCard title="إعدادات التسعير">
-            <div className="flex items-center gap-3">
-              <SettingsIcon size={20} className="text-amber-600" />
-              <div>
-                <p className="text-2xl font-semibold text-[#102444]">
-                  ¥{(pricingDefaults.value as { base?: number })?.base ?? 250}
-                </p>
-                <p className="text-[10px] text-[#65768d]">سعر الأساس · مضاعف الذروة {(pricingDefaults.value as { surge_multiplier?: number })?.surge_multiplier ?? 1}×</p>
-              </div>
-            </div>
-          </GlassCard>
-        )}
-
-        {dispatchSettings && (
-          <GlassCard title="إعدادات التوجيه">
-            <div className="flex items-center gap-3">
-              <Zap size={20} className="text-violet-600" />
-              <div>
-                <p className="text-lg font-semibold text-[#102444]">
-                  {(dispatchSettings.value as { auto_dispatch?: boolean })?.auto_dispatch ? 'تلقائي' : 'يدوي'}
-                </p>
-                <p className="text-[10px] text-[#65768d]">
-                  أقصى مسافة: {(dispatchSettings.value as { max_distance_km?: number })?.max_distance_km ?? 30} كم ·
-                  أدنى تقييم: {(dispatchSettings.value as { min_rating?: number })?.min_rating ?? 3.5}
-                </p>
-              </div>
-            </div>
-          </GlassCard>
-        )}
-      </div>
 
       {/* All settings table */}
       <GlassCard title="جميع الإعدادات">
@@ -170,9 +119,9 @@ export default async function AdminSettingsPage() {
                 {settings.map((s) => (
                   <tr key={s.key}>
                     <td><code className="admin-code">{s.key}</code></td>
-                    <td className="text-xs text-[#0f172a]">{JSON.stringify(s.value)}</td>
-                    <td className="text-xs text-[#65768d]">{s.description}</td>
-                    <td className="text-[10px] text-[#94a3b8]">
+                    <td className="text-xs text-[#0c1c21]">{JSON.stringify(s.value)}</td>
+                    <td className="text-xs text-[#5c6c71]">{s.description}</td>
+                    <td className="text-[13px] text-[#5c6c71]">
                       {new Date(s.updated_at).toLocaleDateString('ar-SA', { dateStyle: 'short' })}
                     </td>
                   </tr>

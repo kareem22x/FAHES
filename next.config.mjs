@@ -20,6 +20,12 @@ const nextConfig = {
 
   // ===== Performance Optimizations =====
 
+  // The report PDF is generated server-side with pdf-lib; the Alexandria TTFs
+  // are read from disk at runtime, so trace them into the inspection routes.
+  outputFileTracingIncludes: {
+    '/api/inspections/**': ['./assets/fonts/**'],
+  },
+
   // Enable React strict mode for better development experience
   reactStrictMode: true,
 

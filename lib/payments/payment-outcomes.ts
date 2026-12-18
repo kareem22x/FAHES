@@ -25,7 +25,7 @@ export function isPaymentOutcome(value: unknown): value is PaymentOutcome {
 export function paymentOutcomeMessage(outcome: PaymentOutcome): string {
   switch (outcome) {
     case 'success':
-      return 'تمت عملية الدفع بنجاح. شكرًا لك، وسيبدأ الفاحص بالتواصل معك.'
+      return 'تمت عملية الدفع بنجاح. شكرًا لك، وتقدر تتابع حالة الفحص من طلباتك.'
     case 'failed':
       return 'لم تكتمل عملية الدفع. لم يُخصم أي مبلغ — يمكنك المحاولة ببطاقة أخرى.'
     case 'cancelled':
@@ -108,6 +108,16 @@ export function paymentModeNotice(mode: PaymentKeyMode): string | null {
     return 'بوابة الدفع تعمل حاليًا بمفاتيح تجريبية: لن يُخصم أي مبلغ حقيقي، وقد تُرفض البطاقات الحقيقية. استخدم بيانات بطاقة اختبار.'
   }
   return null
+}
+
+/**
+ * ما يقرؤه العميل في نموذج الطلب قبل النشر. مشتقّ من المفتاح مثل بقية النصوص،
+ * لأنه كان مكتوبًا يدويًا («الدفع غير متاح») وبقي كذلك بعد ربط البوابة.
+ */
+export function paymentBookingCopy(mode: PaymentKeyMode): string {
+  if (mode === 'live') return 'بعد ما تقبل عرض الفاحص، يظهر لك زر الدفع بالسعر المتفق عليه.'
+  if (mode === 'test') return 'الدفع يفتح بعد قبول العرض، والبوابة حاليًا تجريبية: لن يُخصم مبلغ حقيقي.'
+  return 'الدفع الإلكتروني غير مفعّل حاليًا.'
 }
 
 /** الجملة المختصرة التي تظهر في مركز المساعدة. */

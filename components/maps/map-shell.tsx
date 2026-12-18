@@ -31,17 +31,17 @@ const LeafletCanvas = dynamic(() => import('./leaflet-canvas'), {
 function MapSkeleton({ minHeight = 320 }: { minHeight?: number }) {
   return (
     <div
-      className="fahes-map-frame flex items-center justify-center border border-[#e3eaf2]"
+      className="fahes-map-frame flex items-center justify-center border border-[#e2e1d7]"
       style={{ '--fahes-map-min-height': `${minHeight}px` } as React.CSSProperties}
       role="status"
       aria-live="polite"
     >
       <div className="flex flex-col items-center gap-2">
         <span
-          className="size-6 animate-spin rounded-full border-2 border-[#dbe6f2] border-t-[#3b82f6]"
+          className="size-6 animate-spin rounded-full border-2 border-[#e2e1d7] border-t-[#a8763a]"
           aria-hidden="true"
         />
-        <span className="text-[11px] text-[#65768d]">جارٍ تحميل الخريطة…</span>
+        <span className="text-[13px] text-[#5c6c71]">جارٍ تحميل الخريطة…</span>
       </div>
     </div>
   )

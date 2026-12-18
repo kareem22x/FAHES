@@ -31,8 +31,8 @@
    */
   min-height: var(--fahes-map-min-height, 320px);
   overflow: hidden;
-  border-radius: 10px;
-  background: #eef3f9;
+  border-radius: 12px;
+  background: #f6efe3;
 }
 
 /*
@@ -60,12 +60,12 @@
   /* Leaflet's geometry assumes LTR; the Arabic text lives inside popups. */
   direction: ltr;
   font-family: inherit;
-  background: #eef3f9;
+  background: #f6efe3;
 }
 
 [data-theme='dark'] .fahes-map-frame,
 [data-theme='dark'] .fahes-map-canvas {
-  background: #0b1220;
+  background: #0c1c21;
 }
 
 /* Leaflet hard-codes its own font stack; the product uses Alexandria. */
@@ -96,8 +96,8 @@
   place-items: center;
   border-radius: 999px;
   border: 2.5px solid #ffffff;
-  box-shadow: 0 2px 6px rgb(16 36 68 / 38%);
-  background: var(--fahes-pin-color, #64748b);
+  box-shadow: none;
+  background: var(--fahes-pin-color, #5c6c71);
   color: #ffffff;
   font-size: 13px;
   line-height: 1;
@@ -107,8 +107,8 @@
 }
 
 [data-theme='dark'] .fahes-pin {
-  border-color: #0b1220;
-  box-shadow: 0 2px 8px rgb(0 0 0 / 60%);
+  border-color: #0c1c21;
+  box-shadow: none;
 }
 
 /*
@@ -119,7 +119,7 @@
  * no longer uses — which is the usual way a map legend goes quietly wrong.
  */
 .fahes-pin[data-tone='good'],
-.fahes-legend-swatch[data-tone='good'] { --fahes-pin-color: #10b981; }
+.fahes-legend-swatch[data-tone='good'] { --fahes-pin-color: #146b4a; }
 
 .fahes-pin[data-tone='warn'],
 .fahes-legend-swatch[data-tone='warn'] { --fahes-pin-color: #f59e0b; }
@@ -128,10 +128,10 @@
 .fahes-legend-swatch[data-tone='bad'] { --fahes-pin-color: #ef4444; }
 
 .fahes-pin[data-tone='info'],
-.fahes-legend-swatch[data-tone='info'] { --fahes-pin-color: #3b82f6; }
+.fahes-legend-swatch[data-tone='info'] { --fahes-pin-color: #a8763a; }
 
 .fahes-pin[data-tone='neutral'],
-.fahes-legend-swatch[data-tone='neutral'] { --fahes-pin-color: #64748b; }
+.fahes-legend-swatch[data-tone='neutral'] { --fahes-pin-color: #5c6c71; }
 
 /* The legend's copy of a tone. Same variable, no pin geometry. */
 .fahes-legend-swatch {
@@ -140,7 +140,7 @@
   height: 9px;
   flex: none;
   border-radius: 999px;
-  background: var(--fahes-pin-color, #64748b);
+  background: var(--fahes-pin-color, #5c6c71);
 }
 
 /* A flagged fix gets a dashed ring so it is legible without colour alone. */
@@ -153,7 +153,7 @@
   position: absolute;
   inset: 0;
   border-radius: 999px;
-  background: var(--fahes-pin-color, #64748b);
+  background: var(--fahes-pin-color, #5c6c71);
   opacity: 0.35;
   animation: fahes-pin-pulse 2.2s ease-out infinite;
 }
@@ -164,19 +164,17 @@
   100% { transform: scale(2.1); opacity: 0; }
 }
 
-/* Respect a reduced-motion preference: the halo is decoration, not information. */
-@media (prefers-reduced-motion: reduce) {
-  .fahes-pin-ring { animation: none; opacity: 0.2; }
-}
+/* The pin halo keeps pulsing for everyone — no reduced-motion barrier
+   (see globals.css §9). */
 
 /* ── Popups ───────────────────────────────────────────────────────────────── */
 
 .fahes-map-canvas .leaflet-popup-content-wrapper {
-  border-radius: 10px;
-  border: 1px solid #e3eaf2;
+  border-radius: 12px;
+  border: 1px solid #e2e1d7;
   box-shadow: 0 10px 30px rgb(16 36 68 / 18%);
   background: #ffffff;
-  color: #102444;
+  color: #0c1c21;
   padding: 0;
 }
 
@@ -193,39 +191,39 @@
 
 .fahes-map-canvas .leaflet-popup-tip {
   background: #ffffff;
-  border: 1px solid #e3eaf2;
+  border: 1px solid #e2e1d7;
 }
 
 .fahes-map-canvas .leaflet-popup-close-button {
-  color: #94a3b8;
+  color: #5c6c71;
   padding: 6px 6px 0 0;
 }
 
 .fahes-map-canvas .leaflet-popup-close-button:hover {
-  color: #102444;
+  color: #0c1c21;
 }
 
 [data-theme='dark'] .fahes-map-canvas .leaflet-popup-content-wrapper {
-  background: #111a2b;
-  border-color: #23324a;
-  color: #e6edf7;
+  background: #0c1c21;
+  border-color: #0c1c21;
+  color: #ffffff;
 }
 
 [data-theme='dark'] .fahes-map-canvas .leaflet-popup-tip {
-  background: #111a2b;
-  border-color: #23324a;
+  background: #0c1c21;
+  border-color: #0c1c21;
 }
 
 [data-theme='dark'] .fahes-map-canvas .leaflet-popup-close-button:hover {
-  color: #e6edf7;
+  color: #ffffff;
 }
 
 /* ── Controls and attribution ─────────────────────────────────────────────── */
 
 .fahes-map-canvas .leaflet-control-zoom a {
   background: #ffffff;
-  color: #33465f;
-  border-color: #e3eaf2;
+  color: #5c6c71;
+  border-color: #e2e1d7;
   width: 28px;
   height: 28px;
   line-height: 26px;
@@ -233,42 +231,42 @@
 }
 
 .fahes-map-canvas .leaflet-control-zoom a:hover {
-  background: #f4f8fd;
-  color: #102444;
+  background: #f6efe3;
+  color: #0c1c21;
 }
 
 [data-theme='dark'] .fahes-map-canvas .leaflet-control-zoom a {
-  background: #111a2b;
-  color: #cbd8ea;
-  border-color: #23324a;
+  background: #0c1c21;
+  color: #cfcec3;
+  border-color: #0c1c21;
 }
 
 [data-theme='dark'] .fahes-map-canvas .leaflet-control-zoom a:hover {
-  background: #182840;
+  background: #0c1c21;
 }
 
 .fahes-map-canvas .leaflet-control-attribution {
   background: rgb(255 255 255 / 82%);
-  color: #64748b;
+  color: #5c6c71;
   font-size: 10px;
   padding: 1px 6px;
 }
 
 .fahes-map-canvas .leaflet-control-attribution a {
-  color: #475d78;
+  color: #5c6c71;
 }
 
 [data-theme='dark'] .fahes-map-canvas .leaflet-control-attribution {
   background: rgb(11 18 32 / 82%);
-  color: #93a4bb;
+  color: #5c6c71;
 }
 
 [data-theme='dark'] .fahes-map-canvas .leaflet-control-attribution a {
-  color: #b7c7dd;
+  color: #cfcec3;
 }
 
 /* Leaflet's own focus outline is invisible on the light tiles. */
 .fahes-map-canvas .leaflet-interactive:focus-visible {
-  outline: 2px solid #3b82f6;
+  outline: 2px solid #a8763a;
   outline-offset: 2px;
 }

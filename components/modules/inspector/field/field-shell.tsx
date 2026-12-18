@@ -36,8 +36,8 @@ export function FieldShell({
   const [syncing, setSyncing] = useState(false)
   const alertedRef = useRef(false)
 
-  // Apply the presentation switches to the document root. `darkMode` defaults
-  // to on; battery saver defaults to off and is only ever turned on by the
+  // Apply the presentation switches to the document root. `darkMode` and
+  // battery saver default to off and are only ever turned on by the
   // inspector, per the spec's "toggle-ready for future deployment".
   useEffect(() => {
     if (!loaded) return

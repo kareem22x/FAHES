@@ -9,12 +9,17 @@ import {
   ClipboardList,
   CornerDownLeft,
   ExternalLink,
+  FileText,
   LayoutDashboard,
   LifeBuoy,
+  MapPinned,
   ScrollText,
   Search,
+  Sparkles,
   Settings,
   ShieldCheck,
+  TrendingUp,
+  TriangleAlert,
   UserRound,
   UsersRound,
 } from 'lucide-react'
@@ -51,10 +56,15 @@ export function CommandPalette() {
     }
     return [
       { id: 'overview', label: 'نظرة عامة', group: 'تنقّل', icon: <LayoutDashboard className="size-3.5" />, run: go('/admin') },
+      { id: 'assistant', label: 'المساعد الذكي', group: 'تنقّل', icon: <Sparkles className="size-3.5" />, run: go('/admin/assistant'), keywords: 'ai assistant agent help' },
+      { id: 'analytics', label: 'التحليلات', group: 'تنقّل', icon: <TrendingUp className="size-3.5" />, run: go('/admin/analytics'), keywords: 'analytics reports trend' },
       { id: 'inspections', label: 'طلبات الفحص', group: 'تنقّل', icon: <CarFront className="size-3.5" />, run: go('/admin/inspections'), keywords: 'requests orders' },
+      { id: 'inspector-map', label: 'خريطة الفاحصين', group: 'تنقّل', icon: <MapPinned className="size-3.5" />, run: go('/admin/inspector-map'), keywords: 'map live inspectors' },
+      { id: 'violations', label: 'المخالفات', group: 'تنقّل', icon: <TriangleAlert className="size-3.5" />, run: go('/admin/violations'), keywords: 'violations warnings' },
       { id: 'inspector-applications', label: 'طلبات التقديم كفاحص', group: 'تنقّل', icon: <ClipboardList className="size-3.5" />, run: go('/admin/inspector-applications'), keywords: 'applications pending join requests' },
       { id: 'inspectors', label: 'الفاحصون', group: 'تنقّل', icon: <ShieldCheck className="size-3.5" />, run: go('/admin/inspectors') },
       { id: 'users', label: 'المستخدمون', group: 'تنقّل', icon: <UsersRound className="size-3.5" />, run: go('/admin/users'), keywords: 'accounts' },
+      { id: 'reports', label: 'التقارير', group: 'تنقّل', icon: <FileText className="size-3.5" />, run: go('/admin/reports'), keywords: 'reports exports' },
       { id: 'support', label: 'الدعم الفني', group: 'تنقّل', icon: <LifeBuoy className="size-3.5" />, run: go('/admin/support'), keywords: 'support tickets' },
       { id: 'audit', label: 'سجل التدقيق', group: 'تنقّل', icon: <ScrollText className="size-3.5" />, run: go('/admin/audit-logs'), keywords: 'audit logs' },
       { id: 'security', label: 'الأمان', group: 'تنقّل', icon: <Activity className="size-3.5" />, run: go('/admin/security') },
@@ -149,7 +159,7 @@ export function CommandPalette() {
             aria-modal="true"
             aria-label="لوحة الأوامر"
             onClick={(event) => event.stopPropagation()}
-            className="w-full max-w-lg overflow-hidden rounded-2xl border border-white/10 bg-neutral-950/95 shadow-2xl backdrop-blur-2xl"
+            className="w-full max-w-lg overflow-hidden rounded-xl border border-white/10 bg-neutral-950/95 shadow-2xl backdrop-blur-2xl"
             initial={{ opacity: 0, scale: 0.96, y: -8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: -8 }}
@@ -167,7 +177,7 @@ export function CommandPalette() {
                 placeholder="اكتب أمرًا أو انتقل إلى…"
                 className="w-full bg-transparent text-sm text-neutral-100 outline-none placeholder:text-neutral-500"
               />
-              <kbd className="rounded border border-white/10 bg-white/5 px-1.5 py-0.5 text-[10px] text-neutral-500">ESC</kbd>
+              <kbd className="rounded border border-white/10 bg-white/5 px-1.5 py-0.5 text-[13px] text-neutral-500">ESC</kbd>
             </div>
 
             <ul role="listbox" className="max-h-[320px] overflow-y-auto p-2">
@@ -187,14 +197,14 @@ export function CommandPalette() {
                   >
                     <span className="text-neutral-500">{command.icon}</span>
                     <span className="flex-1">{command.label}</span>
-                    <span className="text-[10px] text-neutral-600">{command.group}</span>
+                    <span className="text-[13px] text-neutral-600">{command.group}</span>
                     {index === active && <CornerDownLeft className="size-3 text-neutral-500" />}
                   </button>
                 </li>
               ))}
             </ul>
 
-            <div className="flex items-center justify-between border-t border-white/10 px-4 py-2 text-[10px] text-neutral-600">
+            <div className="flex items-center justify-between border-t border-white/10 px-4 py-2 text-[13px] text-neutral-600">
               <span>↑ ↓ للتنقل · Enter للاختيار</span>
               <span>Ctrl / ⌘ + K</span>
             </div>
@@ -211,11 +221,11 @@ export function CommandPaletteTrigger() {
     <button
       type="button"
       onClick={() => window.dispatchEvent(new Event('admin:command-palette'))}
-      className="hidden items-center gap-2 rounded-lg border border-[#e2e8f0] bg-white px-3 py-1.5 text-[11px] text-[#64748b] transition-colors hover:border-[#bfdbfe] hover:bg-[#eff6ff] hover:text-[#2563eb] sm:flex"
+      className="admin-cmd-trigger"
     >
-      <Search className="size-3" />
-      بحث سريع
-      <kbd className="rounded border border-[#e2e8f0] bg-[#f8fafc] px-1.5 py-0.5 text-[10px] text-[#94a3b8]">Ctrl K</kbd>
+      <Search className="size-3.5 shrink-0" />
+      <span>ابحث في اللوحة…</span>
+      <kbd>Ctrl K</kbd>
     </button>
   )
 }

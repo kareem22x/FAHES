@@ -252,14 +252,14 @@ export default function LeafletCanvas({
           >
             <Popup>
               <div className="flex flex-col gap-1">
-                <p className="text-[12px] font-semibold text-[#102444]">{marker.title}</p>
-                {marker.subtitle && <p className="text-[11px] text-[#65768d]">{marker.subtitle}</p>}
+                <p className="text-[13px] font-semibold text-[#0c1c21]">{marker.title}</p>
+                {marker.subtitle && <p className="text-[13px] text-[#5c6c71]">{marker.subtitle}</p>}
                 {marker.details && marker.details.length > 0 && (
-                  <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5 border-t border-[#eef3f9] pt-1.5">
+                  <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5 border-t border-[#e2e1d7] pt-1.5">
                     {marker.details.map((detail) => (
                       <div key={detail.label} className="contents">
-                        <dt className="text-[10px] text-[#94a3b8]">{detail.label}</dt>
-                        <dd className="text-[10px] font-medium text-[#33465f]">{detail.value}</dd>
+                        <dt className="text-[13px] text-[#5c6c71]">{detail.label}</dt>
+                        <dd className="text-[13px] font-medium text-[#5c6c71]">{detail.value}</dd>
                       </div>
                     ))}
                   </dl>

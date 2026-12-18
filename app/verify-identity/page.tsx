@@ -17,15 +17,15 @@ export default async function VerifyIdentityPage() {
   }
 
   return (
-    <main dir="rtl" className="flex min-h-screen items-center justify-center bg-[#f7f9fc] px-5 py-10 text-[#0b1f46]">
-      <section className="w-full max-w-xl rounded-3xl border border-[#0b1f46]/10 bg-white p-7 shadow-sm sm:p-10">
-        <span className="inline-flex rounded-full bg-[#fff1e8] px-3 py-1 text-xs font-bold text-[#98512e]">
+    <main className="flex min-h-screen items-center justify-center bg-[#f8f7f2] px-5 py-10 text-[#0c1c21]">
+      <section className="w-full max-w-xl rounded-xl border border-[#0c1c21]/10 bg-white p-7 shadow-sm sm:p-10">
+        <span className="inline-flex rounded bg-[#f6ecd9] px-3 py-1 text-xs font-bold text-[#8f5b14]">
           توثيق الحساب
         </span>
-        <h1 className="mt-5 text-2xl font-black sm:text-3xl">
+        <h1 className="mt-5 text-2xl font-bold sm:text-3xl">
           أكمل توثيق حسابك
         </h1>
-        <p className="mt-4 text-sm leading-7 text-[#607087]">
+        <p className="mt-4 text-sm leading-7 text-[#5c6c71]">
           قبل أن تتمكن من إنشاء طلبات فحص أو استقبال التقارير، يجب إكمال خطوتين:
           توثيق رقم الجوال وإدخال رقم الهوية الوطنية.
         </p>

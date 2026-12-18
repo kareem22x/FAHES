@@ -224,7 +224,7 @@ const SIZES: Record<SaudiPlateInputSize, SizeStyle> = {
   },
 }
 
-const PLATE_INK = 'text-[#0f172a]!'
+const PLATE_INK = 'text-[#0c1c21]!'
 
 /**
  * Shared reset for the two on-plate editors. The `!` modifiers are required —
@@ -233,7 +233,7 @@ const PLATE_INK = 'text-[#0f172a]!'
 const PLATE_EDITOR = cn(
   'h-full w-full min-w-0 border-0! bg-transparent! p-0! text-center font-extrabold',
   'outline-none! focus:shadow-none!',
-  'tabular-nums tracking-[0.14em] caret-[#2563eb]',
+  'tabular-nums tracking-[0.14em] caret-[#0c1c21]',
   'placeholder:font-bold placeholder:tracking-[0.14em]',
   'disabled:cursor-not-allowed',
   PLATE_INK,
@@ -252,7 +252,7 @@ const PLATE_EDITOR = cn(
  * 1. A Saudi plate prints the emblem in the same ink as the plate text, not in
  *    the emblem's heraldic green and gold. Masking keeps that and reuses the
  *    authentic silhouette instead of the previous hand-drawn approximation.
- * 2. The colour then follows the surrounding text (`text-[#0f172a]`), so the
+ * 2. The colour then follows the surrounding text (`text-[#0c1c21]`), so the
  *    emblem stays in step with the plate if the ink ever changes.
  *
  * `mask-contain` letterboxes the artwork inside the box, so the box is sized
@@ -331,7 +331,7 @@ function PlateQuadrant({
         initial={false}
         animate={{ opacity: active ? 1 : 0, scale: active ? 1 : 0.97 }}
         transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-        className="pointer-events-none absolute inset-[3px] rounded-lg bg-[image:radial-gradient(120%_120%_at_50%_0%,rgba(37,99,235,0.18),rgba(37,99,235,0.03))] ring-2 ring-[#2563eb]/55 ring-inset"
+        className="pointer-events-none absolute inset-[3px] rounded-lg bg-[image:radial-gradient(120%_120%_at_50%_0%,rgba(37,99,235,0.18),rgba(37,99,235,0.03))] ring-2 ring-[#0c1c21]/55 ring-inset"
       />
       <div
         dir={dir}
@@ -513,18 +513,18 @@ export const SaudiPlateInput = forwardRef<SaudiPlateInputHandle, SaudiPlateInput
         <div
           dir="ltr"
           className={cn(
-            'relative border-[#0f172a]/85 bg-neutral-100',
+            'relative border-[#0c1c21]/85 bg-neutral-100',
             'shadow-[0_22px_48px_-22px_rgba(15,23,42,0.55),0_2px_0_rgba(255,255,255,0.75)_inset]',
             'transition-colors duration-200',
             styles.frame,
             disabled && 'opacity-60',
-            invalid && !error && 'border-[#bf3b2c]/75',
-            error && 'border-[#bf3b2c]',
+            invalid && !error && 'border-[#a8372a]/75',
+            error && 'border-[#a8372a]',
           )}
         >
           <div
             className={cn(
-              'relative overflow-hidden bg-neutral-100 ring-1 ring-[#0f172a]/10',
+              'relative overflow-hidden bg-neutral-100 ring-1 ring-[#0c1c21]/10',
               'shadow-[inset_0_2px_7px_rgba(15,23,42,0.14),inset_0_-1px_0_rgba(255,255,255,0.9)]',
               styles.surface,
             )}
@@ -540,7 +540,7 @@ export const SaudiPlateInput = forwardRef<SaudiPlateInputHandle, SaudiPlateInput
             />
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-[#0f172a]/10"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-[#0c1c21]/10"
             />
 
             <div
@@ -556,13 +556,13 @@ export const SaudiPlateInput = forwardRef<SaudiPlateInputHandle, SaudiPlateInput
                 label={`${copy.numbers} — الأرقام العربية`}
                 onActivate={() => numbersRef.current?.focus()}
                 dir="ltr"
-                className="col-start-1 row-start-1 border-r border-[#0f172a]/10"
+                className="col-start-1 row-start-1 border-r border-[#0c1c21]/10"
               >
                 <MappedRun
                   chars={arabicDigits}
                   placeholder="٠٠٠٠"
                   charClassName={cn('font-extrabold', styles.arabicDigits, PLATE_INK)}
-                  placeholderClassName={cn(styles.arabicDigits, 'text-[#c3cbd6]')}
+                  placeholderClassName={cn(styles.arabicDigits, 'text-[#cfcec3]')}
                 />
               </PlateQuadrant>
 
@@ -570,11 +570,11 @@ export const SaudiPlateInput = forwardRef<SaudiPlateInputHandle, SaudiPlateInput
               <div
                 className={cn(
                   'col-start-2 row-span-2 row-start-1 flex items-center justify-center',
-                  'border-r border-[#0f172a]/10',
+                  'border-r border-[#0c1c21]/10',
                   styles.emblemColumn,
                 )}
               >
-                <KsaEmblem className={cn('shrink-0 text-[#0f172a]', styles.emblem)} />
+                <KsaEmblem className={cn('shrink-0 text-[#0c1c21]', styles.emblem)} />
               </div>
 
               {/* ── 3. right · Arabic letters (mirror) ───────────────────── */}
@@ -584,13 +584,13 @@ export const SaudiPlateInput = forwardRef<SaudiPlateInputHandle, SaudiPlateInput
                 label={`${copy.letters} — الحروف العربية`}
                 onActivate={() => lettersRef.current?.focus()}
                 dir="rtl"
-                className="col-start-3 row-start-1 border-r border-[#0f172a]/20"
+                className="col-start-3 row-start-1 border-r border-[#0c1c21]/20"
               >
                 <MappedRun
                   chars={arabicLetters}
                   placeholder="— — —"
                   charClassName={cn('font-extrabold', styles.arabicLetters, PLATE_INK)}
-                  placeholderClassName={cn(styles.arabicLetters, 'text-[#c3cbd6]')}
+                  placeholderClassName={cn(styles.arabicLetters, 'text-[#cfcec3]')}
                 />
               </PlateQuadrant>
 
@@ -602,7 +602,7 @@ export const SaudiPlateInput = forwardRef<SaudiPlateInputHandle, SaudiPlateInput
                   styles.strip,
                 )}
               >
-                <KsaEmblem className={cn('shrink-0 text-[#0f172a]', styles.stripEmblem)} />
+                <KsaEmblem className={cn('shrink-0 text-[#0c1c21]', styles.stripEmblem)} />
 
                 {/*
                  * `السعودية` runs vertically down the strip. No tracking here —
@@ -611,7 +611,7 @@ export const SaudiPlateInput = forwardRef<SaudiPlateInputHandle, SaudiPlateInput
                  */}
                 <span
                   className={cn(
-                    'font-extrabold whitespace-nowrap text-[#0f172a]',
+                    'font-extrabold whitespace-nowrap text-[#0c1c21]',
                     '[writing-mode:vertical-rl]',
                     styles.stripArabic,
                   )}
@@ -621,7 +621,7 @@ export const SaudiPlateInput = forwardRef<SaudiPlateInputHandle, SaudiPlateInput
 
                 <span
                   className={cn(
-                    'font-extrabold tracking-[0.14em] whitespace-nowrap text-[#0f172a]',
+                    'font-extrabold tracking-[0.14em] whitespace-nowrap text-[#0c1c21]',
                     '[writing-mode:vertical-rl]',
                     styles.stripText,
                   )}
@@ -633,7 +633,7 @@ export const SaudiPlateInput = forwardRef<SaudiPlateInputHandle, SaudiPlateInput
                 <span
                   aria-hidden="true"
                   className={cn(
-                    'shrink-0 rounded-full border border-[#0f172a]/45',
+                    'shrink-0 rounded-full border border-[#0c1c21]/45',
                     styles.stripCircle,
                   )}
                 />
@@ -645,7 +645,7 @@ export const SaudiPlateInput = forwardRef<SaudiPlateInputHandle, SaudiPlateInput
                 disabled={disabled}
                 label={`${copy.numbers} — الأرقام اللاتينية`}
                 onActivate={() => numbersRef.current?.focus()}
-                className="col-start-1 row-start-2 border-r border-[#0f172a]/10"
+                className="col-start-1 row-start-2 border-r border-[#0c1c21]/10"
               >
                 <input
                   ref={numbersRef}
@@ -711,10 +711,10 @@ export const SaudiPlateInput = forwardRef<SaudiPlateInputHandle, SaudiPlateInput
             <div className="grid gap-1.5">
               <label
                 htmlFor={numbersId}
-                className="flex flex-wrap items-center gap-1.5 text-[13px] font-bold text-[#1e3a8a]"
+                className="flex flex-wrap items-center gap-1.5 text-[13px] font-bold text-[#0c1c21]"
               >
                 {copy.numbers}
-                <span className="rounded-full bg-[#f3f6fa] px-2 py-0.5 text-[11.5px] font-semibold text-[#7e8da0]">
+                <span className="rounded bg-[#efeee5] px-2 py-0.5 text-[13px] font-medium text-[#5c6c71]">
                   {copy.numbersHint}
                 </span>
               </label>
@@ -733,7 +733,7 @@ export const SaudiPlateInput = forwardRef<SaudiPlateInputHandle, SaudiPlateInput
                 aria-invalid={editorAriaInvalid || undefined}
                 className={cn(
                   'text-center font-bold tracking-[0.2em] tabular-nums',
-                  'aria-invalid:border-[#bf3b2c]! aria-invalid:ring-2 aria-invalid:ring-[#bf3b2c]/15',
+                  'aria-invalid:border-[#a8372a]! aria-invalid:ring-2 aria-invalid:ring-[#a8372a]/15',
                 )}
               />
             </div>
@@ -741,10 +741,10 @@ export const SaudiPlateInput = forwardRef<SaudiPlateInputHandle, SaudiPlateInput
             <div className="grid gap-1.5">
               <label
                 htmlFor={lettersId}
-                className="flex flex-wrap items-center gap-1.5 text-[13px] font-bold text-[#1e3a8a]"
+                className="flex flex-wrap items-center gap-1.5 text-[13px] font-bold text-[#0c1c21]"
               >
                 {copy.letters}
-                <span className="rounded-full bg-[#f3f6fa] px-2 py-0.5 text-[11.5px] font-semibold text-[#7e8da0]">
+                <span className="rounded bg-[#efeee5] px-2 py-0.5 text-[13px] font-medium text-[#5c6c71]">
                   {copy.lettersHint}
                 </span>
               </label>
@@ -764,7 +764,7 @@ export const SaudiPlateInput = forwardRef<SaudiPlateInputHandle, SaudiPlateInput
                 aria-invalid={editorAriaInvalid || undefined}
                 className={cn(
                   'text-center font-bold tracking-[0.2em] uppercase',
-                  'aria-invalid:border-[#bf3b2c]! aria-invalid:ring-2 aria-invalid:ring-[#bf3b2c]/15',
+                  'aria-invalid:border-[#a8372a]! aria-invalid:ring-2 aria-invalid:ring-[#a8372a]/15',
                 )}
               />
             </div>
@@ -785,7 +785,7 @@ export const SaudiPlateInput = forwardRef<SaudiPlateInputHandle, SaudiPlateInput
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-2 text-[12.5px] font-semibold text-[#bf3b2c]"
+              className="mt-2 text-[12.5px] font-semibold text-[#a8372a]"
             >
               {error}
             </motion.p>

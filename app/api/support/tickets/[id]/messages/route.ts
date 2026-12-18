@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireVerifiedSession } from '@/lib/auth'
 import { assertSameOrigin } from '@/lib/origin'
+import { isSupportAttachmentPath } from '@/lib/safe-return-path'
 import { addMessage, getTicketForRequester, reopenTicket, type TicketRole } from '@/lib/support/store'
 
 /**
@@ -39,6 +40,10 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
   const text = typeof body?.body === 'string' ? body.body.trim() : ''
   const attachmentPath = typeof body?.attachmentPath === 'string' ? body.attachmentPath : null
+  // Only a file this user uploaded can be attached to their message.
+  if (attachmentPath && !isSupportAttachmentPath(attachmentPath, session.sub)) {
+    return NextResponse.json({ error: 'الملف المرفق غير صالح. أعد رفعه.' }, { status: 400 })
+  }
   if (!text && !attachmentPath) {
     return NextResponse.json({ error: 'اكتب رسالة أو أرفق ملفًا.' }, { status: 400 })
   }

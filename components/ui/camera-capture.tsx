@@ -225,13 +225,13 @@ export function CameraCapture({
       role="dialog"
       aria-modal="true"
       aria-label={title}
-      className="fixed inset-0 z-[70] flex flex-col bg-[#09090b] text-white"
+      className="fixed inset-0 z-[70] flex flex-col bg-[#0c1c21] text-white"
     >
       {/* ── Header ── */}
       <header className="flex shrink-0 items-center justify-between gap-3 px-4 pt-[calc(12px+env(safe-area-inset-top,0px))] pb-3">
         <div className="min-w-0">
           <strong className="block text-sm font-bold">{title}</strong>
-          {hint && <span className="mt-0.5 block text-[11px] text-white/60">{hint}</span>}
+          {hint && <span className="mt-0.5 block text-[13px] text-white/60">{hint}</span>}
         </div>
         <button
           type="button"
@@ -247,7 +247,7 @@ export function CameraCapture({
       <div className="relative min-h-0 flex-1 overflow-hidden bg-black">
         {error ? (
           <div className="flex h-full flex-col items-center justify-center gap-4 px-8 text-center">
-            <span className="grid size-12 place-items-center rounded-2xl bg-amber-400/15 text-amber-300">
+            <span className="grid size-12 place-items-center rounded-xl bg-amber-400/15 text-amber-300">
               <AlertTriangle size={22} />
             </span>
             <p className="max-w-sm text-[13px] leading-relaxed text-white/80">{error.message}</p>
@@ -263,7 +263,7 @@ export function CameraCapture({
               <button
                 type="button"
                 onClick={() => fallbackRef.current?.click()}
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-4 text-[13px] font-bold text-[#09090b] transition-opacity hover:opacity-90"
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-4 text-[13px] font-bold text-[#0c1c21] transition-opacity hover:opacity-90"
               >
                 <Camera size={15} />
                 كاميرا الجهاز
@@ -284,7 +284,7 @@ export function CameraCapture({
             />
             {!ready && (
               <div className="absolute inset-0 grid place-items-center">
-                <span className="text-[12px] text-white/60">جارٍ تشغيل الكاميرا…</span>
+                <span className="text-[13px] text-white/60">جارٍ تشغيل الكاميرا…</span>
               </div>
             )}
           </>

@@ -128,7 +128,13 @@ export type Database = {
         Partial<InspectorDeviceRow>
       >
       inspector_applications: Table<{
-        user_id: string
+        id: string
+        user_id: string | null
+        email: string | null
+        status: 'pending' | 'approved' | 'rejected'
+        reviewed_at: string | null
+        reviewed_by: string | null
+        decision_note: string
         full_name: string
         national_id: string | null
         phone: string | null
@@ -146,7 +152,13 @@ export type Database = {
         terms_accepted_at: string | null
         submitted_at: string
       }, {
-        user_id: string
+        id?: string
+        user_id?: string | null
+        email?: string | null
+        status?: 'pending' | 'approved' | 'rejected'
+        reviewed_at?: string | null
+        reviewed_by?: string | null
+        decision_note?: string
         experience_years: number
         cities: string[]
         specialties: string[]
@@ -162,7 +174,13 @@ export type Database = {
         notes?: string
         submitted_at?: string
       }, Partial<{
-        user_id: string
+        id: string
+        user_id: string | null
+        email: string | null
+        status: 'pending' | 'approved' | 'rejected'
+        reviewed_at: string | null
+        reviewed_by: string | null
+        decision_note: string
         full_name: string
         national_id: string | null
         phone: string | null
@@ -588,8 +606,52 @@ export type Database = {
           p_availability: string
           p_has_equipment: boolean
           p_notes: string
+          p_email: string
         }
         Returns: UserProfileRow[]
+      }
+      submit_public_inspector_application: {
+        Args: {
+          p_full_name: string
+          p_email: string
+          p_phone: string
+          p_national_id: string
+          p_age: number
+          p_experience_years: number
+          p_experience_details: string
+          p_has_certificates: boolean | null
+          p_qualification: string
+          p_cities: string[]
+          p_specialties: string[]
+          p_availability: string
+          p_has_equipment: boolean
+          p_notes: string
+        }
+        Returns: {
+          id: string
+          user_id: string | null
+          email: string | null
+          status: 'pending' | 'approved' | 'rejected'
+          reviewed_at: string | null
+          reviewed_by: string | null
+          decision_note: string
+          full_name: string
+          national_id: string | null
+          phone: string | null
+          age: number | null
+          experience_years: number
+          experience_details: string
+          has_certificates: boolean | null
+          qualification: string
+          cities: string[]
+          specialties: string[]
+          availability: string
+          has_equipment: boolean
+          notes: string
+          terms_version: string | null
+          terms_accepted_at: string | null
+          submitted_at: string
+        }[]
       }
       verify_otp_challenge: {
         Args: { p_phone: string; p_code_hash: string; p_max_attempts: number; p_lock_ms: number }

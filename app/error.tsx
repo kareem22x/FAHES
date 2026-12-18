@@ -36,14 +36,14 @@ export default function AppError({
   }, [error])
 
   return (
-    <div dir="rtl" className="grid min-h-[70vh] place-items-center px-6 py-16">
-      <div className="w-full max-w-[460px] rounded-2xl border border-[#e2e9f2] bg-white p-7 text-center shadow-[0_18px_50px_-30px_rgba(11,92,173,0.45)]">
-        <span className="mx-auto mb-4 grid size-12 place-items-center rounded-full bg-[#fdf1e7] text-[#b45309]">
+    <div className="grid min-h-[70vh] place-items-center px-6 py-16">
+      <div className="w-full max-w-[460px] rounded-xl border border-[#e2e1d7] bg-white p-7 text-center ">
+        <span className="mx-auto mb-4 grid size-12 place-items-center rounded-full bg-[#f6ecd9] text-[#8f5b14]">
           <TriangleAlert size={22} />
         </span>
 
-        <h1 className="text-[19px] font-bold text-[#0f2744]">تعذّر تحميل هذه الصفحة</h1>
-        <p className="mt-2 text-[13px] leading-[1.9] text-[#65768d]">
+        <h1 className="text-[19px] font-bold text-[#0c1c21]">تعذّر تحميل هذه الصفحة</h1>
+        <p className="mt-2 text-[13px] leading-[1.9] text-[#5c6c71]">
           حدث خطأ في الخادم أثناء تجهيز البيانات. إن تكرّر الأمر في كل صفحات الطلبات ولوحة
           الإدارة فالمشكلة في الاتصال بقاعدة البيانات — لا في حسابك ولا في المتصفح.
         </p>
@@ -52,14 +52,14 @@ export default function AppError({
           <button
             type="button"
             onClick={reset}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0b5cad] px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#0a4f94]"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0c1c21] px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#16333a]"
           >
             <RefreshCw size={15} />
             أعد المحاولة
           </button>
           <Link
             href="/"
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#e2e9f2] px-4 py-2.5 text-[13px] font-semibold text-[#0f2744] transition-colors hover:bg-[#f6f9fd]"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#e2e1d7] px-4 py-2.5 text-[13px] font-semibold text-[#0c1c21] transition-colors hover:bg-[#f8f7f2]"
           >
             الرجوع للرئيسية
             <ArrowLeft size={15} />
@@ -67,7 +67,7 @@ export default function AppError({
         </div>
 
         {error.digest && (
-          <p className="mt-4 text-[11px] text-[#93a2b5]" dir="ltr">
+          <p className="mt-4 text-[13px] text-[#5c6c71]" dir="ltr">
             ERROR {error.digest}
           </p>
         )}

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
@@ -8,17 +8,17 @@ import {
   CarFront,
   ClipboardCheck,
   ClipboardList,
-  Download,
-  FileText,
   Gavel,
+  FileText,
   LayoutDashboard,
   LifeBuoy,
   MapPinned,
   Megaphone,
   MoreHorizontal,
-  Plus,
+  PanelLeftClose,
+  PanelLeftOpen,
   ScrollText,
-  Search,
+  Sparkles,
   Settings,
   ShieldCheck,
   Store,
@@ -33,27 +33,27 @@ import BrandMark from '@/components/brand-mark'
 import { LogoutButton } from '@/components/logout-button'
 import { CommandPalette, CommandPaletteTrigger } from '@/components/admin/ui/command-palette'
 import { SurfaceSwitcher } from '@/components/admin/surface-switcher'
+import LocaleSwitcher from '@/components/locale-switcher'
+import { useI18n } from '@/lib/i18n/client'
 import { NavPending } from '@/components/ui/nav-pending'
+import { formatArabicNumber } from '@/lib/inspection-status'
 import { SURFACE_LABEL, type Surface } from '@/lib/surfaces'
+import { cn } from '@/lib/utils'
 
 export type AdminNavKey =
   | 'overview'
+  | 'assistant'
   | 'analytics'
   | 'inspections'
   | 'inspector-map'
-  | 'quality-reviews'
   | 'violations'
-  | 'disputes'
   | 'inspector-applications'
   | 'inspectors'
   | 'users'
-  | 'showrooms'
-  | 'broadcasts'
   | 'reports'
   | 'support'
   | 'audit'
   | 'security'
-  | 'pricing'
   | 'settings'
 
 type NavItem = { key: AdminNavKey; href: string; label: string; icon: typeof LayoutDashboard }
@@ -62,13 +62,10 @@ type NavGroup = { caption: string; items: NavItem[] }
 /**
  * Every page under `app/(admin)/admin/(console)/` appears here exactly once.
  *
- * This is not decoration. Before this list was grouped, the console rendered a
- * flat eight-item nav built by hand, and nine pages that already existed —
- * analytics, broadcasts, disputes, inspector-map, pricing, quality-reviews,
- * reports, showrooms, violations — had **no inbound link anywhere in the
- * codebase**. They were reachable only by typing the URL, so a complete page
- * looked like a missing feature. Grouping by domain is what lets the list grow
- * to the real size of the console without becoming an unreadable wall.
+ * This is not decoration. Every console section is linked here once, grouped by
+ * domain, so a page can never exist without a way to reach it. Adding a page
+ * means adding it here; `navGroups` is the single source of truth for both
+ * the sidebar and the phone sheet.
  *
  * Adding a page means adding it here; `navGroups` is the single source of
  * truth for both the sidebar and the phone sheet.
@@ -78,6 +75,7 @@ const navGroups: NavGroup[] = [
     caption: 'نظرة عامة',
     items: [
       { key: 'overview', href: '/admin', label: 'النظرة العامة', icon: LayoutDashboard },
+      { key: 'assistant', href: '/admin/assistant', label: 'المساعد الذكي', icon: Sparkles },
       { key: 'analytics', href: '/admin/analytics', label: 'التحليلات', icon: TrendingUp },
     ],
   },
@@ -86,9 +84,7 @@ const navGroups: NavGroup[] = [
     items: [
       { key: 'inspections', href: '/admin/inspections', label: 'طلبات الفحص', icon: CarFront },
       { key: 'inspector-map', href: '/admin/inspector-map', label: 'خريطة الفاحصين', icon: MapPinned },
-      { key: 'quality-reviews', href: '/admin/quality-reviews', label: 'مراجعات الجودة', icon: ClipboardCheck },
       { key: 'violations', href: '/admin/violations', label: 'المخالفات', icon: TriangleAlert },
-      { key: 'disputes', href: '/admin/disputes', label: 'النزاعات', icon: Gavel },
     ],
   },
   {
@@ -97,13 +93,11 @@ const navGroups: NavGroup[] = [
       { key: 'inspector-applications', href: '/admin/inspector-applications', label: 'طلبات التقديم', icon: ClipboardList },
       { key: 'inspectors', href: '/admin/inspectors', label: 'الفاحصون', icon: ShieldCheck },
       { key: 'users', href: '/admin/users', label: 'المستخدمون', icon: UsersRound },
-      { key: 'showrooms', href: '/admin/showrooms', label: 'المعارض', icon: Store },
     ],
   },
   {
     caption: 'المحتوى',
     items: [
-      { key: 'broadcasts', href: '/admin/broadcasts', label: 'التعميمات', icon: Megaphone },
       { key: 'reports', href: '/admin/reports', label: 'التقارير', icon: FileText },
     ],
   },
@@ -113,7 +107,6 @@ const navGroups: NavGroup[] = [
       { key: 'support', href: '/admin/support', label: 'الدعم الفني', icon: LifeBuoy },
       { key: 'audit', href: '/admin/audit-logs', label: 'سجل التدقيق', icon: ScrollText },
       { key: 'security', href: '/admin/security', label: 'الأمان', icon: Activity },
-      { key: 'pricing', href: '/admin/pricing', label: 'التسعير', icon: Tag },
       { key: 'settings', href: '/admin/settings', label: 'الإعدادات', icon: Settings },
     ],
   },
@@ -132,21 +125,31 @@ const navItems = navGroups.flatMap((group) => group.items)
  */
 const mobileKeys: AdminNavKey[] = ['overview', 'inspector-applications', 'inspections', 'users']
 
-/**
- * Three shortcuts above the nav, mirroring the reference layout's action row.
- *
- * The reference shows *Search / New / Import*. Two of those have no honest
- * equivalent here — this console creates no records, so a "New" that opened an
- * empty form would be a dead end, which is exactly the failure mode the grouped
- * nav above exists to remove. They are mapped onto the closest real
- * destinations instead: composing a broadcast is the console's only create
- * action, and the reports page is where exports live.
- */
-const quickActions = [
-  { key: 'search', label: 'بحث', icon: Search, href: null },
-  { key: 'broadcasts', label: 'تعميم جديد', icon: Plus, href: '/admin/broadcasts' },
-  { key: 'reports', label: 'التقارير', icon: Download, href: '/admin/reports' },
-] as const
+/** Collapsed rail preference survives navigation and reloads. */
+const COLLAPSE_KEY = 'fahes:admin-sidebar-collapsed'
+const COLLAPSE_EVENT = 'fahes:admin-sidebar-collapse'
+
+function subscribeCollapse(onChange: () => void) {
+  window.addEventListener(COLLAPSE_EVENT, onChange)
+  window.addEventListener('storage', onChange)
+  return () => {
+    window.removeEventListener(COLLAPSE_EVENT, onChange)
+    window.removeEventListener('storage', onChange)
+  }
+}
+
+function readCollapsed(): boolean {
+  try {
+    return window.localStorage.getItem(COLLAPSE_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+/** Server snapshot: the full sidebar is what the markup is rendered with. */
+function serverCollapsed(): boolean {
+  return false
+}
 
 export type ShellQuickStats = {
   users: number
@@ -168,20 +171,19 @@ function badgeFor(key: AdminNavKey, stats: ShellQuickStats): number | null {
 }
 
 /**
- * Admin console shell.
+ * Admin console shell — «المكتب القيادي» (الشكل أ من `design-preview/admin-options`).
  *
- * Uses the self-contained `admin-*` design system in `globals.css` — pure white
- * surfaces, `#e2e8f0` hairlines, airy spacing — rather than the `inspector-*`
- * namespace it used to borrow. Those two namespaces exist separately on purpose
- * (`inspector-shell.tsx` renders the inspector panel from the same file), so
- * restyling the inspector classes would have dragged the inspector surface along
- * with a change nobody asked for.
+ * Dark grouped sidebar (236px, collapsible to a 68px icon rail), a quiet topbar
+ * with the palette trigger and the live pill, and the same phone bottom bar +
+ * «المزيد» sheet as before. The look comes from `app/admin-theme.css`, which
+ * re-skins the `admin-*` design system without touching the inspector panel.
  */
 export function AdminShell({
   tier,
   adminName,
   surface = null,
   quickStats,
+  today,
   children,
 }: {
   tier: 'admin' | 'super_admin'
@@ -197,11 +199,26 @@ export function AdminShell({
    */
   surface?: Surface | null
   quickStats: ShellQuickStats
+  /** Pre-formatted «الأربعاء، ١٦ ديسمبر ٢٠٢٦» from the server (Riyadh time). */
+  today?: string
   children: React.ReactNode
 }) {
   const pathname = usePathname()
+  const { t } = useI18n()
   const [lastPathname, setLastPathname] = useState(pathname)
   const [moreOpen, setMoreOpen] = useState(false)
+  // localStorage is an external store: subscribing keeps the first client
+  // render identical to the server HTML and still restores the preference.
+  const collapsed = useSyncExternalStore(subscribeCollapse, readCollapsed, serverCollapsed)
+
+  function toggleCollapsed() {
+    try {
+      window.localStorage.setItem(COLLAPSE_KEY, collapsed ? '0' : '1')
+    } catch {
+      /* private mode / storage disabled — the toggle just is not remembered */
+    }
+    window.dispatchEvent(new Event(COLLAPSE_EVENT))
+  }
 
   if (lastPathname !== pathname) {
     setLastPathname(pathname)
@@ -220,49 +237,47 @@ export function AdminShell({
     group.items.some((item) => item.key === current.key),
   )
 
+  const stats: { label: string; value: number }[] = [
+    { label: 'المستخدمون', value: quickStats.users },
+    { label: 'طلبات مفتوحة', value: quickStats.openInspections },
+    { label: 'بانتظار الاعتماد', value: quickStats.pendingInspectors },
+    { label: 'تقارير معلَّمة', value: quickStats.flagged },
+  ]
+
   return (
-    <main dir="rtl" className="admin-root">
+    <main className={cn('admin-root', collapsed && 'is-side-collapsed')}>
       <CommandPalette />
 
       <div className="admin-layout">
         {/* ── Sidebar ── */}
-        <aside className="admin-sidebar" aria-label="التنقل في لوحة الإدارة">
-          <Link href="/" className="admin-logo">
-            <BrandMark className="admin-logo-mark" />
-            <span>
-              فاحص<span>.</span>
-              <small>لوحة الإدارة</small>
-            </span>
-          </Link>
-
-          <div className="admin-quick-actions">
-            {quickActions.map(({ key, label, icon: Icon, href }) =>
-              href === null ? (
-                <button
-                  key={key}
-                  type="button"
-                  className="admin-quick-action"
-                  onClick={() => window.dispatchEvent(new Event('admin:command-palette'))}
-                >
-                  <Icon size={15} />
-                  {label}
-                </button>
-              ) : (
-                <Link key={key} href={href} className="admin-quick-action">
-                  <Icon size={15} />
-                  {label}
-                </Link>
-              ),
-            )}
+        <aside className="admin-sidebar" aria-label={t('التنقل في لوحة الإدارة')}>
+          <div className="admin-logo-row">
+            <Link href="/" className="admin-logo">
+              <BrandMark className="admin-logo-mark" tone="paper" />
+              <span className="admin-logo-text">
+                فاحص
+                <small>لوحة الإدارة</small>
+              </span>
+            </Link>
+            <button
+              type="button"
+              className="admin-side-toggle"
+              onClick={toggleCollapsed}
+              aria-label={collapsed ? t('توسيع الشريط الجانبي') : t('طيّ الشريط الجانبي')}
+              aria-expanded={!collapsed}
+              title={collapsed ? t('توسيع الشريط') : t('طيّ الشريط')}
+            >
+              {collapsed ? <PanelLeftOpen size={14} /> : <PanelLeftClose size={14} />}
+            </button>
           </div>
 
-          {/* Scrollable: five groups of nav plus the footer card do not fit a
+          {/* Scrollable: five groups of nav plus the footer block do not fit a
               laptop viewport, and the sidebar is `height: 100vh`, so without
               this the last group and the user block would be unreachable. */}
           <div className="admin-sidebar-scroll">
             {navGroups.map((group) => (
               <div key={group.caption}>
-                <p className="admin-nav-section">{group.caption}</p>
+                <p className="admin-nav-section">{t(group.caption)}</p>
                 <nav className="admin-nav">
                   {group.items.map(({ key, href, label, icon: Icon }) => {
                     const badge = badgeFor(key, quickStats)
@@ -270,11 +285,12 @@ export function AdminShell({
                       <Link
                         key={key}
                         href={href}
+                        title={t(label)}
                         className={current.key === key ? 'is-current' : ''}
                         aria-current={current.key === key ? 'page' : undefined}
                       >
                         <Icon size={16} />
-                        {label}
+                        <span className="admin-nav-label">{t(label)}</span>
                         <NavPending />
                         {badge !== null && <span className="admin-nav-count">{badge}</span>}
                       </Link>
@@ -286,18 +302,24 @@ export function AdminShell({
           </div>
 
           <div className="admin-sidebar-footer">
+            <div className="admin-side-stats" aria-label="ملخص سريع">
+              {stats.map((stat) => (
+                <div key={stat.label}>
+                  <b>{formatArabicNumber(stat.value)}</b>
+                  <span>{t(stat.label)}</span>
+                </div>
+              ))}
+            </div>
+
             <div className="admin-sidebar-help">
-              <span>
-                <ShieldCheck size={17} />
-              </span>
-              <strong>{tier === 'super_admin' ? 'صلاحيات المالك' : 'جلسة إدارية'}</strong>
-              <p>تتحكم هذه اللوحة في جميع جوانب المنصة. التغييرات تُسجَّل في سجل التدقيق.</p>
+              <strong>{tier === 'super_admin' ? t('صلاحيات المالك') : t('جلسة إدارية')}</strong>
+              <p>{t('تتحكم هذه اللوحة في جميع جوانب المنصة. التغييرات تُسجَّل في سجل التدقيق.')}</p>
               {/* `Link`, not `<a>`: a bare anchor forces a full document reload, so
                   the console tore down and re-rendered on every visit to the audit
                   log — the exact "route freezing" feel, from the one control in
                   the shell that bypassed client-side routing. */}
               <Link href="/admin/audit-logs">
-                سجل التدقيق <ScrollText size={13} />
+                {t('سجل التدقيق')} <ScrollText size={12} />
               </Link>
               {/* «الملف الشخصي» and «الأمان» are deliberately two links. The
                   profile is a screen inside this console; credentials, password
@@ -306,10 +328,10 @@ export function AdminShell({
                   the console's profile menu a dead end — the admin left the
                   console to read their own name. */}
               <Link href="/admin/support/agent-profile">
-                ملفي الشخصي <UserRound size={13} />
+                {t('ملفي الشخصي')} <UserRound size={12} />
               </Link>
               <Link href="/account">
-                إعدادات الأمان والتحقق <ShieldCheck size={13} />
+                {t('الأمان والتحقق')} <ShieldCheck size={12} />
               </Link>
             </div>
 
@@ -321,8 +343,8 @@ export function AdminShell({
                   {tier === 'super_admin'
                     ? surface
                       ? `مالك · واجهة ${SURFACE_LABEL[surface]}`
-                      : 'مالك المنصة'
-                    : 'مدير'}
+                      : t('مالك المنصة')
+                    : t('مدير')}
                 </small>
               </span>
               <LogoutButton />
@@ -333,32 +355,32 @@ export function AdminShell({
         {/* ── Workspace ── */}
         <div className="admin-workspace">
           <header className="admin-topbar">
-            <div>
-              <div className="admin-breadcrumb">
-                <span>الإدارة</span>
-                <span>/</span>
-                {currentGroup && currentGroup.caption !== current.label && (
-                  <>
-                    <span>{currentGroup.caption}</span>
-                    <span>/</span>
-                  </>
-                )}
-                <strong>{current.label}</strong>
-              </div>
+            <div className="admin-breadcrumb">
+              <span>{t('الإدارة')}</span>
+              <span>/</span>
+              {currentGroup && currentGroup.caption !== current.label && (
+                <>
+                  <span>{t(currentGroup.caption)}</span>
+                  <span>/</span>
+                </>
+              )}
+              <strong>{t(current.label)}</strong>
             </div>
             <div className="admin-topbar-actions">
               {tier === 'super_admin' && <SurfaceSwitcher current={surface} />}
               <CommandPaletteTrigger />
+              <LocaleSwitcher />
               <span className="admin-status-pill">
                 <span />
-                النظام يعمل
+                {t('مباشر')}
               </span>
+              {today && <span className="admin-topbar-date">{today}</span>}
             </div>
           </header>
 
           <div className="admin-content">{children}</div>
 
-          <nav className="admin-mobile-nav" aria-label="التنقل السريع">
+          <nav className="admin-mobile-nav" aria-label={t('التنقل السريع')}>
             {mobileKeys.map((key) => {
               const item = navItems.find((candidate) => candidate.key === key)
               if (!item) return null
@@ -370,7 +392,7 @@ export function AdminShell({
                   className={current.key === key ? 'is-current' : ''}
                 >
                   <Icon size={18} />
-                  <span>{item.label}</span>
+                  <span>{t(item.label)}</span>
                   <NavPending />
                 </Link>
               )
@@ -382,7 +404,7 @@ export function AdminShell({
               aria-expanded={moreOpen}
             >
               <MoreHorizontal size={18} />
-              <span>المزيد</span>
+              <span>{t('المزيد')}</span>
             </button>
           </nav>
         </div>
@@ -396,16 +418,16 @@ export function AdminShell({
             role="presentation"
             onClick={() => setMoreOpen(false)}
           />
-          <div className="admin-more-sheet" role="dialog" aria-modal="true" aria-label="كل الأقسام">
+          <div className="admin-more-sheet" role="dialog" aria-modal="true" aria-label={t('كل الأقسام')}>
             <div className="admin-more-head">
-              <strong>كل الأقسام</strong>
-              <button type="button" onClick={() => setMoreOpen(false)} aria-label="إغلاق">
+              <strong>{t('كل الأقسام')}</strong>
+              <button type="button" onClick={() => setMoreOpen(false)} aria-label={t('إغلاق')}>
                 <X size={16} />
               </button>
             </div>
             {navGroups.map((group) => (
               <div key={group.caption}>
-                <p className="admin-nav-section">{group.caption}</p>
+                <p className="admin-nav-section">{t(group.caption)}</p>
                 <nav className="admin-nav">
                   {group.items.map(({ key, href, label, icon: Icon }) => {
                     const badge = badgeFor(key, quickStats)
@@ -417,7 +439,7 @@ export function AdminShell({
                         onClick={() => setMoreOpen(false)}
                       >
                         <Icon size={16} />
-                        {label}
+                        {t(label)}
                         {badge !== null && <span className="admin-nav-count">{badge}</span>}
                       </Link>
                     )

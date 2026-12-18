@@ -4,8 +4,8 @@ import type { Tone } from '@/lib/admin/labels'
 /**
  * Light-themed surface primitives for the admin console.
  *
- * Mirrors the inspector dashboard palette: white panels on #f6f9ff ground,
- * #e3eaf2 hairlines, #102444 ink. Kept free of hooks so they render inside
+ * Mirrors the inspector dashboard palette: white panels on #faf6ee ground,
+ * #e2e1d7 hairlines, #0c1c21 ink. Kept free of hooks so they render inside
  * server components.
  */
 
@@ -17,7 +17,7 @@ export function GlassPanel({
   return (
     <div
       className={cn(
-        'rounded-[9px] border border-[#e3eaf2] bg-white shadow-[0_1px_0_0_rgba(255,255,255,0.5)_inset]',
+        'rounded border border-[#e2e1d7] bg-white ',
         className,
       )}
       {...props}
@@ -44,7 +44,7 @@ export function GlassCard({
     <GlassPanel className={cn('p-5', className)}>
       {title && (
         <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="text-sm font-medium text-[#102444]">{title}</h2>
+          <h2 className="text-sm font-medium text-[#0c1c21]">{title}</h2>
           {hint}
         </div>
       )}
@@ -72,7 +72,7 @@ export function GlassBadge({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ring-inset whitespace-nowrap',
+        'inline-flex items-center gap-1 rounded px-2 py-0.5 text-[13px] font-medium ring-1 ring-inset whitespace-nowrap',
         toneStyles[tone],
         className,
       )}
@@ -105,8 +105,8 @@ export function GlassButton({
   size?: 'sm' | 'md'
 }) {
   const variants = {
-    ghost: 'border-[#e3eaf2] bg-white text-[#475d78] hover:bg-slate-50 hover:text-[#102444]',
-    solid: 'border-transparent bg-[#0b1f46] text-white hover:bg-[#1a3563]',
+    ghost: 'border-[#e2e1d7] bg-white text-[#5c6c71] hover:bg-slate-50 hover:text-[#0c1c21]',
+    solid: 'border-transparent bg-[#0c1c21] text-white hover:bg-[#16333a]',
     danger: 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100',
     success: 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100',
     warn: 'border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100',
@@ -115,9 +115,9 @@ export function GlassButton({
     <button
       className={cn(
         'inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border font-medium transition-colors outline-none',
-        'focus-visible:ring-2 focus-visible:ring-sky-400/60 disabled:pointer-events-none disabled:opacity-50',
+        'focus-visible:ring-2 focus-visible:ring-[#a8763a]/60 disabled:pointer-events-none disabled:opacity-50',
         'min-h-11 sm:min-h-0',
-        size === 'sm' ? 'px-2.5 py-1 text-[11px]' : 'px-3 py-1.5 text-xs',
+        size === 'sm' ? 'px-2.5 py-1 text-[13px]' : 'px-3 py-1.5 text-xs',
         variants[variant],
         className,
       )}
@@ -128,7 +128,7 @@ export function GlassButton({
 
 export function EmptyState({ children }: { children: React.ReactNode }) {
   return (
-    <div className="rounded-xl border border-dashed border-[#e3eaf2] bg-slate-50/50 px-5 py-10 text-center text-xs text-[#65768d]">
+    <div className="rounded-xl border border-dashed border-[#e2e1d7] bg-slate-50/50 px-5 py-10 text-center text-xs text-[#5c6c71]">
       {children}
     </div>
   )
@@ -138,7 +138,7 @@ const noticeStyles: Record<Tone, string> = {
   good: 'border-emerald-200 bg-emerald-50 text-emerald-800',
   warn: 'border-amber-200 bg-amber-50 text-amber-800',
   bad: 'border-rose-200 bg-rose-50 text-rose-800',
-  neutral: 'border-[#e3eaf2] bg-slate-50 text-[#102444]',
+  neutral: 'border-[#e2e1d7] bg-slate-50 text-[#0c1c21]',
 }
 
 /**
@@ -158,7 +158,7 @@ export function Notice({
   return (
     <div className={cn('rounded-xl border px-4 py-3 text-xs leading-6', noticeStyles[tone])}>
       <p className="font-medium">{title}</p>
-      {children ? <div className="mt-1 text-[11px] leading-6 opacity-90">{children}</div> : null}
+      {children ? <div className="mt-1 text-[13px] leading-6 opacity-90">{children}</div> : null}
     </div>
   )
 }

@@ -30,6 +30,7 @@ export const EXPERIENCE_DETAILS_MIN = 2
 export const EXPERIENCE_DETAILS_MAX = 600
 export const CERTIFICATE_MAX = 180
 export const NOTES_MAX = 1000
+export const EMAIL_MAX = 254
 
 /**
  * One reason per message, per the project's error-message rule. Each string is
@@ -38,6 +39,7 @@ export const NOTES_MAX = 1000
  */
 export const APPLICATION_ERRORS = {
   malformed: 'بيانات الطلب غير صالحة',
+  email: 'أدخل بريدًا إلكترونيًا صحيحًا (مثال: name@example.com).',
   fullName: `أدخل الاسم الثلاثي الكامل (${FULL_NAME_MIN_WORDS} كلمات على الأقل).`,
   nationalId: 'رقم الهوية يجب أن يكون 10 أرقام ويبدأ بـ 1 (سعودي) أو 2 (مقيم).',
   phone: 'رقم الجوال يجب أن يبدأ بـ 05 ويتكون من 10 أرقام.',
@@ -66,6 +68,7 @@ export type InspectorApplicationParse =
  */
 export type InspectorApplicationDraft = {
   fullName: string
+  email: string
   nationalId: string
   phone: string
   age: string
@@ -82,6 +85,7 @@ export type InspectorApplicationDraft = {
 
 export const EMPTY_APPLICATION_DRAFT: InspectorApplicationDraft = {
   fullName: '',
+  email: '',
   nationalId: '',
   phone: '',
   age: '',
@@ -113,6 +117,7 @@ export function draftToPayload(draft: InspectorApplicationDraft): Record<string,
 
   return {
     fullName: draft.fullName,
+    email: draft.email,
     nationalId: draft.nationalId,
     phone: draft.phone,
     age: toNumber(draft.age),
@@ -133,6 +138,13 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 }
 
 /** Counts whitespace-separated words — «محمد عبدالله القحطاني» is three. */
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+/** True for a plausible email address. Kept here so client and server agree. */
+export function isValidEmail(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length <= EMAIL_MAX && EMAIL_PATTERN.test(value.trim())
+}
+
 export function countNameWords(name: string): number {
   return name.trim().split(/\s+/).filter(Boolean).length
 }
@@ -161,10 +173,14 @@ export function identityStepError(
 ): string | null {
   if (!isPlainObject(raw)) return APPLICATION_ERRORS.malformed
 
-  const { fullName, nationalId, phone, age, experienceYears, experienceDetails, hasCertificates, qualification } = raw
+  const { fullName, email, nationalId, phone, age, experienceYears, experienceDetails, hasCertificates, qualification } = raw
 
   if (typeof fullName !== 'string' || countNameWords(fullName) < FULL_NAME_MIN_WORDS || fullName.trim().length > FULL_NAME_MAX) {
     return APPLICATION_ERRORS.fullName
+  }
+
+  if (!isValidEmail(email)) {
+    return APPLICATION_ERRORS.email
   }
 
   if (typeof nationalId !== 'string' || !/^[12][0-9]{9}$/.test(nationalId.trim())) {
@@ -276,10 +292,10 @@ export function parseInspectorApplication(raw: unknown): InspectorApplicationPar
   // Both step validators passed, so the shape below is guaranteed. The cast is
   // the boundary where "validated `unknown`" becomes a typed value.
   const {
-    fullName, nationalId, phone, age, experienceYears, experienceDetails,
+    fullName, email, nationalId, phone, age, experienceYears, experienceDetails,
     hasCertificates, qualification, cities, specialties, availability, hasEquipment, notes,
   } = raw as unknown as {
-    fullName: string; nationalId: string; phone: string; age: number
+    fullName: string; email: string; nationalId: string; phone: string; age: number
     experienceYears: number; experienceDetails: string
     hasCertificates: boolean | null | undefined; qualification: string
     cities: string[]; specialties: string[]; availability: string
@@ -290,6 +306,7 @@ export function parseInspectorApplication(raw: unknown): InspectorApplicationPar
     ok: true,
     value: {
       fullName: fullName.trim(),
+      email: email.trim().toLowerCase(),
       nationalId: nationalId.trim(),
       phone: canonicalSaudiPhone(phone),
       age,

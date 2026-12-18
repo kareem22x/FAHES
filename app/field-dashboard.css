@@ -34,44 +34,46 @@
 
 /* ------------------------------------------------------------------ tokens */
 /**
- * The dark palette. Values match the spec: a deep #0B0F17 ground, #10B981
- * emerald and #3B82F6 blue as the two glow accents.
+ * The field palette, in the site's ink & brass identity: a paper ground, white
+ * panels, brass accents and green reserved for status.
  */
 .inspector-dashboard.is-field {
-  --field-ground: #0b0f17;
-  --field-ground-2: #0e1420;
-  --field-ground-3: #121a28;
+  /* Ink & brass: paper ground, white panels, brass for accents. */
+  --field-ground: #f8f7f2;
+  --field-ground-2: #ffffff;
+  --field-ground-3: #f6efe3;
+  --field-bar: #ffffff;
+  --field-well: #efeee5;
+  --field-glass: #ffffff;
+  --field-glass-strong: #f6efe3;
+  --field-glass-border: #e2e1d7;
+  --field-glass-border-strong: #cfcec3;
 
-  /* Frosted glass: a translucent lift over the ground, plus a hairline border
-     that is brighter than the fill so panels read as edges, not blocks. */
-  --field-glass: rgb(255 255 255 / 5.5%);
-  --field-glass-strong: rgb(255 255 255 / 9%);
-  --field-glass-border: rgb(255 255 255 / 10%);
-  --field-glass-border-strong: rgb(255 255 255 / 18%);
+  --field-emerald: #146b4a;
+  --field-emerald-soft: #146b4a;
+  --field-blue: #0c1c21;
+  --field-blue-soft: #8a5e2b;
+  --field-amber: #8f5b14;
+  --field-rose: #a8372a;
+  --field-violet: #8a5e2b;
+  --field-warn: #8f5b14;
+  --field-bad: #a8372a;
 
-  --field-emerald: #10b981;
-  --field-emerald-soft: #34d399;
-  --field-blue: #3b82f6;
-  --field-blue-soft: #60a5fa;
-  --field-amber: #f59e0b;
-  --field-rose: #f43f5e;
-  --field-violet: #a78bfa;
+  --field-text: #0c1c21;
+  --field-text-muted: #5c6c71;
+  --field-text-faint: #5c6c71;
 
-  --field-text: #f2f6fb;
-  --field-text-muted: #9aa8bd;
-  --field-text-faint: #6b7a91;
+  --field-glow-emerald: none;
+  --field-glow-blue: none;
 
-  --field-glow-emerald: 0 0 0 1px rgb(16 185 129 / 32%), 0 0 22px -4px rgb(16 185 129 / 42%);
-  --field-glow-blue: 0 0 0 1px rgb(59 130 246 / 32%), 0 0 22px -4px rgb(59 130 246 / 42%);
-
-  --field-radius: 16px;
-  --field-radius-sm: 11px;
+  --field-radius: 14px;
+  --field-radius-sm: 10px;
   --field-radius-pill: 999px;
 
   /* Field ergonomics: gloves, sunlight, one-handed use. */
   --field-tap: 48px;
 
-  /* Re-point the desk tokens so shared rules inherit the dark surface. */
+  /* Re-point the desk tokens so shared rules inherit the surface. */
   --inspector-forest: var(--field-text);
   --inspector-ink: var(--field-text);
   --inspector-muted: var(--field-text-muted);
@@ -85,11 +87,6 @@
   min-height: 100vh;
   min-height: 100dvh;
   background-color: var(--field-ground);
-  /* Two soft light sources, no image request. */
-  background-image:
-    radial-gradient(120% 80% at 12% -10%, rgb(59 130 246 / 13%), transparent 60%),
-    radial-gradient(90% 70% at 100% 0%, rgb(16 185 129 / 10%), transparent 55%);
-  background-attachment: fixed;
   color: var(--field-text);
   /* Outdoor legibility: a little more tracking than the desk UI. */
   -webkit-font-smoothing: antialiased;
@@ -99,13 +96,13 @@
 
 .inspector-dashboard.is-field .inspector-sidebar {
   border-inline-end: 1px solid var(--field-glass-border);
-  background: rgb(11 15 23 / 82%);
+  background: var(--field-bar);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
   backdrop-filter: blur(18px) saturate(140%);
 }
 
 .inspector-dashboard.is-field .inspector-logo { color: var(--field-text); }
-.inspector-dashboard.is-field .inspector-logo > span:last-child > span { color: var(--field-emerald); }
+.inspector-dashboard.is-field .inspector-logo > span:last-child > span { color: var(--field-blue-soft); }
 .inspector-dashboard.is-field .inspector-logo small { color: var(--field-text-faint); }
 .inspector-dashboard.is-field .inspector-nav-caption { color: var(--field-text-faint); }
 
@@ -120,11 +117,7 @@
   color: var(--field-text);
 }
 
-.inspector-dashboard.is-field .inspector-sidebar nav a.is-current {
-  background: linear-gradient(90deg, rgb(16 185 129 / 18%), rgb(16 185 129 / 4%));
-  box-shadow: inset 2px 0 0 0 var(--field-emerald);
-  color: var(--field-text);
-}
+.inspector-dashboard.is-field .inspector-sidebar nav a.is-current { background: var(--field-blue); color: var(--fh-paper, #f8f7f2); }
 
 .inspector-dashboard.is-field .inspector-sidebar-help {
   border: 1px solid var(--field-glass-border);
@@ -133,8 +126,8 @@
 }
 
 .inspector-dashboard.is-field .inspector-sidebar-help > span {
-  background: rgb(16 185 129 / 16%);
-  color: var(--field-emerald-soft);
+  background: rgb(168 118 58 / 16%);
+  color: var(--field-blue-soft);
 }
 
 .inspector-dashboard.is-field .inspector-sidebar-help > p { color: var(--field-text-muted); }
@@ -142,15 +135,15 @@
 .inspector-dashboard.is-field .inspector-sidebar-user { border-top-color: var(--field-glass-border); }
 
 .inspector-dashboard.is-field .inspector-user-avatar {
-  background: rgb(16 185 129 / 18%);
-  color: var(--field-emerald-soft);
+  background: rgb(168 118 58 / 18%);
+  color: var(--field-blue-soft);
 }
 
 .inspector-dashboard.is-field .inspector-sidebar-user small { color: var(--field-text-faint); }
 
 .inspector-dashboard.is-field .inspector-topbar {
   border-bottom: 1px solid var(--field-glass-border);
-  background: rgb(11 15 23 / 76%);
+  background: var(--field-bar);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
   backdrop-filter: blur(18px) saturate(140%);
 }
@@ -163,7 +156,7 @@
   min-width: 44px;
   min-height: 44px;
   border: 1px solid var(--field-glass-border);
-  border-radius: var(--field-radius-sm);
+  border-radius: 4px;
   background: var(--field-glass);
   color: var(--field-text-muted);
 }
@@ -184,14 +177,14 @@
 .inspector-dashboard.is-field .inspector-status-pill > span { background: var(--field-text-faint); }
 
 .inspector-dashboard.is-field .inspector-status-pill.is-online {
-  border-color: rgb(16 185 129 / 40%);
-  background: rgb(16 185 129 / 12%);
+  border-color: rgb(20 107 74 / 40%);
+  background: rgb(20 107 74 / 12%);
   color: var(--field-emerald-soft);
 }
 
 .inspector-dashboard.is-field .inspector-status-pill.is-online > span {
   background: var(--field-emerald);
-  box-shadow: 0 0 0 3px rgb(16 185 129 / 18%);
+  box-shadow: 0 0 0 3px rgb(20 107 74 / 18%);
 }
 
 /* Owner-only "back to the admin console" control in the field topbar.
@@ -205,18 +198,18 @@
   gap: 7px;
   min-height: 44px;
   padding: 0 12px;
-  border: 1px solid rgb(245 158 11 / 38%);
-  border-radius: var(--field-radius-sm);
-  background: rgb(245 158 11 / 12%);
-  color: #fcd34d;
+  border: 1px solid rgb(143 91 20 / 38%);
+  border-radius: 4px;
+  background: rgb(143 91 20 / 12%);
+  color: var(--field-warn);
   font-size: var(--inspector-text-ui);
   font-weight: 600;
   transition: background-color 0.18s ease, border-color 0.18s ease;
 }
 
 .inspector-dashboard.is-field .field-exit-view:hover {
-  border-color: rgb(245 158 11 / 60%);
-  background: rgb(245 158 11 / 18%);
+  border-color: rgb(143 91 20 / 60%);
+  background: rgb(143 91 20 / 18%);
 }
 
 .inspector-dashboard.is-field .field-exit-view:disabled { opacity: 0.65; }
@@ -247,7 +240,7 @@
   border: 1px solid var(--field-glass-border);
   border-radius: var(--field-radius);
   background: var(--field-glass);
-  box-shadow: 0 18px 40px -28px rgb(0 0 0 / 90%);
+  box-shadow: none;
   -webkit-backdrop-filter: blur(14px) saturate(130%);
   backdrop-filter: blur(14px) saturate(130%);
   color: var(--field-text);
@@ -263,8 +256,8 @@
 
 .inspector-dashboard.is-field .inspector-welcome h1 { color: var(--field-text); }
 .inspector-dashboard.is-field .inspector-welcome p { color: var(--field-text-muted); }
-.inspector-dashboard.is-field .inspector-section-kicker { color: var(--field-emerald-soft); }
-.inspector-dashboard.is-field .inspector-kicker-dot { background: var(--field-emerald); }
+.inspector-dashboard.is-field .inspector-section-kicker { color: var(--field-blue-soft); }
+.inspector-dashboard.is-field .inspector-kicker-dot { background: var(--field-blue-soft); }
 
 .inspector-dashboard.is-field .inspector-stat-icon,
 .inspector-dashboard.is-field .inspector-request-car-icon,
@@ -282,19 +275,19 @@
 
 .inspector-dashboard.is-field .inspector-approved-badge {
   min-height: 40px;
-  border: 1px solid rgb(16 185 129 / 38%);
-  background: rgb(16 185 129 / 12%);
+  border: 1px solid rgb(20 107 74 / 38%);
+  background: rgb(20 107 74 / 12%);
   color: var(--field-emerald-soft);
 }
 
 .inspector-dashboard.is-field .inspector-notice {
-  border: 1px solid rgb(59 130 246 / 30%);
+  border: 1px solid rgb(168 118 58 / 30%);
   border-radius: var(--field-radius-sm);
-  background: rgb(59 130 246 / 10%);
+  background: rgb(168 118 58 / 10%);
 }
 
 .inspector-dashboard.is-field .inspector-notice > span {
-  background: rgb(59 130 246 / 18%);
+  background: rgb(168 118 58 / 18%);
   color: var(--field-blue-soft);
 }
 
@@ -330,31 +323,31 @@
 
 .inspector-dashboard.is-field .inspector-request-note {
   border-radius: var(--field-radius-sm);
-  background: rgb(255 255 255 / 4%);
+  background: var(--field-well);
   color: var(--field-text-muted);
 }
 
 .inspector-dashboard.is-field .inspector-request-note strong { color: var(--field-text); }
 
 .inspector-dashboard.is-field .inspector-request-status {
-  border: 1px solid rgb(245 158 11 / 34%);
-  background: rgb(245 158 11 / 12%);
-  color: #fcd34d;
+  border: 1px solid rgb(143 91 20 / 34%);
+  background: rgb(143 91 20 / 12%);
+  color: var(--field-warn);
 }
 
 .inspector-dashboard.is-field .inspector-schedule-item { border-top-color: var(--field-glass-border); }
 .inspector-dashboard.is-field .inspector-schedule-time strong { color: var(--field-text); }
 .inspector-dashboard.is-field .inspector-schedule-time small { color: var(--field-text-faint); }
 .inspector-dashboard.is-field .inspector-schedule-content p { color: var(--field-text-muted); }
-.inspector-dashboard.is-field .inspector-schedule-marker { border-color: var(--field-ground); background: var(--field-blue); box-shadow: 0 0 0 1px rgb(59 130 246 / 45%); }
+.inspector-dashboard.is-field .inspector-schedule-marker { border-color: var(--field-ground); background: var(--field-blue); box-shadow: 0 0 0 1px rgb(168 118 58 / 45%); }
 .inspector-dashboard.is-field .inspector-schedule-item:not(:last-child) .inspector-schedule-marker::after { background: var(--field-glass-border); }
 .inspector-dashboard.is-field .inspector-check-row { border-top-color: var(--field-glass-border); color: var(--field-text-muted); }
-.inspector-dashboard.is-field .inspector-check-row > strong { color: var(--field-emerald-soft); }
+.inspector-dashboard.is-field .inspector-check-row > strong { color: var(--field-blue-soft); }
 
 .inspector-dashboard.is-field .inspector-city-option {
   min-height: var(--field-tap);
   border: 1px solid var(--field-glass-border);
-  border-radius: var(--field-radius-pill);
+  border-radius: 4px;
   background: var(--field-glass);
   color: var(--field-text-muted);
 }
@@ -362,9 +355,9 @@
 .inspector-dashboard.is-field .inspector-city-option:hover { border-color: var(--field-glass-border-strong); }
 
 .inspector-dashboard.is-field .inspector-city-option.is-selected {
-  border-color: rgb(16 185 129 / 48%);
-  background: rgb(16 185 129 / 14%);
-  color: var(--field-emerald-soft);
+  border-color: rgb(168 118 58 / 48%);
+  background: rgb(168 118 58 / 14%);
+  color: var(--field-blue-soft);
 }
 
 .inspector-dashboard.is-field .inspector-presence {
@@ -374,7 +367,7 @@
 }
 
 .inspector-dashboard.is-field .inspector-presence-indicator { background: var(--field-glass-strong); color: var(--field-text-faint); }
-.inspector-dashboard.is-field .inspector-presence.is-online .inspector-presence-indicator { background: rgb(16 185 129 / 18%); color: var(--field-emerald-soft); }
+.inspector-dashboard.is-field .inspector-presence.is-online .inspector-presence-indicator { background: rgb(20 107 74 / 18%); color: var(--field-emerald-soft); }
 .inspector-dashboard.is-field .inspector-presence small { color: var(--field-text-faint); }
 
 /* ---------------------------------------------------------------- controls */
@@ -389,7 +382,7 @@
 .inspector-dashboard.is-field .inspector-details-link,
 .inspector-dashboard.is-field .inspector-inline-link {
   min-height: var(--field-tap);
-  border-radius: var(--field-radius-sm);
+  border-radius: 4px;
   align-items: center;
   justify-content: center;
   padding-inline: 15px;
@@ -398,15 +391,15 @@
 .inspector-dashboard.is-field .inspector-primary-link,
 .inspector-dashboard.is-field .inspector-save-button,
 .inspector-dashboard.is-field .inspector-offer-submit {
-  border: 1px solid rgb(16 185 129 / 40%);
-  background: linear-gradient(180deg, rgb(16 185 129 / 26%), rgb(16 185 129 / 14%));
-  color: #d7fbed;
+  border-color: var(--field-blue);
+  background: var(--field-blue);
+  color: #fff;
   font-weight: 700;
 }
 
 .inspector-dashboard.is-field .inspector-primary-link:hover:not(:disabled),
 .inspector-dashboard.is-field .inspector-save-button:hover:not(:disabled) {
-  box-shadow: var(--field-glow-emerald);
+  box-shadow: var(--field-glow-blue);
 }
 
 .inspector-dashboard.is-field .inspector-secondary-link,
@@ -421,7 +414,7 @@
 .inspector-dashboard.is-field .inspector-details-link,
 .inspector-dashboard.is-field .inspector-inline-link { color: var(--field-blue-soft); }
 .inspector-dashboard.is-field .inspector-details-link:hover,
-.inspector-dashboard.is-field .inspector-inline-link:hover { color: #bfdbfe; }
+.inspector-dashboard.is-field .inspector-inline-link:hover { color: var(--field-text); }
 
 .inspector-dashboard.is-field .inspector-primary-link:disabled,
 .inspector-dashboard.is-field .inspector-secondary-link:disabled,
@@ -432,15 +425,15 @@
 .inspector-dashboard.is-field .inspector-offer-form textarea,
 .inspector-dashboard.is-field .inspector-price-input input {
   border: 1px solid var(--field-glass-border);
-  border-radius: var(--field-radius-sm);
-  background: rgb(0 0 0 / 28%);
+  border-radius: 4px;
+  background: var(--field-well);
   color: var(--field-text);
 }
 
 .inspector-dashboard.is-field .inspector-upload-toolbar select:focus-visible,
 .inspector-dashboard.is-field .inspector-notes-field textarea:focus-visible {
-  border-color: var(--field-emerald);
-  outline: 2px solid rgb(16 185 129 / 32%);
+  border-color: var(--field-blue-soft);
+  outline: 2px solid rgb(168 118 58 / 32%);
   outline-offset: 1px;
 }
 
@@ -456,26 +449,26 @@
 }
 
 .inspector-dashboard.is-field .inspector-step.is-done .inspector-step-marker {
-  border-color: rgb(16 185 129 / 45%);
-  background: rgb(16 185 129 / 16%);
+  border-color: rgb(20 107 74 / 45%);
+  background: rgb(20 107 74 / 16%);
   color: var(--field-emerald-soft);
 }
 
 .inspector-dashboard.is-field .inspector-step.is-active .inspector-step-marker {
-  border-color: var(--field-emerald);
-  background: var(--field-emerald);
-  color: #04140d;
-  box-shadow: 0 0 0 4px rgb(16 185 129 / 18%);
+  border-color: var(--field-blue-soft);
+  background: var(--field-blue-soft);
+  color: #0c1c21;
+  box-shadow: 0 0 0 4px rgb(168 118 58 / 18%);
 }
 
-.inspector-dashboard.is-field .inspector-progress-track { background: rgb(255 255 255 / 8%); }
+.inspector-dashboard.is-field .inspector-progress-track { background: var(--field-well); }
 .inspector-dashboard.is-field .inspector-progress-track > span {
-  background: linear-gradient(90deg, var(--field-emerald), var(--field-blue));
+  background: var(--field-blue);
 }
 
 /* --------------------------------------------------------------- checklist */
 
-.inspector-dashboard.is-field .inspector-checklist-section { border: 1px solid var(--field-glass-border); border-radius: var(--field-radius-sm); background: rgb(255 255 255 / 3%); }
+.inspector-dashboard.is-field .inspector-checklist-section { border: 1px solid var(--field-glass-border); border-radius: var(--field-radius-sm); background: var(--field-well); }
 .inspector-dashboard.is-field .inspector-checklist-section summary { color: var(--field-text); }
 .inspector-dashboard.is-field .inspector-checklist-section summary > small { color: var(--field-text-faint); }
 .inspector-dashboard.is-field .inspector-checklist-item legend { color: var(--field-text-muted); }
@@ -484,15 +477,15 @@
 .inspector-dashboard.is-field .inspector-result-options label {
   min-height: var(--field-tap);
   border: 1px solid var(--field-glass-border);
-  border-radius: var(--field-radius-sm);
+  border-radius: 4px;
   background: var(--field-glass);
   color: var(--field-text-muted);
 }
 
 .inspector-dashboard.is-field .inspector-result-options label.is-selected {
-  border-color: rgb(16 185 129 / 48%);
-  background: rgb(16 185 129 / 14%);
-  color: var(--field-emerald-soft);
+  border-color: rgb(168 118 58 / 48%);
+  background: rgb(168 118 58 / 14%);
+  color: var(--field-blue-soft);
   font-weight: 700;
 }
 
@@ -501,8 +494,8 @@
 .inspector-dashboard.is-field .inspector-photo-item { border: 1px solid var(--field-glass-border); border-radius: var(--field-radius-sm); background: var(--field-glass); }
 .inspector-dashboard.is-field .inspector-photo-item figcaption { color: var(--field-text-muted); }
 .inspector-dashboard.is-field .inspector-photo-item figcaption button { min-height: 36px; }
-.inspector-dashboard.is-field .inspector-map-placeholder { border: 1px dashed var(--field-glass-border-strong); border-radius: var(--field-radius); background: rgb(0 0 0 / 22%); color: var(--field-text-muted); }
-.inspector-dashboard.is-field .inspector-map-caption { border: 1px solid var(--field-glass-border); background: rgb(11 15 23 / 85%); color: var(--field-text-muted); }
+.inspector-dashboard.is-field .inspector-map-placeholder { border: 1px dashed var(--field-glass-border-strong); border-radius: var(--field-radius); background: var(--field-well); color: var(--field-text-muted); }
+.inspector-dashboard.is-field .inspector-map-caption { border: 1px solid var(--field-glass-border); background: var(--field-bar); color: var(--field-text-muted); }
 
 /* ==========================================================================
    FIELD-SPECIFIC COMPONENTS
@@ -511,17 +504,7 @@
 
 /* -------------------------------------------------------- ambient + ribbon */
 
-.field-mesh {
-  position: fixed;
-  z-index: 0;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(38% 30% at 18% 12%, rgb(16 185 129 / 12%), transparent 70%),
-    radial-gradient(42% 34% at 88% 18%, rgb(59 130 246 / 12%), transparent 70%),
-    radial-gradient(30% 26% at 55% 92%, rgb(167 139 250 / 8%), transparent 70%);
-  animation: field-drift 26s ease-in-out infinite alternate;
-}
+.field-mesh { display: none; }
 
 @keyframes field-drift {
   from { transform: translate3d(0, 0, 0) scale(1); }
@@ -542,7 +525,7 @@
   align-items: center;
   gap: 6px;
   border: 1px solid var(--field-glass-border);
-  border-radius: var(--field-radius-pill);
+  border-radius: 4px;
   background: var(--field-glass);
   padding: 5px 11px;
   color: var(--field-text-muted);
@@ -550,10 +533,10 @@
   font-weight: 600;
 }
 
-.field-chip.is-ok { border-color: rgb(16 185 129 / 38%); background: rgb(16 185 129 / 12%); color: var(--field-emerald-soft); }
-.field-chip.is-warn { border-color: rgb(245 158 11 / 38%); background: rgb(245 158 11 / 12%); color: #fcd34d; }
-.field-chip.is-bad { border-color: rgb(244 63 94 / 40%); background: rgb(244 63 94 / 12%); color: #fda4af; }
-.field-chip.is-info { border-color: rgb(59 130 246 / 38%); background: rgb(59 130 246 / 12%); color: var(--field-blue-soft); }
+.field-chip.is-ok { border-color: rgb(20 107 74 / 38%); background: rgb(20 107 74 / 12%); color: var(--field-emerald-soft); }
+.field-chip.is-warn { border-color: rgb(143 91 20 / 38%); background: rgb(143 91 20 / 12%); color: var(--field-warn); }
+.field-chip.is-bad { border-color: rgb(168 55 42 / 40%); background: rgb(168 55 42 / 12%); color: var(--field-bad); }
+.field-chip.is-info { border-color: rgb(168 118 58 / 38%); background: rgb(168 118 58 / 12%); color: var(--field-blue-soft); }
 
 .field-chip-live::before {
   width: 7px;
@@ -587,12 +570,8 @@
   place-items: center;
   overflow: hidden;
   border: 1px solid var(--field-glass-border);
-  border-radius: var(--field-radius);
-  background:
-    linear-gradient(rgb(59 130 246 / 7%) 1px, transparent 1px) 0 0 / 100% 34px,
-    linear-gradient(90deg, rgb(59 130 246 / 7%) 1px, transparent 1px) 0 0 / 34px 100%,
-    radial-gradient(70% 60% at 50% 40%, rgb(16 185 129 / 8%), transparent 70%),
-    rgb(0 0 0 / 32%);
+  border-radius: 4px;
+  background: var(--field-well);
 }
 
 /* The plot area is a fixed-aspect box so a marker at 30% / 60% means the same
@@ -612,10 +591,10 @@
   height: 46px;
   place-items: center;
   transform: translate(-50%, -50%);
-  border: 1px solid rgb(16 185 129 / 55%);
+  border: 1px solid rgb(168 118 58 / 55%);
   border-radius: 50%;
-  background: rgb(11 15 23 / 88%);
-  color: var(--field-emerald-soft);
+  background: var(--field-bar);
+  color: var(--field-blue-soft);
   cursor: pointer;
   transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
 }
@@ -623,7 +602,7 @@
 .field-map-marker::after {
   position: absolute;
   inset: -7px;
-  border: 1px solid rgb(16 185 129 / 26%);
+  border: 1px solid rgb(168 118 58 / 26%);
   border-radius: 50%;
   content: '';
   animation: field-halo 2.6s ease-out infinite;
@@ -635,16 +614,16 @@
 }
 
 .field-map-marker.is-claimed {
-  border-color: rgb(59 130 246 / 55%);
+  border-color: rgb(168 118 58 / 55%);
   color: var(--field-blue-soft);
 }
 
-.field-map-marker.is-claimed::after { border-color: rgb(59 130 246 / 26%); animation: none; }
+.field-map-marker.is-claimed::after { border-color: rgb(168 118 58 / 26%); animation: none; }
 
 .field-map-marker:hover,
 .field-map-marker:focus-visible {
   transform: translate(-50%, -50%) scale(1.1);
-  box-shadow: var(--field-glow-emerald);
+  box-shadow: var(--field-glow-blue);
 }
 
 .field-map-marker.is-claimed:hover { box-shadow: var(--field-glow-blue); }
@@ -655,8 +634,8 @@
   width: min(240px, 70vw);
   transform: translate(-50%, calc(-100% - 34px));
   border: 1px solid var(--field-glass-border-strong);
-  border-radius: var(--field-radius-sm);
-  background: rgb(11 15 23 / 96%);
+  border-radius: 4px;
+  background: var(--field-bar);
   padding: 10px 12px;
   box-shadow: 0 20px 44px -18px rgb(0 0 0 / 95%);
 }
@@ -681,7 +660,7 @@
   flex-direction: column;
   gap: 12px;
   border: 1px solid var(--field-glass-border);
-  border-radius: var(--field-radius);
+  border-radius: 4px;
   background: var(--field-glass);
   padding: 16px;
   -webkit-backdrop-filter: blur(14px) saturate(130%);
@@ -689,8 +668,8 @@
 }
 
 .field-order.is-mine {
-  border-color: rgb(16 185 129 / 42%);
-  box-shadow: inset 0 0 0 1px rgb(16 185 129 / 12%);
+  border-color: rgb(168 118 58 / 42%);
+  box-shadow: inset 0 0 0 1px rgb(168 118 58 / 12%);
 }
 
 .field-order-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
@@ -705,7 +684,7 @@
   flex: 0 0 auto;
   place-items: center;
   border: 1px solid var(--field-glass-border);
-  border-radius: var(--field-radius-sm);
+  border-radius: 4px;
   background: var(--field-glass-strong);
   color: var(--field-blue-soft);
 }
@@ -723,9 +702,9 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  border: 1px solid rgb(59 130 246 / 32%);
-  border-radius: var(--field-radius-pill);
-  background: rgb(59 130 246 / 12%);
+  border: 1px solid rgb(168 118 58 / 32%);
+  border-radius: 4px;
+  background: rgb(168 118 58 / 12%);
   padding: 4px 10px;
   color: var(--field-blue-soft);
   font-size: var(--inspector-text-meta);
@@ -746,16 +725,16 @@
   gap: 9px;
   overflow: hidden;
   border: 1px dashed var(--field-glass-border-strong);
-  border-radius: var(--field-radius-sm);
-  background: rgb(0 0 0 / 24%);
+  border-radius: 4px;
+  background: var(--field-well);
   padding: 12px;
   text-align: center;
 }
 
 .field-shot.is-done {
   border-style: solid;
-  border-color: rgb(16 185 129 / 45%);
-  background: rgb(16 185 129 / 9%);
+  border-color: rgb(20 107 74 / 45%);
+  background: rgb(20 107 74 / 9%);
 }
 
 .field-shot-order {
@@ -773,14 +752,14 @@
   font-weight: 700;
 }
 
-.field-shot.is-done .field-shot-order { background: var(--field-emerald); color: #04140d; }
+.field-shot.is-done .field-shot-order { background: var(--field-emerald); color: #fff; }
 .field-shot strong { color: var(--field-text); font-size: var(--inspector-text-body); }
 .field-shot small { color: var(--field-text-faint); font-size: var(--inspector-text-meta); line-height: 1.5; }
 
 .field-shot-preview {
   width: 100%;
   aspect-ratio: 4 / 3;
-  border-radius: var(--field-radius-sm);
+  border-radius: 4px;
   object-fit: cover;
 }
 
@@ -792,7 +771,7 @@
   place-items: center;
   gap: 6px;
   border: 1px dashed var(--field-glass-border-strong);
-  background: rgb(59 130 246 / 8%);
+  background: rgb(168 118 58 / 8%);
   color: var(--field-blue-soft);
   font-size: var(--inspector-text-meta);
   font-weight: 600;
@@ -805,13 +784,13 @@
   display: grid;
   min-height: 92px;
   place-items: center;
-  border-radius: var(--field-radius-sm);
-  background: rgb(255 255 255 / 4%);
+  border-radius: 4px;
+  background: var(--field-well);
   color: var(--field-text-faint);
   cursor: pointer;
 }
 
-.field-shot-target:hover { background: rgb(255 255 255 / 8%); color: var(--field-text-muted); }
+.field-shot-target:hover { background: var(--field-well); color: var(--field-text-muted); }
 
 /* The capture column: our own viewfinder on top, the system picker underneath.
    Both are full tap targets — the fallback is the only way through when a
@@ -823,13 +802,13 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  border-radius: var(--field-radius-sm);
+  border-radius: 4px;
   color: var(--field-text-faint);
   font-size: var(--inspector-text-meta);
   cursor: pointer;
   touch-action: manipulation;
 }
-.field-shot-gallery:hover { background: rgb(255 255 255 / 6%); color: var(--field-text-muted); }
+.field-shot-gallery:hover { background: var(--field-well); color: var(--field-text-muted); }
 
 .field-plate-confirm {
   display: flex;
@@ -837,13 +816,13 @@
   align-items: center;
   gap: 11px;
   border: 1px solid var(--field-glass-border);
-  border-radius: var(--field-radius-sm);
+  border-radius: 4px;
   background: var(--field-glass);
   padding: 10px 14px;
   cursor: pointer;
 }
 
-.field-plate-confirm input { width: 20px; height: 20px; flex: 0 0 auto; accent-color: var(--field-emerald); }
+.field-plate-confirm input { width: 20px; height: 20px; flex: 0 0 auto; accent-color: var(--field-blue-soft); }
 .field-plate-confirm span { color: var(--field-text-muted); font-size: var(--inspector-text-body); }
 
 .field-odometer { display: grid; gap: 6px; max-width: 320px; }
@@ -854,18 +833,18 @@
   min-height: var(--field-tap);
   width: 100%;
   border: 1px solid var(--field-glass-border);
-  border-radius: var(--field-radius-sm);
-  background: rgb(0 0 0 / 28%);
+  border-radius: 4px;
+  background: var(--field-well);
   padding-inline: 13px;
   color: var(--field-text);
   font-family: inherit;
   font-size: 20px;
   font-weight: 700;
-  letter-spacing: .06em;
+  letter-spacing: 0;
   text-align: center;
 }
 
-.field-odometer input:focus-visible { border-color: var(--field-emerald); outline: 2px solid rgb(16 185 129 / 32%); outline-offset: 1px; }
+.field-odometer input:focus-visible { border-color: var(--field-blue-soft); outline: 2px solid rgb(168 118 58 / 32%); outline-offset: 1px; }
 .field-odometer-unit { color: var(--field-text-muted); font-size: var(--inspector-text-body); font-weight: 700; }
 
 /* ------------------------------------------------------------- audit trail */
@@ -891,11 +870,11 @@
   border: 2px solid var(--field-ground);
   border-radius: 50%;
   background: var(--field-blue);
-  box-shadow: 0 0 0 1px rgb(59 130 246 / 45%);
+  box-shadow: 0 0 0 1px rgb(168 118 58 / 45%);
 }
 
-.field-trail-row.is-chain-ok .field-trail-dot { background: var(--field-emerald); box-shadow: 0 0 0 1px rgb(16 185 129 / 45%); }
-.field-trail-row.is-chain-bad .field-trail-dot { background: var(--field-rose); box-shadow: 0 0 0 1px rgb(244 63 94 / 48%); }
+.field-trail-row.is-chain-ok .field-trail-dot { background: var(--field-emerald); box-shadow: 0 0 0 1px rgb(20 107 74 / 45%); }
+.field-trail-row.is-chain-bad .field-trail-dot { background: var(--field-rose); box-shadow: 0 0 0 1px rgb(168 55 42 / 48%); }
 
 .field-trail-rail::after {
   position: absolute;
@@ -911,7 +890,7 @@
 .field-trail-body strong { display: block; color: var(--field-text); font-size: var(--inspector-text-body); }
 .field-trail-meta { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 6px; color: var(--field-text-faint); font-size: var(--inspector-text-meta); }
 .field-trail-meta svg { vertical-align: -2px; }
-.field-trail-hash { display: block; overflow: hidden; margin-top: 6px; color: var(--field-text-faint); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; letter-spacing: .02em; text-overflow: ellipsis; white-space: nowrap; }
+.field-trail-hash { display: block; overflow: hidden; margin-top: 6px; color: var(--field-text-faint); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; letter-spacing: 0; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ---------------------------------------------------------------- badges */
 
@@ -922,15 +901,15 @@
   align-items: center;
   gap: 12px;
   border: 1px solid var(--field-glass-border);
-  border-radius: var(--field-radius);
+  border-radius: 4px;
   background: var(--field-glass);
   padding: 14px;
 }
 
 .field-badge.is-earned {
-  border-color: rgb(16 185 129 / 40%);
-  background: linear-gradient(135deg, rgb(16 185 129 / 14%), rgb(16 185 129 / 4%));
-  box-shadow: 0 0 24px -10px rgb(16 185 129 / 40%);
+  border-color: rgb(20 107 74 / 40%);
+  background: var(--field-ground-3);
+  box-shadow: none;
 }
 
 .field-badge.is-locked { opacity: .5; }
@@ -942,14 +921,14 @@
   flex: 0 0 auto;
   place-items: center;
   border: 1px solid var(--field-glass-border);
-  border-radius: var(--field-radius-sm);
+  border-radius: 4px;
   background: var(--field-glass-strong);
   color: var(--field-text-faint);
 }
 
 .field-badge.is-earned .field-badge-icon {
-  border-color: rgb(16 185 129 / 45%);
-  background: rgb(16 185 129 / 18%);
+  border-color: rgb(20 107 74 / 45%);
+  background: rgb(20 107 74 / 18%);
   color: var(--field-emerald-soft);
 }
 
@@ -962,7 +941,7 @@
 
 .field-kpi {
   border: 1px solid var(--field-glass-border);
-  border-radius: var(--field-radius);
+  border-radius: 4px;
   background: var(--field-glass);
   padding: 15px;
   /* Frosted glass. The blur is what makes a translucent panel read as glass
@@ -985,7 +964,7 @@
 }
 
 .field-kpi > span { display: flex; align-items: center; gap: 7px; color: var(--field-text-muted); font-size: var(--inspector-text-meta); font-weight: 600; }
-.field-kpi > strong { display: block; margin-top: 9px; color: var(--field-text); font-size: 26px; font-weight: 800; line-height: 1.2; }
+.field-kpi > strong { display: block; margin-top: 9px; color: var(--field-text); font-size: 26px; font-weight: 700; line-height: 1.2; }
 .field-kpi > small { display: block; margin-top: 5px; color: var(--field-text-faint); font-size: var(--inspector-text-meta); line-height: 1.55; }
 
 .field-bars { display: grid; gap: 9px; margin-top: 14px; }
@@ -999,21 +978,21 @@
   height: 26px;
   overflow: hidden;
   border: 1px solid var(--field-glass-border);
-  border-radius: var(--field-radius-pill);
-  background: rgb(0 0 0 / 30%);
+  border-radius: 4px;
+  background: var(--field-well);
 }
 
-.field-bar-completed { background: linear-gradient(90deg, var(--field-emerald), var(--field-emerald-soft)); transition: width .5s cubic-bezier(.16, .84, .34, 1); }
-.field-bar-cancelled { background: linear-gradient(90deg, var(--field-rose), #fb7185); transition: width .5s cubic-bezier(.16, .84, .34, 1); }
+.field-bar-completed { background: var(--field-blue); transition: width .5s cubic-bezier(.16, .84, .34, 1); }
+.field-bar-cancelled { background: var(--field-rose); transition: width .5s cubic-bezier(.16, .84, .34, 1); }
 
-.field-range-switch { display: inline-flex; gap: 5px; min-height: var(--field-tap); align-items: center; border: 1px solid var(--field-glass-border); border-radius: var(--field-radius-pill); background: var(--field-glass); padding: 4px; }
+.field-range-switch { display: inline-flex; gap: 5px; min-height: var(--field-tap); align-items: center; border: 1px solid var(--field-glass-border); border-radius: 4px; background: var(--field-glass); padding: 4px; }
 .field-range-switch button {
   /* 48px, not 38px: this is a switch an inspector taps with a gloved thumb in
      daylight. The project's touch-target floor is 48px on the field surface. */
   min-height: var(--field-tap);
   min-width: 68px;
   border: 0;
-  border-radius: var(--field-radius-pill);
+  border-radius: 4px;
   background: transparent;
   padding-inline: 16px;
   color: var(--field-text-muted);
@@ -1022,23 +1001,23 @@
   font-weight: 700;
   cursor: pointer;
 }
-.field-range-switch button.is-current { background: rgb(16 185 129 / 18%); color: var(--field-emerald-soft); }
+.field-range-switch button.is-current { background: rgb(168 118 58 / 18%); color: var(--field-blue-soft); }
 
 /* ----------------------------------------------------------------- wallet */
 
 .field-wallet-hero {
-  border: 1px solid rgb(16 185 129 / 34%);
-  border-radius: var(--field-radius);
-  background: linear-gradient(140deg, rgb(16 185 129 / 16%), rgb(59 130 246 / 10%) 60%, transparent);
+  border: 1px solid rgb(168 118 58 / 34%);
+  border-radius: 4px;
+  background: var(--field-ground-3);
   padding: 20px;
 }
 
 .field-wallet-hero > span { color: var(--field-text-muted); font-size: var(--inspector-text-meta); font-weight: 600; }
-.field-wallet-hero > strong { display: block; margin-top: 8px; color: var(--field-text); font-size: 34px; font-weight: 800; letter-spacing: -.01em; }
+.field-wallet-hero > strong { display: block; margin-top: 8px; color: var(--field-text); font-size: 34px; font-weight: 700; letter-spacing: 0; }
 .field-wallet-hero > strong small { font-size: 15px; font-weight: 600; color: var(--field-text-muted); }
 
 .field-wallet-split { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr)); gap: 11px; margin-top: 16px; }
-.field-wallet-split > div { border: 1px solid var(--field-glass-border); border-radius: var(--field-radius-sm); background: rgb(0 0 0 / 22%); padding: 12px; }
+.field-wallet-split > div { border: 1px solid var(--field-glass-border); border-radius: var(--field-radius-sm); background: var(--field-well); padding: 12px; }
 .field-wallet-split span { display: block; color: var(--field-text-faint); font-size: var(--inspector-text-meta); }
 .field-wallet-split strong { display: block; margin-top: 5px; color: var(--field-text); font-size: 17px; font-weight: 700; }
 
@@ -1049,11 +1028,11 @@
 .field-ledger-row small { display: block; margin-top: 3px; color: var(--field-text-faint); font-size: var(--inspector-text-meta); }
 .field-ledger-amount { color: var(--field-text); font-size: 15px; font-weight: 700; white-space: nowrap; }
 
-.field-status-tag { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--field-glass-border); border-radius: var(--field-radius-pill); padding: 3px 9px; font-size: 12px; font-weight: 600; }
-.field-status-tag.is-pending { border-color: rgb(245 158 11 / 38%); background: rgb(245 158 11 / 12%); color: #fcd34d; }
-.field-status-tag.is-available { border-color: rgb(16 185 129 / 38%); background: rgb(16 185 129 / 12%); color: var(--field-emerald-soft); }
-.field-status-tag.is-requested { border-color: rgb(59 130 246 / 38%); background: rgb(59 130 246 / 12%); color: var(--field-blue-soft); }
-.field-status-tag.is-paid { border-color: rgb(167 139 250 / 38%); background: rgb(167 139 250 / 12%); color: #ddd6fe; }
+.field-status-tag { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--field-glass-border); border-radius: 4px; padding: 3px 9px; font-size: 13px; font-weight: 600; }
+.field-status-tag.is-pending { border-color: rgb(143 91 20 / 38%); background: rgb(143 91 20 / 12%); color: var(--field-warn); }
+.field-status-tag.is-available { border-color: rgb(168 118 58 / 38%); background: rgb(168 118 58 / 12%); color: var(--field-blue-soft); }
+.field-status-tag.is-requested { border-color: rgb(168 118 58 / 38%); background: rgb(168 118 58 / 12%); color: var(--field-blue-soft); }
+.field-status-tag.is-paid { border-color: rgb(138 94 43 / 38%); background: rgb(138 94 43 / 12%); color: var(--field-violet); }
 
 /* --------------------------------------------------------------------- QR */
 
@@ -1062,14 +1041,14 @@
   justify-items: center;
   gap: 14px;
   border: 1px solid var(--field-glass-border);
-  border-radius: var(--field-radius);
-  background: rgb(0 0 0 / 26%);
+  border-radius: 4px;
+  background: var(--field-well);
   padding: 20px;
 }
 
 /* A QR code is a raster of dark modules on light, and inverted QR codes are
    not universally readable. The plate stays light-on-dark deliberately. */
-.field-qr-frame { display: grid; place-items: center; border-radius: var(--field-radius-sm); background: #f8fafc; padding: 12px; }
+.field-qr-frame { display: grid; place-items: center; border-radius: 10px; background: #fff; padding: 12px; }
 .field-qr-frame svg { display: block; width: min(240px, 58vw); height: auto; }
 /* The QR card's link is a 48px tap target even though it renders as a URL line.
    An inspector sharing a report at a showroom counter taps this, not a mouse
@@ -1092,7 +1071,7 @@
 }
 
 .field-qr-link:hover {
-  color: var(--field-emerald-soft);
+  color: var(--field-blue-soft);
 }
 
 /* ------------------------------------------------------------------ forms */
@@ -1106,8 +1085,8 @@
   min-height: var(--field-tap);
   width: 100%;
   border: 1px solid var(--field-glass-border);
-  border-radius: var(--field-radius-sm);
-  background: rgb(0 0 0 / 28%);
+  border-radius: 4px;
+  background: var(--field-well);
   padding: 11px 13px;
   color: var(--field-text);
   font-family: inherit;
@@ -1119,8 +1098,8 @@
 .field-form input:focus-visible,
 .field-form select:focus-visible,
 .field-form textarea:focus-visible {
-  border-color: var(--field-emerald);
-  outline: 2px solid rgb(16 185 129 / 32%);
+  border-color: var(--field-blue-soft);
+  outline: 2px solid rgb(168 118 58 / 32%);
   outline-offset: 1px;
 }
 
@@ -1135,7 +1114,7 @@
   align-items: center;
   gap: 8px;
   border: 1px solid var(--field-glass-border);
-  border-radius: var(--field-radius-sm);
+  border-radius: 4px;
   background: var(--field-glass);
   padding: 10px 12px;
   color: var(--field-text-muted);
@@ -1145,17 +1124,17 @@
   cursor: pointer;
 }
 
-.field-reason.is-selected { border-color: rgb(244 63 94 / 45%); background: rgb(244 63 94 / 12%); color: #fda4af; font-weight: 700; }
+.field-reason.is-selected { border-color: rgb(168 55 42 / 45%); background: rgb(168 55 42 / 12%); color: var(--field-bad); font-weight: 700; }
 
 .field-warning {
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  border: 1px solid rgb(244 63 94 / 34%);
-  border-radius: var(--field-radius-sm);
-  background: rgb(244 63 94 / 10%);
+  border: 1px solid rgb(168 55 42 / 34%);
+  border-radius: 4px;
+  background: rgb(168 55 42 / 10%);
   padding: 12px 14px;
-  color: #fecdd3;
+  color: var(--field-bad);
   font-size: var(--inspector-text-meta);
   line-height: 1.7;
 }
@@ -1168,7 +1147,7 @@
 
 .field-ticket {
   border: 1px solid var(--field-glass-border);
-  border-radius: var(--field-radius-sm);
+  border-radius: 4px;
   background: var(--field-glass);
   padding: 14px;
 }
@@ -1187,7 +1166,7 @@
   justify-content: space-between;
   gap: 14px;
   border: 1px solid var(--field-glass-border);
-  border-radius: var(--field-radius-sm);
+  border-radius: 4px;
   background: var(--field-glass);
   padding: 10px 14px;
   cursor: pointer;
@@ -1203,8 +1182,8 @@
   height: 30px;
   flex: 0 0 auto;
   border: 1px solid var(--field-glass-border-strong);
-  border-radius: var(--field-radius-pill);
-  background: rgb(0 0 0 / 34%);
+  border-radius: 4px;
+  background: var(--field-well);
   transition: background .2s ease, border-color .2s ease;
 }
 
@@ -1221,11 +1200,11 @@
 }
 
 .field-switch input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.field-switch input:checked + .field-switch-track { border-color: rgb(16 185 129 / 50%); background: rgb(16 185 129 / 22%); }
+.field-switch input:checked + .field-switch-track { border-color: rgb(168 118 58 / 50%); background: rgb(168 118 58 / 22%); }
 /* RTL: the "on" position is the inline end, which is the left on an RTL page. */
-.field-switch input:checked + .field-switch-track::after { background: var(--field-emerald); transform: translateX(-22px); }
+.field-switch input:checked + .field-switch-track::after { background: var(--field-blue-soft); transform: translateX(-22px); }
 [dir='ltr'] .field-switch input:checked + .field-switch-track::after { transform: translateX(22px); }
-.field-switch input:focus-visible + .field-switch-track { outline: 2px solid rgb(16 185 129 / 45%); outline-offset: 2px; }
+.field-switch input:focus-visible + .field-switch-track { outline: 2px solid rgb(168 118 58 / 45%); outline-offset: 2px; }
 
 /* ------------------------------------------------------- sticky action bar */
 
@@ -1237,7 +1216,7 @@
   flex-wrap: wrap;
   gap: 10px;
   border-top: 1px solid var(--field-glass-border);
-  background: rgb(11 15 23 / 88%);
+  background: var(--field-bar);
   margin-top: 18px;
   padding: 12px 0 calc(12px + env(safe-area-inset-bottom));
   -webkit-backdrop-filter: blur(18px) saturate(140%);
@@ -1252,23 +1231,23 @@
   display: flex;
   align-items: center;
   gap: 11px;
-  border: 1px solid rgb(245 158 11 / 40%);
-  border-radius: var(--field-radius-sm);
-  background: rgb(245 158 11 / 12%);
+  border: 1px solid rgb(143 91 20 / 40%);
+  border-radius: 4px;
+  background: rgb(143 91 20 / 12%);
   margin-bottom: 14px;
   padding: 12px 14px;
-  color: #fcd34d;
+  color: var(--field-warn);
   font-size: var(--inspector-text-meta);
   line-height: 1.6;
 }
 
 .field-offline-banner > svg { flex: 0 0 auto; }
-.field-offline-banner strong { color: #fde68a; }
-.field-offline-banner button { min-height: 38px; margin-inline-start: auto; border: 1px solid rgb(245 158 11 / 45%); border-radius: var(--field-radius-sm); background: rgb(245 158 11 / 16%); padding-inline: 13px; color: #fde68a; font-family: inherit; font-size: var(--inspector-text-meta); font-weight: 700; cursor: pointer; white-space: nowrap; }
+.field-offline-banner strong { color: var(--field-warn); }
+.field-offline-banner button { min-height: 38px; margin-inline-start: auto; border: 1px solid rgb(143 91 20 / 45%); border-radius: 4px; background: rgb(143 91 20 / 16%); padding-inline: 13px; color: var(--field-warn); font-family: inherit; font-size: var(--inspector-text-meta); font-weight: 700; cursor: pointer; white-space: nowrap; }
 
 .field-sync-list { display: grid; gap: 7px; margin-top: 10px; }
 .field-sync-row { display: flex; align-items: center; gap: 9px; color: var(--field-text-muted); font-size: var(--inspector-text-meta); }
-.field-sync-row code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: var(--field-text-faint); }
+.field-sync-row code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; color: var(--field-text-faint); }
 
 /* ------------------------------------------------------------ responsive */
 
@@ -1278,7 +1257,7 @@
   .inspector-dashboard.is-field .inspector-mobile-nav {
     display: grid;
     border-top: 1px solid var(--field-glass-border);
-    background: rgb(11 15 23 / 90%);
+    background: var(--field-bar);
     -webkit-backdrop-filter: blur(18px) saturate(140%);
     backdrop-filter: blur(18px) saturate(140%);
   }
@@ -1287,7 +1266,7 @@
     color: var(--field-text-faint);
     font-size: var(--inspector-text-meta);
   }
-  .inspector-dashboard.is-field .inspector-mobile-nav a.is-current { color: var(--field-emerald-soft); }
+  .inspector-dashboard.is-field .inspector-mobile-nav a.is-current { color: var(--field-blue-soft); }
   .field-map-plot { aspect-ratio: 4 / 3; }
 }
 
@@ -1334,23 +1313,29 @@
 [data-field-battery='on'] .field-map-marker:hover { box-shadow: none; }
 
 /**
- * A dark surface is also what you want when the screen is the only light
- * source at dusk. `data-field-dark='off'` flips the whole palette back to the
- * light desk surface for an inspector who prefers it in daylight.
+ * Optional night palette for dusk work, chosen by the inspector in the field
+ * preferences. The default is the site theme above.
  */
-[data-field-dark='off'] .inspector-dashboard.is-field {
-  --field-ground: #f5f8fd;
-  --field-ground-2: #ffffff;
-  --field-ground-3: #eef3f9;
-  --field-glass: #ffffff;
-  --field-glass-strong: #f1f5fb;
-  --field-glass-border: #e2eaf4;
-  --field-glass-border-strong: #cbd8e5;
-  --field-text: #0f2444;
-  --field-text-muted: #5f7086;
-  --field-text-faint: #8592a1;
-  background-image: none;
-  color: var(--field-text);
+[data-field-dark='on'] .inspector-dashboard.is-field {
+  --field-ground: #0c1c21;
+  --field-ground-2: #16333a;
+  --field-ground-3: #1d3d45;
+  --field-bar: #0c1c21;
+  --field-well: rgb(0 0 0 / 26%);
+  --field-glass: rgb(255 255 255 / 6%);
+  --field-glass-strong: rgb(255 255 255 / 10%);
+  --field-glass-border: rgb(255 255 255 / 14%);
+  --field-glass-border-strong: rgb(255 255 255 / 24%);
+  --field-emerald: #7fd6a8;
+  --field-emerald-soft: #7fd6a8;
+  --field-blue: #a8763a;
+  --field-blue-soft: #d9b473;
+  --field-amber: #e0a94f;
+  --field-rose: #f19a8d;
+  --field-violet: #c9a36a;
+  --field-warn: #e0a94f;
+  --field-bad: #f19a8d;
+  --field-text: #f8f7f2;
+  --field-text-muted: #b9c6c6;
+  --field-text-faint: #9fb0b2;
 }
-
-[data-field-dark='off'] .field-mesh { display: none; }

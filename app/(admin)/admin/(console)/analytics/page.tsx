@@ -44,28 +44,24 @@ export default async function AdminAnalyticsPage() {
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
         {kpis.map((kpi) => (
           <GlassPanel key={kpi.label} className="p-4">
-            <div className="flex items-center gap-2 text-[#65768d]">
+            <div className="flex items-center gap-2 text-[#5c6c71]">
               <kpi.icon size={15} />
-              <span className="text-[11px]">{kpi.label}</span>
+              <span className="text-[13px]">{kpi.label}</span>
             </div>
-            <p className="mt-2 text-2xl font-semibold text-[#102444]">{kpi.value}</p>
+            <p className="mt-2 text-2xl font-semibold text-[#0c1c21]">{kpi.value}</p>
           </GlassPanel>
         ))}
       </div>
 
       {/* Alerts row */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <GlassPanel className="p-4">
-          <p className="text-[11px] text-[#65768d]">مخالفات غير محلولة</p>
+          <p className="text-[13px] text-[#5c6c71]">مخالفات غير محلولة</p>
           <p className="mt-1 text-xl font-semibold text-rose-600">{summary.violationCount}</p>
         </GlassPanel>
         <GlassPanel className="p-4">
-          <p className="text-[11px] text-[#65768d]">نزاعات مفتوحة</p>
-          <p className="mt-1 text-xl font-semibold text-amber-600">{summary.openDisputes}</p>
-        </GlassPanel>
-        <GlassPanel className="p-4">
-          <p className="text-[11px] text-[#65768d]">تذاكر دعم مفتوحة</p>
-          <p className="mt-1 text-xl font-semibold text-sky-600">{summary.openTickets}</p>
+          <p className="text-[13px] text-[#5c6c71]">تذاكر دعم مفتوحة</p>
+          <p className="mt-1 text-xl font-semibold text-[#8a5e2b]">{summary.openTickets}</p>
         </GlassPanel>
       </div>
 
@@ -82,19 +78,19 @@ export default async function AdminAnalyticsPage() {
                 <div key={point.date} className="flex flex-1 flex-col items-center gap-1">
                   <div className="relative flex w-full flex-1 items-end justify-center">
                     <div className="relative w-full max-w-[28px]" style={{ height: `${barHeight}%` }}>
-                      <div className="absolute bottom-0 left-0 w-full rounded-t bg-sky-200" style={{ height: `${barHeight}%` }} />
-                      <div className="absolute bottom-0 left-0 w-full rounded-t bg-sky-500" style={{ height: `${completedHeight}%` }} />
+                      <div className="absolute bottom-0 left-0 w-full rounded-t bg-[#ead9c0]" style={{ height: `${barHeight}%` }} />
+                      <div className="absolute bottom-0 left-0 w-full rounded-t bg-[#a8763a]" style={{ height: `${completedHeight}%` }} />
                     </div>
                   </div>
-                  <span className="text-[9px] text-[#94a3b8]">{point.date.slice(5)}</span>
+                  <span className="text-[13px] text-[#5c6c71]">{point.date.slice(5)}</span>
                 </div>
               )
             })}
           </div>
         )}
-        <div className="mt-3 flex gap-4 text-[10px] text-[#65768d]">
-          <span className="flex items-center gap-1"><span className="inline-block size-2 rounded bg-sky-500" /> مكتمل</span>
-          <span className="flex items-center gap-1"><span className="inline-block size-2 rounded bg-sky-200" /> إجمالي</span>
+        <div className="mt-3 flex gap-4 text-[13px] text-[#5c6c71]">
+          <span className="flex items-center gap-1"><span className="inline-block size-2 rounded bg-[#a8763a]" /> مكتمل</span>
+          <span className="flex items-center gap-1"><span className="inline-block size-2 rounded bg-[#ead9c0]" /> إجمالي</span>
         </div>
       </GlassCard>
 
@@ -107,14 +103,14 @@ export default async function AdminAnalyticsPage() {
             <div className="flex flex-col gap-2.5">
               {summary.cityDistribution.map((item) => (
                 <div key={item.city} className="flex items-center gap-3">
-                  <span className="w-20 text-xs text-[#475d78]">{item.city}</span>
+                  <span className="w-20 text-xs text-[#5c6c71]">{item.city}</span>
                   <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-slate-100">
                     <div
-                      className="h-full rounded-full bg-gradient-to-l from-sky-400 to-sky-600"
+                      className="h-full rounded-full bg-gradient-to-l from-[#0c1c21] to-[#8a5e2b]"
                       style={{ width: `${(item.count / maxCity) * 100}%` }}
                     />
                   </div>
-                  <span className="w-10 text-left text-xs font-medium text-[#102444]">{item.count}</span>
+                  <span className="w-10 text-left text-xs font-medium text-[#0c1c21]">{item.count}</span>
                 </div>
               ))}
             </div>
@@ -139,7 +135,7 @@ export default async function AdminAnalyticsPage() {
                 <tbody>
                   {summary.inspectorPerformance.map((insp) => (
                     <tr key={insp.name}>
-                      <td className="font-medium text-[#102444]">{insp.name}</td>
+                      <td className="font-medium text-[#0c1c21]">{insp.name}</td>
                       <td>{insp.total}</td>
                       <td>{insp.completed}</td>
                       <td>

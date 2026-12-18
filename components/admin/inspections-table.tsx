@@ -92,7 +92,7 @@ function RowActions({ row }: { row: InspectionRow }) {
         <button
           type="button"
           onClick={() => setNoteOpen((current) => !current)}
-          className="inline-flex items-center gap-1 text-[10px] text-[#64748b] hover:text-[#0f172a]"
+          className="inline-flex items-center gap-1 text-[13px] text-[#5c6c71] hover:text-[#0c1c21]"
         >
           <MessageSquarePlus className="size-3" /> ملاحظة
         </button>
@@ -110,7 +110,7 @@ function RowActions({ row }: { row: InspectionRow }) {
               <button
                 type="button"
                 onClick={() => setConfirmCancel(false)}
-                className="text-[10px] text-[#64748b] hover:text-[#0f172a]"
+                className="text-[13px] text-[#5c6c71] hover:text-[#0c1c21]"
               >
                 تراجع
               </button>
@@ -119,7 +119,7 @@ function RowActions({ row }: { row: InspectionRow }) {
             <button
               type="button"
               onClick={() => setConfirmCancel(true)}
-              className="text-[10px] text-[#e11d48] hover:text-[#be123c]"
+              className="text-[13px] text-[#a8372a] hover:text-[#a8372a]"
             >
               إلغاء الطلب
             </button>
@@ -142,7 +142,7 @@ function RowActions({ row }: { row: InspectionRow }) {
       )}
 
       {message && (
-        <span className={cn('text-[10px]', message.ok ? 'text-[#15803d]' : 'text-[#e11d48]')}>
+        <span className={cn('text-[13px]', message.ok ? 'text-[#146b4a]' : 'text-[#a8372a]')}>
           {message.message}
         </span>
       )}
@@ -150,7 +150,7 @@ function RowActions({ row }: { row: InspectionRow }) {
   )
 }
 
-export function InspectionsTable({ rows }: { rows: InspectionRow[] }) {
+export function InspectionsTable({ rows, initialQuery }: { rows: InspectionRow[]; initialQuery?: string }) {
   const columns: Column<InspectionRow>[] = [
     {
       key: 'inspection',
@@ -160,10 +160,10 @@ export function InspectionsTable({ rows }: { rows: InspectionRow[] }) {
       exportValue: (row) => row.id,
       render: (row) => (
         <div className="flex min-w-0 flex-col">
-          <span className="truncate font-medium text-[#0f172a]">
-            {row.vehicle} <span className="text-[10px] font-normal text-[#64748b]">{row.year}</span>
+          <span className="truncate font-medium text-[#0c1c21]">
+            {row.vehicle} <span className="text-[13px] font-normal text-[#5c6c71]">{row.year}</span>
           </span>
-          <span dir="ltr" className="truncate text-right text-[10px] text-[#94a3b8]">
+          <span dir="ltr" className="truncate text-right text-[13px] text-[#5c6c71]">
             {row.id}
           </span>
         </div>
@@ -174,7 +174,7 @@ export function InspectionsTable({ rows }: { rows: InspectionRow[] }) {
       header: 'العميل',
       sortValue: (row) => row.customerName,
       exportValue: (row) => row.customerName,
-      render: (row) => <span className="text-[#334155]">{row.customerName}</span>,
+      render: (row) => <span className="text-[#5c6c71]">{row.customerName}</span>,
     },
     {
       key: 'city',
@@ -182,9 +182,9 @@ export function InspectionsTable({ rows }: { rows: InspectionRow[] }) {
       sortValue: (row) => row.city,
       exportValue: (row) => `${row.city} - ${row.district}`,
       render: (row) => (
-        <span className="text-[#475569]">
+        <span className="text-[#5c6c71]">
           {row.city}
-          <span className="block text-[10px] text-[#94a3b8]">{row.district}</span>
+          <span className="block text-[13px] text-[#5c6c71]">{row.district}</span>
         </span>
       ),
     },
@@ -193,7 +193,7 @@ export function InspectionsTable({ rows }: { rows: InspectionRow[] }) {
       header: 'الفاحص',
       sortValue: (row) => row.inspectorName ?? '',
       exportValue: (row) => row.inspectorName ?? '',
-      render: (row) => <span className="text-[#475569]">{row.inspectorName ?? '—'}</span>,
+      render: (row) => <span className="text-[#5c6c71]">{row.inspectorName ?? '—'}</span>,
     },
     {
       key: 'status',
@@ -209,11 +209,11 @@ export function InspectionsTable({ rows }: { rows: InspectionRow[] }) {
       sortValue: (row) => row.offersCount,
       exportValue: (row) => row.offersCount,
       render: (row) => (
-        <span className="text-[#334155]">
+        <span className="text-[#5c6c71]">
           {formatArabicNumber(row.offersCount)}
-          {row.pendingOffers > 0 && <span className="mr-1 text-[10px] text-[#b45309]">({row.pendingOffers})</span>}
+          {row.pendingOffers > 0 && <span className="mr-1 text-[13px] text-[#8f5b14]">({row.pendingOffers})</span>}
           {row.acceptedPrice !== null && (
-            <span className="block text-[10px] text-[#94a3b8]"><Price amount={row.acceptedPrice} /></span>
+            <span className="block text-[13px] text-[#5c6c71]"><Price amount={row.acceptedPrice} /></span>
           )}
         </span>
       ),
@@ -228,9 +228,9 @@ export function InspectionsTable({ rows }: { rows: InspectionRow[] }) {
           {row.decision ? (
             <GlassBadge tone={reviewDecisionTone[row.decision]}>{reviewDecisionLabels[row.decision]}</GlassBadge>
           ) : (
-            <span className="text-[10px] text-[#94a3b8]">لم تُراجَع</span>
+            <span className="text-[13px] text-[#5c6c71]">لم تُراجَع</span>
           )}
-          {row.note && <span className="max-w-[160px] text-[10px] leading-4 text-[#64748b]">{row.note}</span>}
+          {row.note && <span className="max-w-[160px] text-[13px] leading-4 text-[#5c6c71]">{row.note}</span>}
         </div>
       ),
     },
@@ -241,7 +241,7 @@ export function InspectionsTable({ rows }: { rows: InspectionRow[] }) {
       sortValue: (row) => Date.parse(row.scheduledAt),
       exportValue: (row) => row.scheduledAt,
       render: (row) => (
-        <time dir="ltr" className="text-[10px] text-[#94a3b8]">
+        <time dir="ltr" className="text-[13px] text-[#5c6c71]">
           {formatArabicDate(row.scheduledAt)}
         </time>
       ),
@@ -258,6 +258,7 @@ export function InspectionsTable({ rows }: { rows: InspectionRow[] }) {
       rows={rows}
       columns={columns}
       pageSize={20}
+      initialQuery={initialQuery}
       exportName="inspections"
       searchPlaceholder="بحث بالطلب أو العميل أو المدينة…"
       emptyMessage="لا توجد طلبات مطابقة."

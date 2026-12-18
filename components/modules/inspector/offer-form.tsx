@@ -52,7 +52,7 @@ export function InspectorOfferForm({ inspectionId }: { inspectionId: string }) {
   }
 
   if (submitted) {
-    return <p role="status" className="mt-4 rounded-lg border border-[#d6e8da] bg-[#f1f7f2] p-3 text-xs font-semibold text-[#326a46]">تم إرسال عرضك للعميل.</p>
+    return <p role="status" className="mt-4 rounded-lg border border-[#d6e8da] bg-[#efeee5] p-3 text-xs font-semibold text-[#326a46]">تم إرسال عرضك للعميل.</p>
   }
 
   return (
@@ -85,7 +85,7 @@ export function InspectorOfferForm({ inspectionId }: { inspectionId: string }) {
         />
       </label>
       {error && (
-        <p role="alert" className="text-xs font-semibold text-[#a6463a]">
+        <p role="alert" className="text-xs font-semibold text-[#a8372a]">
           {error}
           {stale && (
             <>

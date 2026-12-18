@@ -1,73 +1,83 @@
 'use client'
 
 import { useState } from 'react'
-import { Download, LoaderCircle } from 'lucide-react'
+import { Check, ClipboardList, Download, LoaderCircle } from 'lucide-react'
 import { toast } from 'sonner'
 
+export function CopySellerQuestionsButton({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false)
+
+  async function copyQuestions() {
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopied(true)
+      toast.success('تم نسخ الأسئلة.')
+      window.setTimeout(() => setCopied(false), 1800)
+    } catch {
+      toast.error('تعذر النسخ. حدّد الأسئلة وانسخها يدويًا.')
+    }
+  }
+
+  return (
+    <button type="button" className="btn btn-primary app-copy-questions" data-html2canvas-ignore="true" onClick={() => void copyQuestions()}>
+      {copied ? <Check size={16} /> : <ClipboardList size={16} />}
+      {copied ? 'تم النسخ' : 'نسخ الأسئلة'}
+    </button>
+  )
+}
+
+function reportFileName(disposition: string | null, inspectionId: string) {
+  const utf8 = disposition ? /filename\*=UTF-8''([^;]+)/i.exec(disposition) : null
+  if (utf8?.[1]) {
+    try {
+      return decodeURIComponent(utf8[1])
+    } catch {
+      // Fall through to the ASCII fallback below.
+    }
+  }
+  const code = inspectionId.replace(/-/g, '').slice(-6).toUpperCase()
+  return `تقرير-فاحص-${code}.pdf`
+}
+
+/**
+ * Downloads the server-generated A4 PDF document of the report. The document is
+ * built by `/api/inspections/[id]/report/pdf` (pdf-lib, real Arabic text and
+ * embedded photos) and cached in private storage after the inspector sends it.
+ */
 export default function ExportReportPdfButton({ inspectionId }: { inspectionId: string }) {
   const [exporting, setExporting] = useState(false)
 
   async function exportPdf() {
     if (exporting) return
-    const report = document.getElementById('inspection-report-content')
-    if (!report) {
-      toast.error('تعذر العثور على محتوى التقرير لتصديره.')
-      return
-    }
-
     setExporting(true)
     try {
-      await document.fonts.ready
-      const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
-        import('html2canvas'),
-        import('jspdf'),
-      ])
-      const canvas = await html2canvas(report, {
-        backgroundColor: '#ffffff',
-        scale: Math.min(2, window.devicePixelRatio || 1),
-        useCORS: true,
-        logging: false,
-        ignoreElements: (element) => element.hasAttribute('data-html2canvas-ignore')
-          || element.matches('.report-media-dialog, [data-sonner-toaster]'),
-        onclone: (clonedDocument) => {
-          const wrapper = clonedDocument.querySelector<HTMLElement>('.report-media-swiper .swiper-wrapper')
-          if (wrapper) {
-            wrapper.style.transform = 'none'
-            wrapper.style.flexWrap = 'wrap'
-            wrapper.style.gap = '12px'
-          }
-          clonedDocument.querySelectorAll<HTMLElement>('.report-media-swiper .swiper-slide').forEach((slide) => {
-            slide.style.width = 'calc(50% - 6px)'
-            slide.style.marginLeft = '0'
-          })
-          clonedDocument.querySelectorAll('video').forEach((video) => {
-            const placeholder = clonedDocument.createElement('div')
-            placeholder.className = 'report-pdf-video-placeholder'
-            placeholder.textContent = 'مقطع فيديو مرفق — شاهده من صفحة التقرير'
-            video.replaceWith(placeholder)
-          })
-        },
+      const response = await fetch(`/api/inspections/${encodeURIComponent(inspectionId)}/report/pdf?download=1`, {
+        cache: 'no-store',
       })
-      if (canvas.width === 0 || canvas.height === 0) throw new Error('تعذر تحويل التقرير إلى صورة.')
-
-      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true })
-      const pageWidth = pdf.internal.pageSize.getWidth()
-      const pageHeight = pdf.internal.pageSize.getHeight()
-      const imageHeight = canvas.height * pageWidth / canvas.width
-      const image = canvas.toDataURL('image/jpeg', 0.92)
-      let y = 0
-      let page = 0
-      while (y > -imageHeight) {
-        if (page > 0) pdf.addPage()
-        pdf.addImage(image, 'JPEG', 0, y, pageWidth, imageHeight, undefined, 'FAST')
-        y -= pageHeight
-        page += 1
+      if (!response.ok) {
+        let message = ''
+        try {
+          const data = await response.json() as { error?: unknown }
+          if (typeof data.error === 'string') message = data.error
+        } catch {
+          // Non-JSON error body: keep the generic message.
+        }
+        throw new Error(message || 'تعذر تجهيز التقرير بصيغة PDF')
       }
-      pdf.save(`تقرير-فاحص-${inspectionId}.pdf`)
+      const blob = await response.blob()
+      const url = URL.createObjectURL(blob)
+      const anchor = document.createElement('a')
+      anchor.href = url
+      anchor.download = reportFileName(response.headers.get('Content-Disposition'), inspectionId)
+      document.body.appendChild(anchor)
+      anchor.click()
+      anchor.remove()
+      window.setTimeout(() => URL.revokeObjectURL(url), 5000)
       toast.success('تم تجهيز التقرير بصيغة PDF.')
     } catch (error) {
-      console.error('Inspection report PDF export failed', error)
-      toast.error('تعذر إنشاء PDF. يمكنك استخدام خيار «طباعة التقرير» لحفظ نسخة.')
+      console.error('Inspection report PDF download failed', error)
+      const message = error instanceof Error && error.message ? error.message : ''
+      toast.error(message || 'تعذر تجهيز التقرير بصيغة PDF')
     } finally {
       setExporting(false)
     }

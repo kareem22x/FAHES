@@ -253,6 +253,15 @@ export async function createInspection(
  * إن لم يكن ترحيل `20261001000012` مُطبَّقًا بعد، تسقط الدالة إلى المسار القديم
  * بدل أن ترمي. المتغير `cities` يبقى في التوقيع لهذا السبب وحده.
  */
+/**
+ * What an inspector who has *not* been chosen may see. The plate and VIN identify
+ * the car and its owner and are not needed to price a visit, so they stay empty
+ * until the customer accepts that inspector's offer.
+ */
+function withoutVehicleIdentity<T extends { vehicle: StoredInspection['vehicle'] }>(inspection: T): T {
+  return { ...inspection, vehicle: { ...inspection.vehicle, vin: '', plateNumber: '' } }
+}
+
 export async function listOpenInspectionsForInspector(inspectorId: string, cities: string[]) {
   const viaRpc = await getSupabaseAdmin().rpc('list_eligible_inspections', {
     p_inspector_id: inspectorId,
@@ -262,7 +271,7 @@ export async function listOpenInspectionsForInspector(inspectorId: string, citie
   if (!viaRpc.error) {
     const inspections = await mapInspections((viaRpc.data ?? []) as InspectionRow[])
     return inspections.map(({ customerId: _customerId, offers, ...inspection }) => ({
-      ...inspection,
+      ...withoutVehicleIdentity(inspection),
       myOffer: offers.find((offer) => offer.inspectorId === inspectorId) ?? null,
     }))
   }
@@ -286,7 +295,7 @@ export async function listOpenInspectionsForInspector(inspectorId: string, citie
 
   const fallback = await mapInspections(data ?? [])
   return fallback.map(({ customerId: _customerId, offers, ...inspection }) => ({
-    ...inspection,
+    ...withoutVehicleIdentity(inspection),
     myOffer: offers.find((offer) => offer.inspectorId === inspectorId) ?? null,
   }))
 }
@@ -348,7 +357,7 @@ export async function getInspectorInspection(
   const inspections = await mapInspections([data])
   const { customerId: _customerId, offers, ...inspection } = inspections[0]
   return {
-    ...inspection,
+    ...(isAssignedInspector ? inspection : withoutVehicleIdentity(inspection)),
     myOffer: offers.find((offer) => offer.inspectorId === inspectorId) ?? null,
   }
 }
@@ -402,6 +411,9 @@ export async function cancelInspectionByAdmin(inspectionId: string) {
     .from('inspections')
     .update({ status: 'cancelled' })
     .eq('id', inspectionId)
+    // Only if nothing moved since the read: a report submitted in between makes the
+    // order `completed`, and that must not be overwritten.
+    .eq('status', current.status)
     .select('*')
     .maybeSingle()
   throwIfError(error)

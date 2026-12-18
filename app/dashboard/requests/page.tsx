@@ -5,6 +5,8 @@ import { requireRoles } from '@/lib/auth'
 import { getCustomerRequests, summarizeRequests } from '@/lib/customer-data'
 import { formatArabicNumber, isActiveStatus } from '@/lib/inspection-status'
 import type { StoredInspection } from '@/lib/inspection-store'
+// Relative until this file is committed: the build refuses `@/` imports git does not track.
+import FilterList from '../../../components/ui/filter-list'
 
 type FilterKey = 'all' | 'active' | 'completed' | 'cancelled'
 
@@ -78,9 +80,16 @@ export default async function CustomerRequestsPage({
           <Link href="/requests/new" className="btn btn-primary btn-sm"><Plus size={16} /> طلب فحص جديد</Link>
         </div>
       ) : (
-        <div className="app-request-list stagger-on-view">
-          {visible.map((request) => <RequestCard key={request.id} request={request} />)}
-        </div>
+        <FilterList
+          key={active}
+          className="app-request-list"
+          searchLabel="ابحث بالسيارة أو المدينة أو رقم الطلب"
+          items={visible.map((request) => ({
+            id: request.id,
+            text: [request.id, request.vehicle.make, request.vehicle.model, request.vehicle.year, request.city, request.district].join(' '),
+            node: <RequestCard request={request} />,
+          }))}
+        />
       )}
     </div>
   )

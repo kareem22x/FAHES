@@ -81,18 +81,18 @@ export function CoverageStep({
           onChange={(event) => onChange({ notes: event.target.value })}
           placeholder="اكتب نبذة مختصرة عن خبرتك أو أي تفاصيل تساعدنا في مراجعة طلبك."
         />
-        <span className="mt-1 block text-left text-xs font-normal text-[#78879a]">
+        <span className="mt-1 block text-left text-xs font-normal text-[#5c6c71]">
           {draft.notes.length}/{NOTES_MAX}
         </span>
       </FormField>
 
-      <div className="flex flex-wrap gap-4 rounded-2xl border border-[#e4eaf1] bg-[#f7f9fc] px-5 py-4 text-xs font-semibold text-[#52647a]">
+      <div className="flex flex-wrap gap-4 rounded-xl border border-[#e2e1d7] bg-[#f8f7f2] px-5 py-4 text-xs font-semibold text-[#5c6c71]">
         <span className="flex items-center gap-1.5">
-          <MapPin className="size-3.5 text-[#0873d1]" />
+          <MapPin className="size-3.5 text-[#8a5e2b]" />
           {draft.cities.length > 0 ? `${draft.cities.length} مدينة مختارة` : 'لم تختر مدنًا بعد'}
         </span>
         <span className="flex items-center gap-1.5">
-          <Wrench className="size-3.5 text-[#0873d1]" />
+          <Wrench className="size-3.5 text-[#8a5e2b]" />
           {draft.specialties.length > 0 ? `${draft.specialties.length} مجال مختار` : 'لم تختر مجالات بعد'}
         </span>
       </div>

@@ -1,5 +1,6 @@
 import 'server-only'
 import { getSupabaseAdmin, isMissingRelationError } from '@/lib/supabase/server'
+import { listUsers } from '@/lib/user-store'
 import type { Json } from '@/lib/supabase/database.types'
 
 /**
@@ -556,6 +557,54 @@ export async function assignTicket(ticketId: string, actorId: string, adminId: s
   if (error) throw new Error(`Supabase ticket assign failed: ${error.message}`)
   await recordEvent(ticketId, actorId, current.assignedTo ? 'reassigned' : 'assigned', current.assignedTo, adminId)
   return true
+}
+
+/**
+ * Removes the current assignee, putting the ticket back in the unassigned pool.
+ *
+ * `assigned_to` is nullable and the console filters on `unassigned`, but until
+ * now nothing could ever clear it: a ticket that was claimed by mistake (or by
+ * someone on leave) stayed on that person's plate forever. The event trail keeps
+ * the previous assignee, so the hand-back is visible in the ticket history.
+ */
+export async function unassignTicket(ticketId: string, actorId: string): Promise<boolean> {
+  const current = await getTicket(ticketId)
+  if (!current) return false
+  if (current.assignedTo === null) return true
+  const { error } = await getSupabaseAdmin()
+    .from('support_tickets')
+    .update({ assigned_to: null, updated_at: new Date().toISOString() })
+    .eq('id', ticketId)
+  if (error) throw new Error(`Supabase ticket unassign failed: ${error.message}`)
+  await recordEvent(ticketId, actorId, 'unassigned', current.assignedTo, null)
+  return true
+}
+
+/**
+ * Every admin account, with the number of open tickets currently assigned to
+ * it — the directory behind the "transfer to another agent" control.
+ *
+ * Sorted by lightest load first, so the obvious choice is at the top of the
+ * dropdown. Uses the same ticket list the console already loads, so the counts
+ * cannot disagree with the queue the operator is looking at.
+ */
+export type SupportAgent = { id: string; name: string; openCount: number }
+
+export async function listSupportAgents(tickets?: SupportTicket[]): Promise<SupportAgent[]> {
+  const [users, allTickets] = await Promise.all([
+    listUsers(),
+    tickets ? Promise.resolve(tickets) : listTicketsForAdmin({}),
+  ])
+  const openByAgent = new Map<string, number>()
+  for (const ticket of allTickets) {
+    if (ticket.assignedTo && isOpenTicket(ticket)) {
+      openByAgent.set(ticket.assignedTo, (openByAgent.get(ticket.assignedTo) ?? 0) + 1)
+    }
+  }
+  return users
+    .filter((user) => user.role === 'admin')
+    .map((user) => ({ id: user.id, name: user.name, openCount: openByAgent.get(user.id) ?? 0 }))
+    .sort((a, b) => a.openCount - b.openCount || a.name.localeCompare(b.name, 'ar'))
 }
 
 export async function escalateTicket(

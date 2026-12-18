@@ -12,6 +12,8 @@ import { buildFieldAnalytics, buildWalletFromInspections } from '@/lib/field/ana
 import { COMING_SOON_MESSAGE, SUPPORTED_CITIES } from '@/lib/locations/saudi-cities'
 import type { FieldOrderWithClaim, SupportTicket } from '@/lib/field/types'
 import { getUserById } from '@/lib/user-store'
+import { getLocale } from '@/lib/i18n/server'
+import { translate } from '@/lib/i18n/translate'
 
 export const metadata: Metadata = {
   title: 'لوحة الفاحص الميداني',
@@ -51,7 +53,13 @@ export default async function InspectorFieldDashboardPage() {
   // owner view, because every action they take is recorded against their name.
   const isOwnerView = session.inspectorView && session.role !== 'inspector'
   const feedZones = zones.length > 0 ? zones : [...SUPPORTED_CITIES]
-  const zonesLabel = zones.length > 0 ? zones.join('، ') : 'مدن المنطقة الشرقية'
+  const locale = await getLocale()
+  const zonesLabelAr = zones.length > 0 ? zones.join('، ') : 'مدن المنطقة الشرقية'
+  // City names are data (Arabic in the database); in English mode each one is
+  // looked up in the dictionary before it is dropped into the sentence.
+  const zonesLabel = locale === 'en'
+    ? zonesLabelAr.split('، ').map((zone) => translate(zone, 'en')).join(', ')
+    : zonesLabelAr
 
   const [openOrders, completed, badges, tickets] = await Promise.all([
     listOpenInspectionsForInspector(session.sub, feedZones),

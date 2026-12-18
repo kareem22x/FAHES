@@ -3,9 +3,15 @@ import Link from 'next/link'
 import { SignOutButton } from '@clerk/nextjs'
 import { auth as clerkAuth } from '@clerk/nextjs/server'
 import { getSession, postAuthPath, type AppSession } from '@/lib/auth'
+import { bookingReturnPath } from '@/lib/safe-return-path'
 import { SupabaseConfigurationError, SupabaseMigrationRequiredError } from '@/lib/supabase/server'
 
-export default async function AuthCompletePage() {
+export default async function AuthCompletePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string | string[] }>
+}) {
+  const { next } = await searchParams
   let session: AppSession | null = null
   let setupRequired = false
   let phoneMigrationRequired = false
@@ -23,23 +29,23 @@ export default async function AuthCompletePage() {
 
   if (phoneMigrationRequired) {
     return (
-      <main dir="rtl" className="flex min-h-screen items-center justify-center bg-[#f7f9fc] px-5 py-10 text-[#0b1f46]">
-        <section className="w-full max-w-xl rounded-3xl border border-[#0b1f46]/10 bg-white p-7 shadow-sm sm:p-10">
-          <span className="inline-flex rounded-full bg-[#eaf4ff] px-3 py-1 text-xs font-bold text-[#075cae]">يلزم تحديث قاعدة البيانات</span>
-          <h1 className="mt-5 text-2xl font-black sm:text-3xl">تسجيل الدخول برقم جوال اختياري يحتاج ترحيلًا جديدًا</h1>
-          <p className="mt-4 text-sm leading-7 text-[#607087]">
+      <main className="flex min-h-screen items-center justify-center bg-[#f8f7f2] px-5 py-10 text-[#0c1c21]">
+        <section className="w-full max-w-xl rounded-xl border border-[#0c1c21]/10 bg-white p-7 shadow-sm sm:p-10">
+          <span className="inline-flex rounded bg-[#f6efe3] px-3 py-1 text-xs font-bold text-[#8a5e2b]">يلزم تحديث قاعدة البيانات</span>
+          <h1 className="mt-5 text-2xl font-bold sm:text-3xl">تسجيل الدخول برقم جوال اختياري يحتاج ترحيلًا جديدًا</h1>
+          <p className="mt-4 text-sm leading-7 text-[#5c6c71]">
             افتح Supabase ثم SQL Editor، وشغّل مرة واحدة ملف
-            {' '}<code dir="ltr" className="rounded bg-[#f3f4f1] px-1.5 py-0.5">supabase/migrations/20260930175500_optional_clerk_phone.sql</code>.
+            {' '}<code dir="ltr" className="rounded bg-[#efeee5] px-1.5 py-0.5">supabase/migrations/20260930175500_optional_clerk_phone.sql</code>.
             بعد نجاحه أعد تشغيل الموقع ثم حاول تسجيل الدخول مجددًا. لا تعِد تشغيل الملف إذا نُفّذ بنجاح.
           </p>
-          <p className="mt-4 text-sm leading-7 text-[#607087]">
+          <p className="mt-4 text-sm leading-7 text-[#5c6c71]">
             هذا التحديث يسمح للعملاء بالتسجيل دون رقم جوال، مع إبقاء رقم الفاحص مطلوبًا عند طلب الانضمام.
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <SignOutButton redirectUrl="/sign-in">
-              <button type="button" className="rounded-full bg-[#0b1f46] px-5 py-3 text-sm font-bold text-white">تسجيل الخروج</button>
+              <button type="button" className="rounded bg-[#0c1c21] px-5 py-3 text-sm font-bold text-white">تسجيل الخروج</button>
             </SignOutButton>
-            <Link href="/" className="rounded-full border border-[#0b1f46]/10 px-5 py-3 text-sm font-bold text-[#607087]">العودة للرئيسية</Link>
+            <Link href="/" className="rounded border border-[#0c1c21]/10 px-5 py-3 text-sm font-bold text-[#5c6c71]">العودة للرئيسية</Link>
           </div>
         </section>
       </main>
@@ -48,18 +54,18 @@ export default async function AuthCompletePage() {
 
   if (setupRequired) {
     return (
-      <main dir="rtl" className="flex min-h-screen items-center justify-center bg-[#f7f9fc] px-5 py-10 text-[#0b1f46]">
-        <section className="w-full max-w-xl rounded-3xl border border-[#0b1f46]/10 bg-white p-7 shadow-sm sm:p-10">
-          <span className="inline-flex rounded-full bg-[#fff1e8] px-3 py-1 text-xs font-bold text-[#98512e]">خطوة إعداد مطلوبة</span>
-          <h1 className="mt-5 text-2xl font-black sm:text-3xl">تم تسجيل الدخول، لكن قاعدة البيانات غير مكتملة الإعداد</h1>
-          <p className="mt-4 text-sm leading-7 text-[#607087]">
-            أضف مفتاح خادم Supabase إلى <code dir="ltr" className="rounded bg-[#f3f4f1] px-1.5 py-0.5">.env.local</code> باسم
-            {' '}<code dir="ltr" className="rounded bg-[#f3f4f1] px-1.5 py-0.5">SUPABASE_SECRET_KEY</code>
-            {' '}أو <code dir="ltr" className="rounded bg-[#f3f4f1] px-1.5 py-0.5">SUPABASE_SERVICE_ROLE_KEY</code>،
-            ثم نفّذ ملفات الترحيل الموجودة في <code dir="ltr" className="rounded bg-[#f3f4f1] px-1.5 py-0.5">supabase/migrations/</code>
+      <main className="flex min-h-screen items-center justify-center bg-[#f8f7f2] px-5 py-10 text-[#0c1c21]">
+        <section className="w-full max-w-xl rounded-xl border border-[#0c1c21]/10 bg-white p-7 shadow-sm sm:p-10">
+          <span className="inline-flex rounded bg-[#f6ecd9] px-3 py-1 text-xs font-bold text-[#8f5b14]">خطوة إعداد مطلوبة</span>
+          <h1 className="mt-5 text-2xl font-bold sm:text-3xl">تم تسجيل الدخول، لكن قاعدة البيانات غير مكتملة الإعداد</h1>
+          <p className="mt-4 text-sm leading-7 text-[#5c6c71]">
+            أضف مفتاح خادم Supabase إلى <code dir="ltr" className="rounded bg-[#efeee5] px-1.5 py-0.5">.env.local</code> باسم
+            {' '}<code dir="ltr" className="rounded bg-[#efeee5] px-1.5 py-0.5">SUPABASE_SECRET_KEY</code>
+            {' '}أو <code dir="ltr" className="rounded bg-[#efeee5] px-1.5 py-0.5">SUPABASE_SERVICE_ROLE_KEY</code>،
+            ثم نفّذ ملفات الترحيل الموجودة في <code dir="ltr" className="rounded bg-[#efeee5] px-1.5 py-0.5">supabase/migrations/</code>
             {' '}بالترتيب وأعد تشغيل الموقع.
           </p>
-          <p className="mt-4 text-sm leading-7 text-[#607087]">
+          <p className="mt-4 text-sm leading-7 text-[#5c6c71]">
             المفتاح السري يتجاوز حماية قاعدة البيانات؛ لا تضعه في المتصفح أو ترسله في المحادثة. بعد الإعداد سجّل الخروج ثم ادخل مجددًا.
           </p>
         </section>
@@ -69,18 +75,18 @@ export default async function AuthCompletePage() {
 
   if (!session) {
     return (
-      <main dir="rtl" className="flex min-h-screen items-center justify-center bg-[#f7f9fc] px-5 py-10 text-[#0b1f46]">
-        <section className="w-full max-w-xl rounded-3xl border border-[#0b1f46]/10 bg-white p-7 shadow-sm sm:p-10">
-          <span className="inline-flex rounded-full bg-[#eaf4ff] px-3 py-1 text-xs font-bold text-[#075cae]">تعذر تحميل الحساب</span>
-          <h1 className="mt-5 text-2xl font-black sm:text-3xl">تم تسجيل الدخول، لكن لم نتمكن من تحميل ملفك</h1>
-          <p className="mt-4 text-sm leading-7 text-[#607087]">
+      <main className="flex min-h-screen items-center justify-center bg-[#f8f7f2] px-5 py-10 text-[#0c1c21]">
+        <section className="w-full max-w-xl rounded-xl border border-[#0c1c21]/10 bg-white p-7 shadow-sm sm:p-10">
+          <span className="inline-flex rounded bg-[#f6efe3] px-3 py-1 text-xs font-bold text-[#8a5e2b]">تعذر تحميل الحساب</span>
+          <h1 className="mt-5 text-2xl font-bold sm:text-3xl">تم تسجيل الدخول، لكن لم نتمكن من تحميل ملفك</h1>
+          <p className="mt-4 text-sm leading-7 text-[#5c6c71]">
             رقم الجوال اختياري لحساب العميل. تحقق من إعداد قاعدة البيانات وترحيل ربط Clerk، ثم سجّل الخروج وأعد المحاولة.
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <SignOutButton redirectUrl="/sign-in">
-              <button type="button" className="rounded-full bg-[#0b1f46] px-5 py-3 text-sm font-bold text-white">تسجيل الخروج والمحاولة مجددًا</button>
+              <button type="button" className="rounded bg-[#0c1c21] px-5 py-3 text-sm font-bold text-white">تسجيل الخروج والمحاولة مجددًا</button>
             </SignOutButton>
-            <Link href="/" className="rounded-full border border-[#0b1f46]/10 px-5 py-3 text-sm font-bold text-[#607087]">العودة للرئيسية</Link>
+            <Link href="/" className="rounded border border-[#0c1c21]/10 px-5 py-3 text-sm font-bold text-[#5c6c71]">العودة للرئيسية</Link>
           </div>
         </section>
       </main>
@@ -98,5 +104,10 @@ export default async function AuthCompletePage() {
   // (Someone who was bounced off a protected page keeps their original target:
   // `proxy.ts` stores it as `redirect_url` and `/sign-in` restores it through
   // `safeReturnPath`, so that path never reaches this branching.)
+  //
+  // A customer who was sent to sign in from the booking page goes back to it.
+  const booking = bookingReturnPath(Array.isArray(next) ? next[0] : next)
+  if (booking && session.role === 'customer') redirect(booking)
+
   redirect(postAuthPath(session))
 }

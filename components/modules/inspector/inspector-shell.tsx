@@ -10,7 +10,6 @@ import {
   FileText,
   MapPin,
   ShieldCheck,
-  Star,
   WalletCards,
 } from 'lucide-react'
 import BrandMark from '@/components/brand-mark'
@@ -18,8 +17,10 @@ import { LogoutButton } from '@/components/logout-button'
 import { SurfaceExit } from '@/components/admin/surface-exit'
 import { NavPending } from '@/components/ui/nav-pending'
 import InspectorDashboardHeader from '@/components/modules/inspector/dashboard-header'
+import LocaleSwitcher from '@/components/locale-switcher'
 import type { AppNotification } from '@/lib/notifications/store'
 import { maskPhone } from '@/lib/phone'
+import { getI18n } from '@/lib/i18n/server'
 
 /**
  * The inspector workspace shell: sidebar, topbar and mobile nav.
@@ -60,14 +61,13 @@ const NAV: { key: InspectorNavKey; href: string; label: string; icon: typeof Map
   { key: 'schedule', href: '/inspector/dashboard#schedule', label: 'المواعيد', icon: CalendarDays },
   { key: 'reports', href: '/inspector/dashboard#reports', label: 'التقارير', icon: FileText },
   { key: 'earnings', href: '/inspector/dashboard#earnings', label: 'الأرباح', icon: WalletCards },
-  { key: 'ratings', href: '/inspector/dashboard#ratings', label: 'التقييمات', icon: Star },
   { key: 'notifications', href: '/inspector/dashboard#notifications', label: 'الإشعارات', icon: Bell },
   { key: 'profile', href: '/inspector/settings', label: 'الملف الشخصي', icon: MapPin },
   { key: 'verification', href: '/inspector/dashboard#verification', label: 'حالة الاعتماد', icon: ShieldCheck },
-  { key: 'support', href: '/inspector/dashboard#support', label: 'المساعدة', icon: CircleHelp },
+  { key: 'support', href: '/support/tickets', label: 'الدعم الفني', icon: CircleHelp },
 ]
 
-export function InspectorShell({
+export async function InspectorShell({
   active,
   breadcrumb,
   description,
@@ -98,20 +98,21 @@ export function InspectorShell({
   ownerSurface?: boolean
   children: React.ReactNode
 }) {
+  const { t } = await getI18n()
   return (
-    <main dir="rtl" className="inspector-dashboard">
+    <main className="inspector-dashboard">
       <div className="inspector-dashboard-layout">
-        <aside className="inspector-sidebar" aria-label="التنقل في لوحة موظف الفحص">
+        <aside className="inspector-sidebar" aria-label={t('التنقل في لوحة موظف الفحص')}>
           <Link href="/" className="inspector-logo">
             <BrandMark className="inspector-logo-mark" />
-            <span>فاحص<span>.</span><small>لوحة موظف الفحص</small></span>
+            <span>فاحص<small>{t('لوحة موظف الفحص')}</small></span>
           </Link>
 
-          <p className="inspector-nav-caption">مساحة العمل</p>
+          <p className="inspector-nav-caption">{t('مساحة العمل')}</p>
           <nav>
             {NAV.map(({ key, href, label, icon: Icon }) => (
               <Link key={key} href={href} className={active === key ? 'is-current' : ''}>
-                <Icon size={17} />{label}
+                <Icon size={17} />{t(label)}
                 <NavPending />
                 {key === 'requests' && pendingRequests > 0 && (
                   <span className="inspector-nav-count">{pendingRequests}</span>
@@ -122,15 +123,15 @@ export function InspectorShell({
 
           <div className="inspector-sidebar-help">
             <span><CircleHelp size={18} /></span>
-            <strong>تحتاج مساعدة؟</strong>
-            <p>راجع إعدادات مدن العمل أو تواصل مع إدارة المنصة.</p>
-            <Link href="/inspector/dashboard#support">مركز المساعدة <ArrowLeft size={14} /></Link>
+            <strong>{t('تحتاج مساعدة؟')}</strong>
+            <p>{t('راجع إعدادات مدن العمل أو تواصل مع إدارة المنصة.')}</p>
+            <Link href="/support/tickets">{t('الدعم الفني')} <ArrowLeft size={14} /></Link>
           </div>
           <div className="inspector-sidebar-user">
             <span className="inspector-user-avatar">{name.slice(0, 1)}</span>
             <span>
               <strong>{name}</strong>
-              <small>موظف فحص · {maskPhone(phone)}</small>
+              <small>{t('موظف فحص')} · {maskPhone(phone)}</small>
             </span>
             <LogoutButton />
           </div>
@@ -140,17 +141,18 @@ export function InspectorShell({
           <header className="inspector-topbar">
             <div>
               <div className="inspector-breadcrumb">
-                <span>فاحص</span><span>/</span><strong>{breadcrumb}</strong>
+                <span>فاحص</span><span>/</span><strong>{t(breadcrumb)}</strong>
               </div>
-              <p className="inspector-topbar-description">{description}</p>
+              <p className="inspector-topbar-description">{t(description)}</p>
             </div>
             <div className="inspector-topbar-actions">
               {/* Only an owner standing in the inspector surface sees this. A real
                   inspector has no admin console to return to. */}
               {ownerSurface && <SurfaceExit />}
               <span className={`inspector-status-pill ${isOnline ? 'is-online' : ''}`}>
-                <span />{isOnline ? 'متصل' : 'غير متاح'}
+                <span />{isOnline ? t('متصل') : t('غير متاح')}
               </span>
+              <LocaleSwitcher />
               <InspectorDashboardHeader
                 initialNotifications={notifications}
                 initialUnread={unread}
@@ -163,10 +165,10 @@ export function InspectorShell({
 
           <div className="inspector-content">{children}</div>
 
-          <nav className="inspector-mobile-nav" aria-label="التنقل السريع">
+          <nav className="inspector-mobile-nav" aria-label={t('التنقل السريع')}>
             {NAV.slice(0, 4).map(({ key, href, label, icon: Icon }) => (
               <Link key={key} href={href} className={active === key ? 'is-current' : ''}>
-                <Icon size={19} /><span>{label}</span><NavPending />
+                <Icon size={19} /><span>{t(label)}</span><NavPending />
               </Link>
             ))}
           </nav>

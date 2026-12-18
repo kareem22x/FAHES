@@ -26,30 +26,30 @@ export default async function AdminViolationsPage() {
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <GlassPanel className="p-4">
-          <div className="flex items-center gap-2 text-[#65768d]">
+          <div className="flex items-center gap-2 text-[#5c6c71]">
             <AlertTriangle size={15} />
-            <span className="text-[11px]">غير محلولة</span>
+            <span className="text-[13px]">غير محلولة</span>
           </div>
           <p className="mt-2 text-2xl font-semibold text-rose-600">{unresolved}</p>
         </GlassPanel>
         <GlassPanel className="p-4">
-          <div className="flex items-center gap-2 text-[#65768d]">
+          <div className="flex items-center gap-2 text-[#5c6c71]">
             <ShieldAlert size={15} />
-            <span className="text-[11px]">حرجة</span>
+            <span className="text-[13px]">حرجة</span>
           </div>
           <p className="mt-2 text-2xl font-semibold text-rose-700">{critical}</p>
         </GlassPanel>
         <GlassPanel className="p-4">
-          <div className="flex items-center gap-2 text-[#65768d]">
+          <div className="flex items-center gap-2 text-[#5c6c71]">
             <Clock size={15} />
-            <span className="text-[11px]">عالية الخطورة</span>
+            <span className="text-[13px]">عالية الخطورة</span>
           </div>
           <p className="mt-2 text-2xl font-semibold text-amber-600">{high}</p>
         </GlassPanel>
         <GlassPanel className="p-4">
-          <div className="flex items-center gap-2 text-[#65768d]">
+          <div className="flex items-center gap-2 text-[#5c6c71]">
             <CheckCircle2 size={15} />
-            <span className="text-[11px]">محلولة</span>
+            <span className="text-[13px]">محلولة</span>
           </div>
           <p className="mt-2 text-2xl font-semibold text-emerald-600">{resolved}</p>
         </GlassPanel>

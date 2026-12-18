@@ -3,6 +3,7 @@ import { requireVerifiedSession } from '@/lib/auth'
 import { getClientIp } from '@/lib/client-ip'
 import { assertSameOrigin } from '@/lib/origin'
 import { consumeRateLimit } from '@/lib/rate-limit'
+import { getSupabaseAdmin } from '@/lib/supabase/server'
 import {
   TICKET_CATEGORIES,
   TICKET_PRIORITIES,
@@ -19,6 +20,17 @@ function roleOf(role: string): TicketRole {
   if (role === 'inspector') return 'inspector'
   if (role === 'admin') return 'admin'
   return 'customer'
+}
+
+/** A ticket may only point at a request the sender booked or was assigned to. */
+async function ownsInspection(userId: string, inspectionId: string): Promise<boolean> {
+  const { data, error } = await getSupabaseAdmin()
+    .from('inspections')
+    .select('customer_id,assigned_inspector_id')
+    .eq('id', inspectionId)
+    .maybeSingle()
+  if (error) throw new Error(`Supabase ticket request lookup failed: ${error.message}`)
+  return Boolean(data && (data.customer_id === userId || data.assigned_inspector_id === userId))
 }
 
 export async function GET() {
@@ -77,6 +89,10 @@ export async function POST(request: NextRequest) {
   const latitude = typeof body?.latitude === 'number' ? body.latitude : null
   const longitude = typeof body?.longitude === 'number' ? body.longitude : null
   const inspectionId = typeof body?.inspectionId === 'string' && body.inspectionId ? body.inspectionId : null
+
+  if (inspectionId && !(await ownsInspection(session.sub, inspectionId))) {
+    return NextResponse.json({ error: 'الطلب المختار غير موجود في حسابك. اختر طلبًا ثاني أو أرسل التذكرة بدونه.' }, { status: 400 })
+  }
 
   const result = await createTicket({
     requesterId: session.sub,

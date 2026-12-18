@@ -23,3 +23,28 @@ export function initialsOf(name: string) {
   return parts.slice(0, 2).map((part) => Array.from(part)[0]).join('')
 }
 
+/**
+ * Public origin used for canonical links, the sitemap and social previews.
+ *
+ * A local `NEXT_PUBLIC_APP_URL` must not leak into a deployed build, so on Vercel
+ * a loopback value is skipped in favour of the project's production domain.
+ */
+export function siteUrl(): string {
+  const configured = process.env.NEXT_PUBLIC_APP_URL?.trim()
+  const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim()
+  const isLoopback = (value: string) => /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(value)
+
+  const candidates = [
+    configured && !(vercelHost && isLoopback(configured)) ? configured : null,
+    vercelHost ? `https://${vercelHost}` : null,
+  ]
+  for (const candidate of candidates) {
+    if (!candidate) continue
+    try {
+      return new URL(candidate).origin
+    } catch {
+      // A malformed value must not take the whole site down; try the next one.
+    }
+  }
+  return 'http://localhost:4001'
+}

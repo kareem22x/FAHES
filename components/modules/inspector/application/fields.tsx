@@ -12,7 +12,7 @@ import { Check } from 'lucide-react'
  */
 
 export const fieldClassName =
-  'mt-2 w-full rounded-xl border border-[#dce4ee] bg-white px-4 py-3 text-sm outline-none transition focus:border-[#0873d1] focus:ring-4 focus:ring-[#0873d1]/10'
+  'mt-2 w-full rounded-xl border border-[#e2e1d7] bg-white px-4 py-3 text-sm outline-none transition focus:border-[#a8763a] focus:ring-4 focus:ring-[#a8763a]/15'
 
 /** A labelled field, with an explicit «اختياري» badge when it may be skipped. */
 export function FormField({
@@ -30,12 +30,12 @@ export function FormField({
     <label className="block text-sm font-bold">
       {label}{' '}
       {optional ? (
-        <span className="font-normal text-[#78879a]">(اختياري)</span>
+        <span className="font-normal text-[#5c6c71]">(اختياري)</span>
       ) : (
-        <span className="text-[#0873d1]">*</span>
+        <span className="text-[#8a5e2b]">*</span>
       )}
       {children}
-      {hint && <span className="mt-1 block text-xs font-normal leading-6 text-[#78879a]">{hint}</span>}
+      {hint && <span className="mt-1 block text-xs font-normal leading-6 text-[#5c6c71]">{hint}</span>}
     </label>
   )
 }
@@ -64,9 +64,9 @@ export function ChoiceGroup<T extends string | boolean>({
   return (
     <fieldset>
       <legend className="text-sm font-bold">
-        {legend} <span className="text-[#0873d1]">*</span>
+        {legend} <span className="text-[#8a5e2b]">*</span>
       </legend>
-      {hint && <p className="mt-1 text-xs leading-6 text-[#78879a]">{hint}</p>}
+      {hint && <p className="mt-1 text-xs leading-6 text-[#5c6c71]">{hint}</p>}
       <div className={`mt-3 grid gap-2 ${columns === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
         {options.map((option) => {
           const selected = value === option.value
@@ -78,8 +78,8 @@ export function ChoiceGroup<T extends string | boolean>({
               onClick={() => onChange(option.value)}
               className={`flex min-h-12 items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition ${
                 selected
-                  ? 'border-[#0873d1] bg-[#eff7ff] text-[#075cae]'
-                  : 'border-[#e4eaf1] bg-white text-[#52647a] hover:border-[#9cc9f1]'
+                  ? 'border-[#a8763a] bg-[#f6efe3] text-[#8a5e2b]'
+                  : 'border-[#e2e1d7] bg-white text-[#5c6c71] hover:border-[#d9b473]'
               }`}
             >
               {option.label}
@@ -115,12 +115,12 @@ export function ChipGroup({
       <legend className="text-sm font-bold">
         {legend}{' '}
         {required ? (
-          <span className="text-[#0873d1]">*</span>
+          <span className="text-[#8a5e2b]">*</span>
         ) : (
-          <span className="font-normal text-[#78879a]">(اختياري)</span>
+          <span className="font-normal text-[#5c6c71]">(اختياري)</span>
         )}
       </legend>
-      {hint && <p className="mt-1 text-xs leading-6 text-[#78879a]">{hint}</p>}
+      {hint && <p className="mt-1 text-xs leading-6 text-[#5c6c71]">{hint}</p>}
       <div className="mt-3 flex flex-wrap gap-2">
         {options.map((option) => {
           const isSelected = selected.includes(option.value)
@@ -131,12 +131,12 @@ export function ChipGroup({
               aria-pressed={isSelected}
               disabled={option.disabled}
               onClick={() => onToggle(option.value)}
-              className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold transition ${
+              className={`inline-flex min-h-11 items-center gap-2 rounded border px-4 py-2 text-xs font-bold transition ${
                 isSelected
-                  ? 'border-[#0873d1] bg-[#eff7ff] text-[#075cae]'
+                  ? 'border-[#a8763a] bg-[#f6efe3] text-[#8a5e2b]'
                   : option.disabled
-                    ? 'cursor-not-allowed border-[#edf1f5] bg-[#f7f9fc] text-[#98a3b2]'
-                    : 'border-[#e4eaf1] bg-white text-[#52647a] hover:border-[#9cc9f1]'
+                    ? 'cursor-not-allowed border-[#e2e1d7] bg-[#f8f7f2] text-[#5c6c71]'
+                    : 'border-[#e2e1d7] bg-white text-[#5c6c71] hover:border-[#d9b473]'
               }`}
             >
               {option.label}
@@ -165,7 +165,7 @@ export function CardMultiSelect({
   return (
     <fieldset>
       <legend className="text-sm font-bold">
-        {legend} <span className="text-[#0873d1]">*</span>
+        {legend} <span className="text-[#8a5e2b]">*</span>
       </legend>
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
         {options.map((option) => {
@@ -178,8 +178,8 @@ export function CardMultiSelect({
               onClick={() => onToggle(option)}
               className={`flex min-h-12 items-center justify-between gap-3 rounded-xl border px-4 py-3 text-right text-sm font-semibold transition ${
                 isSelected
-                  ? 'border-[#0873d1] bg-[#eff7ff] text-[#075cae]'
-                  : 'border-[#e4eaf1] bg-white text-[#52647a] hover:border-[#9cc9f1]'
+                  ? 'border-[#a8763a] bg-[#f6efe3] text-[#8a5e2b]'
+                  : 'border-[#e2e1d7] bg-white text-[#5c6c71] hover:border-[#d9b473]'
               }`}
             >
               {option}

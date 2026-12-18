@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { LayoutDashboard, LifeBuoy, Ticket } from 'lucide-react'
+import { useI18n } from '@/lib/i18n/client'
 
 /**
  * Sidebar navigation for the support area.
@@ -26,6 +27,7 @@ export default function SupportNav({
   consoleLabel: string
 }) {
   const pathname = usePathname()
+  const { t } = useI18n()
 
   const items = [
     { href: '/support/tickets', label: 'تذاكر الدعم', icon: Ticket, count: openCount },
@@ -34,8 +36,8 @@ export default function SupportNav({
   ]
 
   return (
-    <nav className="app-nav" aria-label="تنقل مركز الدعم">
-      <span className="app-nav-caption">مركز الدعم</span>
+    <nav className="app-nav" aria-label={t('تنقل مركز الدعم')}>
+      <span className="app-nav-caption">{t('مركز الدعم')}</span>
       {items.map(({ href, label, icon: Icon, count }) => {
         const isCurrent = pathname === href || pathname.startsWith(`${href}/`)
         return (
@@ -46,7 +48,7 @@ export default function SupportNav({
             aria-current={isCurrent ? 'page' : undefined}
           >
             <Icon size={17} />
-            <span>{label}</span>
+            <span>{t(label)}</span>
             {count > 0 && <span className="app-nav-count">{count}</span>}
           </Link>
         )

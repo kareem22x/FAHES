@@ -19,12 +19,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const name = user?.name?.trim() || 'حساب عميل'
 
   return (
-    <div className="app-shell" dir="rtl">
+    <div className="app-shell">
       <aside className="app-sidebar">
         <Link href="/" className="app-logo" aria-label="فاحص — الصفحة الرئيسية">
           <BrandMark className="app-logo-mark" />
           <span className="app-logo-text">
-            <b>فاحص<span>.</span></b>
+            <b>فاحص</b>
             <small>مساحة العميل</small>
           </span>
         </Link>

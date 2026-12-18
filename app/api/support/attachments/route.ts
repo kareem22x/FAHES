@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireVerifiedSession } from '@/lib/auth'
 import { assertSameOrigin } from '@/lib/origin'
+import { isSupportAttachmentPath } from '@/lib/safe-return-path'
 import { getSupabaseAdmin } from '@/lib/supabase/server'
 
 /**
@@ -89,6 +90,9 @@ export async function GET(request: NextRequest) {
 
   const path = request.nextUrl.searchParams.get('path') ?? ''
   if (!path) return NextResponse.json({ error: 'المسار مطلوب.' }, { status: 400 })
+  // Shape first, for admins too. A prefix check alone accepts `<me>/../<other>/…`,
+  // and this path is put into a Storage URL that carries the secret key.
+  if (!isSupportAttachmentPath(path)) return NextResponse.json({ error: 'المسار غير صالح.' }, { status: 400 })
 
   const isAdmin = session.role === 'admin'
   if (!isAdmin && !path.startsWith(`${session.sub}/`)) {

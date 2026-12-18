@@ -4,11 +4,24 @@ import { AnimatePresence, motion } from 'motion/react'
 import { usePathname } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import BrandMark from '@/components/brand-mark'
-import { EASE_OUT_EXPO, pageVariants } from '@/components/motion/motion-presets'
+import { EASE_OUT_EXPO, fadeVariants, pageVariants } from '@/components/motion/motion-presets'
 import { NAVIGATION_START_EVENT } from '@/lib/navigation'
 
+/**
+ * How long a navigation may take before the branded overlay appears.
+ *
+ * Prefetched App Router navigations settle in well under 100ms. Showing the
+ * overlay on every click made it flash for a frame and then vanish — so the
+ * transition read as a glitch instead of a transition. The top progress bar
+ * (below) is the instant feedback; the overlay is reserved for slow routes.
+ */
+const LOADER_DELAY = 320
 const MINIMUM_LOADER_DURATION = 420
 const MAXIMUM_LOADER_DURATION = 3_000
+/** How long the completed progress bar lingers before fading out. */
+const PROGRESS_DONE_MS = 420
+
+type NavPhase = 'idle' | 'pending' | 'done'
 
 type NetworkInformation = {
   effectiveType?: string
@@ -21,8 +34,8 @@ function loaderDelayForConnection() {
   if (connection?.saveData || connection?.effectiveType === 'slow-2g' || connection?.effectiveType === '2g' || (connection?.rtt ?? 0) > 500) {
     return 0
   }
-  if (connection?.effectiveType === '3g' || (connection?.rtt ?? 0) > 200) return 60
-  return 140
+  if (connection?.effectiveType === '3g' || (connection?.rtt ?? 0) > 200) return 120
+  return LOADER_DELAY
 }
 
 function isRouteChange(href: string, currentPath: string) {
@@ -35,8 +48,26 @@ function isRouteChange(href: string, currentPath: string) {
 }
 
 /**
- * Handles internal links and browser history without showing a loader on the
- * initial render, external links, same-page anchors, or modified clicks.
+ * App-shell routes host `position: fixed` children (mobile bottom bars, sheets,
+ * toasts). A transform on an ancestor turns it into their containing block, so
+ * those routes fade only — never slide.
+ */
+function isAppRoute(pathname: string) {
+  return /^\/(dashboard|inspector|admin|account|support|requests)(\/|$)/.test(pathname)
+}
+
+/**
+ * Handles internal links and browser history:
+ *
+ * - A brass progress hairline starts the instant a navigation begins and
+ *   completes when the route settles. It is the feedback every visitor sees,
+ *   including on instant prefetched navigations.
+ * - A branded overlay appears only if the navigation is still pending after
+ *   `LOADER_DELAY`, and stays long enough to read.
+ * - The new page fades and rises in (fade only on app-shell routes).
+ *
+ * No loader is shown on the initial render, external links, same-page anchors,
+ * modified clicks or hash-only links.
  */
 export default function PageTransition({ children }: { children: ReactNode }) {
   const pathname = usePathname() ?? '/'
@@ -47,7 +78,9 @@ export default function PageTransition({ children }: { children: ReactNode }) {
   const displayTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const safetyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const progressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [loading, setLoading] = useState(false)
+  const [phase, setPhase] = useState<NavPhase>('idle')
 
   const clearTimers = useCallback(() => {
     if (displayTimerRef.current) clearTimeout(displayTimerRef.current)
@@ -58,23 +91,37 @@ export default function PageTransition({ children }: { children: ReactNode }) {
     safetyTimerRef.current = null
   }, [])
 
+  const resetProgress = useCallback(() => {
+    if (progressTimerRef.current) clearTimeout(progressTimerRef.current)
+    progressTimerRef.current = null
+    setPhase('idle')
+  }, [])
+
   const hideLoader = useCallback(() => {
     clearTimers()
     pendingRef.current = false
     visibleAtRef.current = 0
     setLoading(false)
-  }, [clearTimers])
+    resetProgress()
+  }, [clearTimers, resetProgress])
 
   const finishNavigation = useCallback(() => {
     if (!pendingRef.current) return
+    pendingRef.current = false
     if (safetyTimerRef.current) clearTimeout(safetyTimerRef.current)
     safetyTimerRef.current = null
     if (displayTimerRef.current) {
       clearTimeout(displayTimerRef.current)
       displayTimerRef.current = null
     }
+
+    // Complete the progress bar, then fade it out.
+    setPhase('done')
+    if (progressTimerRef.current) clearTimeout(progressTimerRef.current)
+    progressTimerRef.current = setTimeout(() => setPhase('idle'), PROGRESS_DONE_MS)
+
     if (visibleAtRef.current === 0) {
-      hideLoader()
+      // The overlay never appeared: nothing to keep on screen.
       return
     }
     const elapsed = performance.now() - startedAtRef.current
@@ -84,15 +131,19 @@ export default function PageTransition({ children }: { children: ReactNode }) {
     )
     if (hideTimerRef.current) clearTimeout(hideTimerRef.current)
     hideTimerRef.current = setTimeout(() => {
-      hideLoader()
+      visibleAtRef.current = 0
+      setLoading(false)
     }, remaining)
-  }, [hideLoader])
+  }, [])
 
   const startNavigation = useCallback(() => {
     if (pendingRef.current) return
     clearTimers()
+    if (progressTimerRef.current) clearTimeout(progressTimerRef.current)
+    progressTimerRef.current = null
     pendingRef.current = true
     startedAtRef.current = performance.now()
+    setPhase('pending')
     displayTimerRef.current = setTimeout(() => {
       if (pendingRef.current) {
         visibleAtRef.current = performance.now()
@@ -130,14 +181,20 @@ export default function PageTransition({ children }: { children: ReactNode }) {
       window.removeEventListener('popstate', handleHistory)
       window.removeEventListener(NAVIGATION_START_EVENT, handleProgrammaticNavigation)
       clearTimers()
+      if (progressTimerRef.current) clearTimeout(progressTimerRef.current)
     }
   }, [clearTimers, startNavigation])
 
   useEffect(() => {
     if (pathnameRef.current === pathname) return
     pathnameRef.current = pathname
+    // A hash destination (/#faq) must keep the browser's scroll to the target;
+    // every other navigation starts at the top of the new page.
+    if (!window.location.hash) window.scrollTo(0, 0)
     finishNavigation()
   }, [finishNavigation, pathname])
+
+  const variants = isAppRoute(pathname) ? fadeVariants : pageVariants
 
   return (
     <>
@@ -145,7 +202,7 @@ export default function PageTransition({ children }: { children: ReactNode }) {
         <motion.div
           key={pathname}
           className="page-transition"
-          variants={pageVariants}
+          variants={variants}
           initial="hidden"
           animate="visible"
           exit="exit"
@@ -154,6 +211,31 @@ export default function PageTransition({ children }: { children: ReactNode }) {
         </motion.div>
       </AnimatePresence>
 
+      {/* Instant navigation feedback: a brass hairline that fills from the right. */}
+      <AnimatePresence>
+        {phase !== 'idle' && (
+          <motion.div
+            key="route-progress"
+            className="route-progress"
+            aria-hidden="true"
+            initial={{ opacity: 1 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.22, ease: 'easeOut' } }}
+          >
+            <motion.span
+              initial={{ scaleX: 0 }}
+              animate={{ scaleX: phase === 'done' ? 1 : 0.84 }}
+              transition={
+                phase === 'done'
+                  ? { duration: 0.22, ease: EASE_OUT_EXPO }
+                  : { duration: 1.9, ease: EASE_OUT_EXPO }
+              }
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Slow-network fallback: the branded overlay. */}
       <AnimatePresence>
         {loading && (
           <motion.div
@@ -164,13 +246,13 @@ export default function PageTransition({ children }: { children: ReactNode }) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
+            transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
           >
             <motion.div
               className="route-loader-card"
-              initial={{ opacity: 0, y: 14, scale: 0.94 }}
+              initial={{ opacity: 0, y: 16, scale: 0.94 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -6, scale: 0.98 }}
+              exit={{ opacity: 0, y: -8, scale: 0.98 }}
               transition={{ type: 'spring', stiffness: 360, damping: 30 }}
             >
               <span className="route-loader-orbit route-loader-orbit-outer" aria-hidden="true" />

@@ -64,7 +64,7 @@ export function SurfaceExit({ className }: { className?: string }) {
       disabled={pending}
       title="العودة إلى لوحة الإدارة"
       className={cn(
-        'inline-flex min-h-[36px] items-center gap-2 rounded-lg border border-[#cbd9ea] bg-white px-3 text-[11px] font-medium text-[#0b1f46] transition-colors hover:bg-[#f5f9ff] disabled:opacity-60',
+        'inline-flex min-h-[36px] items-center gap-2 rounded-lg border border-[#cfcec3] bg-white px-3 text-[13px] font-medium text-[#0c1c21] transition-colors hover:bg-[#f8f7f2] disabled:opacity-60',
         failed && 'border-rose-200 bg-rose-50 text-rose-600',
         className,
       )}

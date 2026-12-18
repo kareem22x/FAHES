@@ -1,6 +1,6 @@
 'use client'
 
-import { GraduationCap, IdCard, Phone, User } from 'lucide-react'
+import { GraduationCap, IdCard, Mail, Phone, User } from 'lucide-react'
 import { ChipGroup, FormField, fieldClassName } from '@/components/modules/inspector/application/fields'
 import {
   AGE_MAX,
@@ -25,10 +25,8 @@ const CERTIFICATE_ANSWERS = [
  * entirely. Skipping stores `null`, not `false` — see `hasCertificates` in
  * `types/domain.ts`.
  *
- * `showPhone` exists for the sign-up wizard, which creates the Clerk account in
- * the same breath and therefore collects the number in its own account step.
- * The field still binds to `draft.phone`, so the submitted payload is identical
- * either way — only the on-screen placement differs.
+ * The application is public: email and mobile are the two contact channels the
+ * admin uses to review and activate the account, so both are collected here.
  */
 export function IdentityStep({
   draft,
@@ -70,7 +68,7 @@ export function IdentityStep({
       {showPhone && (
         <FormField label="رقم الجوال" hint="يبدأ بـ 05 ويتكون من 10 أرقام — سنتواصل معك عليه.">
           <div className="mt-2 flex items-center gap-2">
-            <span className="shrink-0 rounded-xl border border-[#dce4ee] bg-[#f7f9fc] px-3 py-3 text-sm font-bold text-[#52647a]">
+            <span className="shrink-0 rounded-xl border border-[#e2e1d7] bg-[#f8f7f2] px-3 py-3 text-sm font-bold text-[#5c6c71]">
               <Phone className="inline size-4" />
             </span>
             <input
@@ -87,6 +85,28 @@ export function IdentityStep({
         </FormField>
       )}
 
+      <FormField
+        label="البريد الإلكتروني"
+        hint="نراجع طلبك ونتواصل معك عبر هذا البريد، وعليه يُفعَّل حساب الفاحص بعد الاعتماد."
+      >
+        <div className="mt-2 flex items-center gap-2">
+          <span className="shrink-0 rounded-xl border border-[#e2e1d7] bg-[#f8f7f2] px-3 py-3 text-sm font-bold text-[#5c6c71]">
+            <Mail className="inline size-4" />
+          </span>
+          <input
+            className={`${fieldClassName} mt-0`}
+            dir="ltr"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            maxLength={254}
+            value={draft.email}
+            onChange={(event) => onChange({ email: event.target.value })}
+            placeholder="you@example.com"
+          />
+        </div>
+      </FormField>
+
       <FormField label="العمر" hint={`من ${AGE_MIN} إلى ${AGE_MAX} سنة.`}>
         <input
           className={`${fieldClassName} text-center font-mono`}
@@ -99,9 +119,9 @@ export function IdentityStep({
         />
       </FormField>
 
-      <div className="rounded-2xl border border-[#e4eaf1] bg-[#f7f9fc] p-5">
-        <p className="flex items-center gap-2 text-sm font-black text-[#0b1f46]">
-          <User className="size-4 text-[#0873d1]" /> الخبرات
+      <div className="rounded-xl border border-[#e2e1d7] bg-[#f8f7f2] p-5">
+        <p className="flex items-center gap-2 text-sm font-bold text-[#0c1c21]">
+          <User className="size-4 text-[#8a5e2b]" /> الخبرات
         </p>
 
         <div className="mt-4 space-y-6">
@@ -135,19 +155,19 @@ export function IdentityStep({
               onChange={(event) => onChange({ experienceDetails: event.target.value })}
               placeholder="مثال: 7 سنوات في فحص المحرك وناقل الحركة بورشة معتمدة في الدمام."
             />
-            <span className="mt-1 block text-left text-xs font-normal text-[#78879a]">
+            <span className="mt-1 block text-left text-xs font-normal text-[#5c6c71]">
               {draft.experienceDetails.length}/{EXPERIENCE_DETAILS_MAX}
             </span>
           </FormField>
         </div>
       </div>
 
-      <div className="rounded-2xl border border-[#e4eaf1] bg-white p-5">
-        <p className="flex items-center gap-2 text-sm font-black text-[#0b1f46]">
-          <GraduationCap className="size-4 text-[#0873d1]" /> الشهادات
-          <span className="font-normal text-[#78879a]">(اختياري)</span>
+      <div className="rounded-xl border border-[#e2e1d7] bg-white p-5">
+        <p className="flex items-center gap-2 text-sm font-bold text-[#0c1c21]">
+          <GraduationCap className="size-4 text-[#8a5e2b]" /> الشهادات
+          <span className="font-normal text-[#5c6c71]">(اختياري)</span>
         </p>
-        <p className="mt-1 text-xs leading-6 text-[#78879a]">
+        <p className="mt-1 text-xs leading-6 text-[#5c6c71]">
           هل لديك شهادات أو دورات ذات صلة؟ يمكنك تخطّي هذا السؤال.
         </p>
 
@@ -170,7 +190,7 @@ export function IdentityStep({
               })
             }}
           />
-          <p className="mt-2 text-xs text-[#78879a]">
+          <p className="mt-2 text-xs text-[#5c6c71]">
             {draft.hasCertificates === null
               ? 'لم تُجب على هذا السؤال — يمكنك المتابعة.'
               : draft.hasCertificates
@@ -193,7 +213,7 @@ export function IdentityStep({
           </div>
         )}
 
-        <p className="mt-4 flex items-center gap-1.5 text-xs text-[#98a3b2]">
+        <p className="mt-4 flex items-center gap-1.5 text-xs text-[#5c6c71]">
           <IdCard className="size-3.5" />
           تُراجع الشهادات يدويًا عند الاعتماد.
         </p>

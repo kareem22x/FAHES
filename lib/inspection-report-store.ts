@@ -5,6 +5,7 @@ import { randomId } from '@/lib/web-crypto'
 import { hasPdfSignature, inspectionMediaTypeForMime } from '@/lib/inspection-media'
 
 const mediaBucket = 'inspection-media'
+const emptyChecklist: Json = {}
 export const maxInspectionMediaBytes = 10 * 1024 * 1024
 
 function throwIfError(error: { message: string } | null): void {
@@ -89,19 +90,9 @@ export async function getInspectionReport(input: {
     .eq('inspection_id', input.inspectionId)
     .maybeSingle()
   throwIfError(reportError)
-  if (!report) {
-    return input.role === 'inspector'
-      ? {
-          inspectionId: input.inspectionId,
-          checklist: {},
-          notes: '',
-          submittedAt: null,
-          updatedAt: null,
-          media: [],
-        }
-      : null
-  }
-  if (input.role === 'customer' && !report.submitted_at) return null
+  // A customer sees nothing until the report is sent. An inspector can upload photos
+  // before saving a first draft, so a missing report row must not hide them.
+  if (input.role === 'customer' && !report?.submitted_at) return null
 
   const { data: media, error: mediaError } = await getSupabaseAdmin()
     .from('inspection_media')
@@ -130,10 +121,10 @@ export async function getInspectionReport(input: {
 
   return {
     inspectionId: input.inspectionId,
-    checklist: report.checklist,
-    notes: report.notes,
-    submittedAt: report.submitted_at,
-    updatedAt: report.updated_at,
+    checklist: report?.checklist ?? emptyChecklist,
+    notes: report?.notes ?? '',
+    submittedAt: report?.submitted_at ?? null,
+    updatedAt: report?.updated_at ?? null,
     media: files,
   }
 }

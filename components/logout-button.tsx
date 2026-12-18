@@ -12,7 +12,7 @@ export function LogoutButton() {
   }
 
   return (
-    <button type="button" onClick={logout} className="rounded-full border border-[#0b1f46]/10 bg-white px-4 py-2 text-xs font-bold text-[#56625d]">
+    <button type="button" onClick={logout} className="rounded border border-[#0c1c21]/10 bg-white px-4 py-2 text-xs font-bold text-[#5c6c71]">
       خروج
     </button>
   )

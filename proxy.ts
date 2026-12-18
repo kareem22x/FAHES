@@ -3,6 +3,7 @@ import { clerkMiddleware } from '@clerk/nextjs/server'
 import { logAuditEvent } from '@/lib/audit'
 import { phoneGateDecision } from '@/lib/phone-gate'
 import { isPhoneGatedPath, isProtectedPath } from '@/lib/route-guards'
+import { BOOKING_PATH, bookingPath } from '@/lib/safe-return-path'
 
 /**
  * The gate's prefix lists live in `lib/route-guards.ts`, not here.
@@ -64,10 +65,6 @@ const CONTENT_SECURITY_POLICY = [
  *                                 implemented in `tickets-panel.tsx` and was
  *                                 being refused by this very policy, so the
  *                                 feature had never worked.
- *   `/live/*`                   — the live dispatch preview. The evidence
- *                                 camera needs a real sensor feed and its
- *                                 watermark is only meaningful with real
- *                                 coordinates, so both are granted here.
  *
  * Microphone stays denied everywhere: nothing in this product records audio.
  */
@@ -76,10 +73,9 @@ function permissionsPolicy(pathname: string) {
   const isInspectorWorkflow = pathname.startsWith('/inspector/dashboard/')
   const isSupport = pathname === '/support' || pathname.startsWith('/support/')
   const isAdminSupport = pathname === '/admin/support' || pathname.startsWith('/admin/support/')
-  const isLive = pathname === '/live' || pathname.startsWith('/live/')
 
-  const camera = isField || isInspectorWorkflow || isLive
-  const geolocation = isField || isSupport || isAdminSupport || isLive
+  const camera = isField || isInspectorWorkflow
+  const geolocation = isField || isSupport || isAdminSupport
 
   if (!camera && !geolocation) return 'camera=(), microphone=(), geolocation=()'
 
@@ -178,7 +174,7 @@ function withHeaders(response: NextResponse, request: NextRequest, pathname: str
   return response
 }
 
-export default clerkMiddleware(async (auth, request: NextRequest) => {
+const clerkHandler = clerkMiddleware(async (auth, request: NextRequest) => {
   const { pathname } = request.nextUrl
 
   // طلب تمهيدي (preflight) لا يحمل اعتمادًا بحكم المواصفة، فلا يجوز أن يصل إلى
@@ -238,10 +234,19 @@ export default clerkMiddleware(async (auth, request: NextRequest) => {
   const signInUrl = request.nextUrl.clone()
   signInUrl.pathname = '/sign-in'
   signInUrl.search = ''
-  signInUrl.searchParams.set('redirect_url', pathname)
+  // The booking page keeps its prefill (`?service=`, `?city=`) across sign-in;
+  // every other route is restored by path alone.
+  signInUrl.searchParams.set(
+    'redirect_url',
+    pathname === BOOKING_PATH ? bookingPath(request.nextUrl.searchParams) : pathname,
+  )
 
   return withHeaders(NextResponse.redirect(signInUrl), request, pathname)
 })
+
+export default function proxy(request: NextRequest, event: Parameters<typeof clerkHandler>[1]) {
+  return clerkHandler(request, event)
+}
 
 export const config = {
   matcher: [

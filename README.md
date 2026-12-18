@@ -24,7 +24,9 @@
 
 1. أنشئ مشروع Supabase ونفّذ ملفات `supabase/migrations/` بالترتيب الزمني من SQL Editor.
 2. أنشئ `.env.local` من `.env.example` **إذا لم يكن موجودًا**، ثم أضف بيانات Supabase والأسرار وفق `SETUP.md`.
-3. شغّل `pnpm install` و`pnpm dev`، ثم افتح `http://localhost:3000`.
+3. شغّل `pnpm install` و`pnpm dev`، ثم افتح `http://localhost:4001`.
+
+ولتشغيل نسخة الإنتاج على جهازك فقط (بناء ثم تشغيل ثم فتح المتصفح): انقر مرتين على `start-local.bat`، أو شغّل `npm run build` ثم `npm run start:local`. النسخة المحلية تستخدم مفاتيح `.env.local` نفسها، فأي طلب تنشئه يُحفظ في قاعدة البيانات المربوطة بها.
 
 ## فحوص المشروع
 

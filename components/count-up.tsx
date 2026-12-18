@@ -20,7 +20,9 @@ export default function CountUp({
 }) {
   const ref = useRef<HTMLSpanElement>(null)
   const inView = useInView(ref, { once: true, amount: 0.4 })
-  const [value, setValue] = useState(0)
+  // Starts at the real number, not 0: the server HTML, search engines and any
+  // visitor whose JavaScript has not loaded yet must never read "0 مدن مدعومة".
+  const [value, setValue] = useState(to)
 
   useEffect(() => {
     if (!inView) return

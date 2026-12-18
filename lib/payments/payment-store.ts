@@ -35,6 +35,11 @@ import type { PaymentStatus } from '@/lib/payments/payment-rules'
 
 export type SettleOutcome = {
   status: SettlementStatus
+  /**
+   * حالة الدفعة نفسها كما أكّدها Moyasar. `status: 'ok'` يعني «سُجّلت النتيجة» لا
+   * «نجح الدفع»: دالة القاعدة تعيد `ok` لدفعة فاشلة سجّلتها فاشلة.
+   */
+  paymentStatus: PaymentStatus | null
   /** حالة الدفع قبل التسوية كما سجّلتها القاعدة. `null` عند الفشل. */
   previousStatus: string | null
   /** معرّف الطلب الذي طُبِّقت عليه التسوية، عند النجاح. */
@@ -108,7 +113,7 @@ export async function settlePaymentFromProvider(input: {
       paymentId: input.paymentId,
       error: error instanceof Error ? error.message : String(error),
     })
-    return { status: 'unknown', previousStatus: null, inspectionId: null }
+    return { status: 'unknown', paymentStatus: null, previousStatus: null, inspectionId: null }
   }
 
   const nextStatus = mapMoyasarStatus(payment.status)
@@ -118,7 +123,7 @@ export async function settlePaymentFromProvider(input: {
       paymentId: payment.id,
       moyasarStatus: payment.status,
     })
-    return { status: 'unknown', previousStatus: null, inspectionId: null }
+    return { status: 'unknown', paymentStatus: null, previousStatus: null, inspectionId: null }
   }
 
   const metadataInspectionId = inspectionIdFromMetadata(payment)
@@ -132,7 +137,7 @@ export async function settlePaymentFromProvider(input: {
       metadataInspectionId,
       expectedInspectionId: expected,
     })
-    return { status: 'not_found', previousStatus: null, inspectionId: null }
+    return { status: 'not_found', paymentStatus: null, previousStatus: null, inspectionId: null }
   }
 
   const { data, error } = await getSupabaseAdmin().rpc('settle_inspection_payment', {
@@ -153,7 +158,7 @@ export async function settlePaymentFromProvider(input: {
       message: error.message,
       code: error.code,
     })
-    return { status: 'unknown', previousStatus: null, inspectionId: null }
+    return { status: 'unknown', paymentStatus: null, previousStatus: null, inspectionId: null }
   }
 
   const result = asRecord(data as Json)
@@ -161,7 +166,7 @@ export async function settlePaymentFromProvider(input: {
 
   if (!isSettlementStatus(raw)) {
     console.error('[payments] unexpected settlement result shape:', { paymentId: payment.id, raw })
-    return { status: 'unknown', previousStatus: null, inspectionId: null }
+    return { status: 'unknown', paymentStatus: null, previousStatus: null, inspectionId: null }
   }
 
   const previousStatus = typeof result?.previousStatus === 'string' ? result.previousStatus : null
@@ -177,5 +182,5 @@ export async function settlePaymentFromProvider(input: {
     })
   }
 
-  return { status: raw, previousStatus, inspectionId }
+  return { status: raw, paymentStatus: nextStatus, previousStatus, inspectionId }
 }

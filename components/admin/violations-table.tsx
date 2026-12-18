@@ -34,7 +34,7 @@ export function ViolationsTable({ violations }: { violations: InspectorViolation
           <tbody>
             {violations.map((v) => (
               <tr key={v.id}>
-                <td className="font-medium text-[#102444]">{v.inspector_name}</td>
+                <td className="font-medium text-[#0c1c21]">{v.inspector_name}</td>
                 <td>
                   <GlassBadge tone={violationTypeTone[v.violation_type] ?? 'neutral'}>
                     {violationTypeLabels[v.violation_type] ?? v.violation_type}
@@ -45,9 +45,9 @@ export function ViolationsTable({ violations }: { violations: InspectorViolation
                     {severityLabels[v.severity] ?? v.severity}
                   </GlassBadge>
                 </td>
-                <td className="text-[10px] text-[#65768d]">{v.inspection_id || '—'}</td>
+                <td className="text-[13px] text-[#5c6c71]">{v.inspection_id || '—'}</td>
                 <td>
-                  <span className={`text-[10px] ${v.auto_detected ? 'text-sky-600' : 'text-slate-500'}`}>
+                  <span className={`text-[13px] ${v.auto_detected ? 'text-[#8a5e2b]' : 'text-slate-500'}`}>
                     {v.auto_detected ? 'آلي' : 'يدوي'}
                   </span>
                 </td>
@@ -58,7 +58,7 @@ export function ViolationsTable({ violations }: { violations: InspectorViolation
                     <GlassBadge tone="bad">غير محلولة</GlassBadge>
                   )}
                 </td>
-                <td className="text-[10px] text-[#65768d]">
+                <td className="text-[13px] text-[#5c6c71]">
                   {new Date(v.created_at).toLocaleDateString('ar-SA', { dateStyle: 'short' })}
                 </td>
                 <td>

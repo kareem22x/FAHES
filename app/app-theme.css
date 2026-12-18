@@ -1,0 +1,397 @@
+/* ==========================================================================
+   Customer app — «حبر ونحاس» shell
+   --------------------------------------------------------------------------
+   Scoped to `.app-shell` (dashboard, booking, payment, support) so the public
+   pages (`.gv`), the admin console (`.admin-root`), the inspector workspace
+   (`.inspector-dashboard`) and the report (`.cu-report`) keep their own rules.
+   The customer block in refresh.css was already re-coloured to the same
+   palette; this file adds the shell around it: ink sidebar, paper topbar,
+   token remap for the token-driven components, and small refinements.
+   ========================================================================== */
+
+.app-shell,
+.inspector-dashboard,
+.account-shell {
+  --color-primary: #0c1c21;
+  --color-primary-light: #16333a;
+  --color-secondary: #0c1c21;
+  --color-accent: #a8763a;
+  --color-accent-light: #d9b473;
+  --color-background: #f8f7f2;
+  --color-surface: #ffffff;
+  --color-text: #0c1c21;
+  --color-text-muted: #5c6c71;
+  --color-border: #e2e1d7;
+  --color-border-light: #edece4;
+
+  --ink-900: #0c1c21;
+  --ink-800: #0c1c21;
+  --ink-700: #16333a;
+  --ink-600: #1f4a52;
+  --ink-500: #2a5a63;
+
+  --brand-700: #16333a;
+  --brand-600: #0c1c21;
+  --brand-500: #16333a;
+  --brand-400: #a8763a;
+  --brand-300: #d9b473;
+  --brand-200: #ead9c0;
+  --brand-100: #f6efe3;
+  --brand-50: #faf6ee;
+
+  --mint-600: #146b4a;
+  --mint-100: #e3f1ea;
+  --amber-600: #8f5b14;
+  --amber-100: #f6ecd9;
+
+  --radius-xs: 8px;
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 18px;
+  --radius-pill: 999px;
+  --shadow-brand: none;
+
+  background: var(--fh-paper);
+  color: var(--fh-ink);
+  font-family: var(--fh-font);
+}
+
+/* ── Sidebar: dark ink, like the admin console ─────────────────────────── */
+.app-shell > .app-sidebar {
+  width: 264px;
+  border-inline-end: 0;
+  background: var(--fh-ink);
+  color: #c6d1d2;
+  padding: 1.5rem 1.1rem 1.15rem;
+}
+.app-shell > .app-sidebar .app-logo { gap: 11px; padding: .1rem .35rem 1.2rem; }
+.app-shell > .app-sidebar .app-logo-mark { width: 36px; height: 36px; border-radius: 10px; }
+.app-shell > .app-sidebar .app-logo-text b { color: var(--fh-paper); font-size: 19px; font-weight: 800; letter-spacing: -.015em; }
+.app-shell > .app-sidebar .app-logo-text b span { color: var(--fh-brass-light); }
+.app-shell > .app-sidebar .app-logo-text small { margin-top: 2px; color: #9fb0b4; font-size: 11.5px; font-weight: 500; }
+
+.app-shell > .app-sidebar .app-nav { gap: 4px; }
+.app-shell > .app-sidebar .app-nav-caption { padding: 0 .7rem .5rem; color: #8fa1a4; font-size: 11.5px; font-weight: 600; }
+.app-shell > .app-sidebar .app-nav a {
+  min-height: 40px;
+  gap: .7rem;
+  border-radius: 9px;
+  padding-inline: .75rem;
+  color: #c6d1d2;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background-color .16s ease, color .16s ease;
+}
+.app-shell > .app-sidebar .app-nav a > svg { flex: 0 0 auto; opacity: .85; }
+.app-shell > .app-sidebar .app-nav a:hover { background: rgb(248 247 242 / 7%); color: var(--fh-paper); transform: none; }
+.app-shell > .app-sidebar .app-nav a.is-current { background: rgb(248 247 242 / 11%); color: var(--fh-paper); font-weight: 700; box-shadow: none; }
+.app-shell > .app-sidebar .app-nav a.is-current > svg { color: var(--fh-brass-light); opacity: 1; }
+.app-shell > .app-sidebar .app-nav-count {
+  min-width: 22px;
+  height: 20px;
+  border-radius: 999px;
+  background: rgb(248 247 242 / 10%);
+  color: #d5dedd;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.app-shell > .app-sidebar .app-nav a.is-current .app-nav-count { background: var(--fh-brass-light); color: #1a1206; }
+
+.app-shell > .app-sidebar .app-side-help { border: 1px solid rgb(248 247 242 / 12%); border-radius: 12px; background: rgb(248 247 242 / 6%); padding: 14px; }
+.app-shell > .app-sidebar .app-side-help strong { color: var(--fh-paper); font-size: 13px; font-weight: 700; }
+.app-shell > .app-sidebar .app-side-help p { margin: 4px 0 8px; color: #9fb0b4; font-size: 12px; line-height: 1.8; }
+.app-shell > .app-sidebar .app-side-help a { color: var(--fh-brass-light); font-size: 12px; font-weight: 600; }
+.app-shell > .app-sidebar .app-side-help a:hover { color: var(--fh-paper); }
+
+.app-shell > .app-sidebar .app-side-user { border-top-color: rgb(248 247 242 / 12%); padding-top: .9rem; }
+.app-shell > .app-sidebar .app-side-avatar { background: var(--fh-brass); color: #1a1206; font-weight: 700; }
+.app-shell > .app-sidebar .app-side-user-text strong { color: var(--fh-paper); font-size: 13px; }
+.app-shell > .app-sidebar .app-side-user-text small { color: #9fb0b4; font-size: 11.5px; }
+
+/* ── Topbar ────────────────────────────────────────────────────────────── */
+.app-shell .app-topbar {
+  min-height: 72px;
+  border-bottom-color: var(--fh-line);
+  background: rgb(248 247 242 / 92%);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.app-shell .app-topbar-title h1 { color: var(--fh-ink); font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
+.app-shell .app-topbar-title p { color: var(--fh-muted); font-size: 12px; }
+.app-shell .app-topbar-cta { border-radius: 10px; font-weight: 600; }
+.app-shell .app-icon-button { border-radius: 10px; }
+
+/* ── Shared surfaces ───────────────────────────────────────────────────── */
+.cu-page { color: var(--fh-ink); }
+.cu-page .app-panel { border: 1px solid var(--fh-line); border-radius: 16px; padding: 24px 26px; background: var(--fh-surface); }
+.cu-page .app-panel-head { margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--fh-line-2); }
+.cu-page .app-panel-head h2, .cu-page .app-panel h2 { color: var(--fh-ink); font-size: 19px; font-weight: 700; line-height: 1.45; }
+.cu-page .app-panel-head p, .cu-page .app-panel > p { color: var(--fh-muted); font-size: 13px; }
+.cu-page .cu-request:not(.is-compact) { border-color: var(--fh-line); border-radius: 14px; }
+.cu-page .cu-link { color: var(--fh-brass-deep); font-size: 13.5px; font-weight: 600; }
+.cu-page .app-panel-head .cu-link { flex: none; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.cu-page .cu-link:hover { color: var(--fh-ink); }
+
+/* «الخطوة الجاية»: the same ink cover band as the report, with a brass rule. */
+.cu-page .app-next { position: relative; overflow: hidden; border-radius: 18px; background: var(--fh-ink); padding: 32px 34px; }
+.cu-page .app-next::before {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(to left, rgb(248 247 242 / 4%) 1px, transparent 1px), linear-gradient(to bottom, rgb(248 247 242 / 4%) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: linear-gradient(to left, #000, transparent 72%);
+  mask-image: linear-gradient(to left, #000, transparent 72%);
+  content: '';
+  pointer-events: none;
+}
+.cu-page .app-next::after {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 28px;
+  bottom: 28px;
+  width: 3px;
+  border-start-end-radius: 3px;
+  border-end-end-radius: 3px;
+  background: var(--fh-brass);
+  content: '';
+}
+.cu-page .app-next > * { position: relative; }
+.cu-page .app-next-label { color: var(--fh-brass-light); font-size: 12px; font-weight: 600; }
+.cu-page .app-next h2 { margin-top: 8px; color: var(--fh-paper); font-size: 30px; font-weight: 800; line-height: 1.35; letter-spacing: -.02em; }
+.cu-page .app-next-text { color: #b9c6c6; font-size: 14.5px; line-height: 1.9; }
+.cu-page .app-next-facts { color: #c6d1d2; }
+.cu-page .app-next-facts svg { color: var(--fh-brass-light); }
+.cu-page .app-next-main { min-height: 46px; border: 0; border-radius: 10px; background: var(--fh-paper); padding-inline: 22px; color: var(--fh-ink); font-size: 14.5px; font-weight: 700; }
+.cu-page .app-next-main:hover { background: var(--fh-brass-light); color: var(--fh-ink); }
+.cu-page .app-next-new { color: var(--fh-paper); font-size: 13.5px; font-weight: 600; }
+.cu-page .app-next-new:hover { color: var(--fh-brass-light); }
+.cu-page .app-next-more { color: var(--fh-paper); font-size: 13.5px; font-weight: 600; }
+.cu-page .app-next-more:hover { color: var(--fh-brass-light); }
+
+/* Panels and lists that still read from tokens. */
+.app-shell .app-tally { border-color: var(--fh-line); border-radius: 14px; }
+.app-shell .app-tally dt { color: var(--fh-muted); }
+.app-shell .app-tally dd { color: var(--fh-ink); font-weight: 800; }
+.app-shell .app-empty > span { border-radius: 12px; background: var(--fh-brass-wash); color: var(--fh-brass-deep); }
+.app-shell .app-empty strong { color: var(--fh-ink); }
+.app-shell .app-empty p { color: var(--fh-muted); }
+
+/* ── Header account menu (lives on public pages too) ───────────────────── */
+.gv-header .account-trigger { border-color: var(--fh-line); border-radius: 999px; background: #fff; padding: .25rem .35rem .25rem .85rem; }
+.gv-header .account-trigger:hover { border-color: var(--fh-brass); box-shadow: none; }
+.gv-header .account-trigger.is-open { border-color: var(--fh-brass); box-shadow: 0 0 0 3px rgb(168 118 58 / 16%); }
+.gv-header .account-trigger-text strong { color: var(--fh-ink); }
+.gv-header .account-trigger-text small { color: var(--fh-muted); }
+.gv-header .account-avatar { background: var(--fh-ink); color: var(--fh-brass-light); }
+.gv-header .account-chevron { color: var(--fh-muted); }
+.gv-header .account-dropdown { border-color: var(--fh-line); border-radius: 14px; box-shadow: 0 22px 48px -28px rgb(12 28 33 / 38%); padding: .5rem; }
+.gv-header .account-dropdown-head { border-bottom-color: var(--fh-line-2); }
+.gv-header .account-dropdown-head strong { color: var(--fh-ink); }
+.gv-header .account-dropdown-head small { color: var(--fh-muted); }
+.gv-header .account-dropdown-foot { border-top-color: var(--fh-line-2); }
+.gv-header .account-dropdown a, .gv-header .account-dropdown button { border-radius: 9px; color: var(--fh-ink); }
+.gv-header .account-dropdown a:hover, .gv-header .account-dropdown button:hover:not(:disabled) { background: var(--fh-brass-wash); color: var(--fh-ink); }
+.gv-header .account-link-icon { border-radius: 9px; background: var(--fh-brass-wash); color: var(--fh-brass-deep); }
+.gv-header .account-link-text small { color: var(--fh-muted); }
+
+/* ── Inspector workspace: same ink sidebar, paper topbar ───────────────── */
+.inspector-dashboard {
+  --inspector-forest: #0c1c21;
+  --inspector-ink: #0c1c21;
+  --inspector-muted: #5c6c71;
+  --inspector-line: #e2e1d7;
+  background: var(--fh-paper);
+  color: var(--fh-ink);
+  font-family: var(--fh-font);
+}
+.inspector-sidebar { width: 248px; border-inline-end: 0; background: var(--fh-ink); color: #c6d1d2; padding: 22px 16px 16px; }
+.inspector-logo { gap: 11px; padding: 2px 6px 26px; color: var(--fh-paper); font-size: 18px; font-weight: 800; letter-spacing: -.015em; }
+.inspector-logo small { margin-top: 2px; color: #9fb0b4; font-size: 11.5px; font-weight: 500; }
+.inspector-logo-mark { width: 36px; height: 36px; border-radius: 10px; }
+.inspector-nav-caption { margin: 6px 8px 10px; color: #8fa1a4; font-size: 11.5px; font-weight: 600; }
+.inspector-sidebar nav { gap: 4px; }
+.inspector-sidebar nav a { min-height: 40px; gap: 10px; border-radius: 9px; padding-inline: 11px; color: #c6d1d2; font-size: 13.5px; font-weight: 500; transition: background-color .16s ease, color .16s ease; }
+.inspector-sidebar nav a:hover { background: rgb(248 247 242 / 7%); color: var(--fh-paper); }
+.inspector-sidebar nav a.is-current { background: rgb(248 247 242 / 11%); color: var(--fh-paper); font-weight: 700; }
+.inspector-sidebar nav a.is-current svg { color: var(--fh-brass-light); }
+.inspector-nav-count { border-radius: 999px; background: rgb(248 247 242 / 10%); color: #d5dedd; font-size: 11.5px; font-weight: 600; }
+.inspector-sidebar nav a.is-current .inspector-nav-count { background: var(--fh-brass-light); color: #1a1206; }
+.inspector-sidebar-help { border: 1px solid rgb(248 247 242 / 12%); border-radius: 12px; background: rgb(248 247 242 / 6%); padding: 14px; }
+.inspector-sidebar-help > span { border-radius: 9px; background: rgb(248 247 242 / 10%); color: var(--fh-brass-light); }
+.inspector-sidebar-help > strong { color: var(--fh-paper); font-size: 13px; font-weight: 700; }
+.inspector-sidebar-help > p { color: #9fb0b4; font-size: 12px; line-height: 1.8; }
+.inspector-sidebar-help > a { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; color: var(--fh-brass-light); font-size: 12px; font-weight: 600; }
+.inspector-sidebar-help > a:hover { color: var(--fh-paper); }
+.inspector-sidebar-user { border-top-color: rgb(248 247 242 / 12%); margin-top: 14px; padding: 14px 2px 0; }
+.inspector-user-avatar { background: var(--fh-brass); color: #1a1206; font-weight: 700; }
+.inspector-sidebar-user strong { color: var(--fh-paper); font-size: 13px; }
+.inspector-sidebar-user small { color: #9fb0b4; font-size: 11.5px; }
+.inspector-sidebar-user > button { border-color: rgb(248 247 242 / 18%); border-radius: 8px; background: transparent; color: #c6d1d2; }
+.inspector-sidebar-user > button:hover { border-color: var(--fh-brass-light); color: var(--fh-paper); }
+
+.inspector-topbar { height: 66px; border-bottom-color: var(--fh-line); background: rgb(248 247 242 / 92%); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.inspector-breadcrumb { color: var(--fh-muted); }
+.inspector-breadcrumb strong { color: var(--fh-ink); }
+.inspector-topbar-description { color: var(--fh-muted); }
+.inspector-status-pill { border-color: var(--fh-line); border-radius: 999px; background: #fff; color: var(--fh-muted); padding: 6px 12px; font-size: 12px; }
+.inspector-status-pill.is-online { border-color: #bfe0cd; background: var(--fh-ok-bg); color: var(--fh-ok); }
+.inspector-icon-button { border-color: var(--fh-line); border-radius: 10px; background: #fff; color: var(--fh-muted); }
+.inspector-icon-button:hover { border-color: var(--fh-brass); color: var(--fh-ink); }
+
+.inspector-section-kicker { color: var(--fh-brass-deep); font-size: 12px; font-weight: 600; }
+.inspector-kicker-dot { background: var(--fh-brass); }
+.inspector-welcome h1 { color: var(--fh-ink); font-weight: 800; letter-spacing: -.02em; }
+.inspector-welcome p { color: var(--fh-muted); }
+.inspector-approved-badge { border-color: #bfe0cd; border-radius: 999px; background: var(--fh-ok-bg); color: var(--fh-ok); font-size: 12px; }
+.inspector-stat-card, .inspector-panel, .inspector-side-card, .inspector-requests-section, .inspector-detail-card { border-color: var(--fh-line); border-radius: 14px; background: var(--fh-surface); }
+.inspector-stat-card { transition: border-color .16s ease, transform .16s ease; }
+.inspector-stat-card:hover { border-color: var(--fh-brass); transform: translateY(-1px); }
+.inspector-stat-icon, .inspector-side-card-icon { border-radius: 10px; background: var(--fh-brass-wash); color: var(--fh-brass-deep); }
+.inspector-stat-label { color: var(--fh-muted); font-size: 12px; }
+.inspector-stat-card > strong { color: var(--fh-ink); font-weight: 800; }
+.inspector-stat-card > small { color: var(--fh-muted); }
+.inspector-section-count { border: 1px solid var(--fh-line); border-radius: 999px; background: var(--fh-paper); color: var(--fh-muted); }
+.inspector-details-link { color: var(--fh-brass-deep); font-weight: 600; }
+.inspector-details-link:hover { color: var(--fh-ink); }
+.inspector-inline-link, .inspector-primary-link { border-radius: 10px; }
+.inspector-empty-state > span { border-radius: 12px; background: var(--fh-brass-wash); color: var(--fh-brass-deep); }
+.inspector-mobile-nav { border-top-color: var(--fh-line); background: rgb(248 247 242 / 96%); }
+.inspector-mobile-nav a.is-current { color: var(--fh-brass-deep); }
+
+/* ── Account page ──────────────────────────────────────────────────────── */
+.account-shell { background: var(--fh-paper); color: var(--fh-ink); font-family: var(--fh-font); }
+.account-hero { position: relative; overflow: hidden; border-radius: 18px; background: var(--fh-ink); box-shadow: none; }
+.account-hero::before {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(to left, rgb(248 247 242 / 4%) 1px, transparent 1px), linear-gradient(to bottom, rgb(248 247 242 / 4%) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: linear-gradient(to left, #000, transparent 74%);
+  mask-image: linear-gradient(to left, #000, transparent 74%);
+  content: '';
+  pointer-events: none;
+}
+.account-hero > * { position: relative; }
+.account-hero h1 { font-weight: 800; letter-spacing: -.02em; }
+.account-hero p { color: #b9c6c6; }
+.account-hero-badge { border: 1px solid rgb(217 180 115 / 38%); border-radius: 999px; background: rgb(168 118 58 / 16%); color: var(--fh-brass-light); font-weight: 600; }
+.account-hero .btn-ghost { border-color: transparent; border-radius: 10px; background: var(--fh-paper); color: var(--fh-ink); font-weight: 600; }
+.account-hero .btn-ghost:hover { background: var(--fh-brass-light); color: var(--fh-ink); }
+
+/* ── Responsive ────────────────────────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .app-shell > .app-sidebar { display: none; }
+  .cu-page .app-next { padding: 24px 22px; }
+  .cu-page .app-next h2 { font-size: 24px; }
+}
+@media (max-width: 720px) {
+  .cu-page .app-panel { padding: 18px 16px; border-radius: 14px; }
+  .cu-page .app-next { border-radius: 16px; padding: 22px 18px; }
+  .cu-page .app-next h2 { font-size: 22px; }
+  .cu-page .app-next::after { top: 20px; bottom: 20px; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Polish pass (2026-12) — shared by the customer app and inspector workspace
+   --------------------------------------------------------------------------
+   Same treatment as the admin console: warm paper glow behind the workspace,
+   ink gradient sidebar with a brass rule on the current item, taller nav rows,
+   softer card shadows and tabular numerals. Logical properties only, so it
+   mirrors cleanly when the interface switches to English (LTR).
+   ══════════════════════════════════════════════════════════════════════════ */
+.app-shell,
+.inspector-dashboard {
+  background:
+    radial-gradient(1000px 400px at 88% -10%, rgb(168 118 58 / 8%), transparent 60%),
+    radial-gradient(800px 360px at 0% 0%, rgb(12 28 33 / 4%), transparent 58%),
+    var(--fh-paper);
+}
+.app-shell > .app-sidebar,
+.inspector-sidebar {
+  background: linear-gradient(180deg, #0c1c21 0%, #0f262c 58%, #0c1c21 100%);
+  box-shadow: inset -1px 0 0 rgb(248 247 242 / 6%);
+}
+.app-shell > .app-sidebar .app-nav a,
+.inspector-sidebar nav a {
+  position: relative;
+  min-height: 42px;
+  font-size: 14px;
+  letter-spacing: 0;
+}
+.app-shell > .app-sidebar .app-nav a.is-current,
+.inspector-sidebar nav a.is-current {
+  background: linear-gradient(90deg, rgb(248 247 242 / 13%), rgb(248 247 242 / 6%));
+}
+.app-shell > .app-sidebar .app-nav a.is-current::before,
+.inspector-sidebar nav a.is-current::before {
+  position: absolute;
+  inset-block: 9px;
+  inset-inline-start: 0;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--fh-brass-light, #d9b473);
+  content: '';
+}
+.app-shell > .app-sidebar .app-nav-caption,
+.inspector-nav-caption { font-size: 12px; letter-spacing: .04em; }
+.app-shell .app-topbar,
+.inspector-topbar {
+  min-height: 68px;
+  border-bottom-color: rgb(12 28 33 / 8%);
+  background: rgb(248 247 242 / 86%);
+}
+.app-shell .app-topbar-title h1 { font-size: 21px; }
+.app-shell .app-topbar-title p { font-size: 12.5px; }
+.inspector-breadcrumb { font-size: 12.5px; }
+
+.app-shell .cu-page .app-panel,
+.app-shell .cu-request:not(.is-compact),
+.app-shell .app-tally,
+.inspector-stat-card,
+.inspector-panel,
+.inspector-side-card,
+.inspector-requests-section,
+.inspector-detail-card {
+  border-color: rgb(12 28 33 / 9%);
+  box-shadow: 0 1px 2px rgb(12 28 33 / 4%), 0 16px 40px -32px rgb(12 28 33 / 28%);
+}
+.app-shell .cu-page .app-panel { border-radius: 18px; }
+.inspector-stat-card {
+  border-radius: 16px;
+  transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+.inspector-stat-card:hover {
+  border-color: var(--fh-brass, #a8763a);
+  transform: translateY(-2px);
+  box-shadow: 0 2px 4px rgb(12 28 33 / 5%), 0 22px 44px -28px rgb(12 28 33 / 26%);
+}
+.inspector-stat-card > strong,
+.app-shell .app-tally dd,
+.app-shell .app-nav-count,
+.inspector-nav-count { font-variant-numeric: tabular-nums; }
+.app-shell .cu-request:not(.is-compact) { transition: border-color .16s ease, box-shadow .16s ease; }
+.app-shell .cu-request:not(.is-compact):hover {
+  border-color: rgb(168 118 58 / 42%);
+  box-shadow: 0 2px 4px rgb(12 28 33 / 5%), 0 20px 42px -30px rgb(12 28 33 / 26%);
+}
+.app-shell :is(a, button, input, select, textarea, [tabindex]):focus-visible,
+.inspector-dashboard :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--fh-brass, #a8763a);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .inspector-stat-card,
+  .app-shell .cu-request:not(.is-compact) { transition: none; }
+}
+
+/* Sent-report row: confirmation text + PDF download link. */
+.inspector-report-sent { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; margin-top: 10px; }
+.inspector-report-sent .inspector-preview-notice { margin: 0; }
+.inspector-report-sent .inspector-secondary-link { display: inline-flex; align-items: center; gap: 6px; }
+.app-report-actions-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.app-report-actions-row .btn { white-space: nowrap; }
+@media (max-width: 640px) {
+  .app-report-actions-row { width: 100%; }
+  .app-report-actions-row .btn { flex: 1 1 auto; justify-content: center; }
+}

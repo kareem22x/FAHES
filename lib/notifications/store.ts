@@ -55,8 +55,40 @@ function toNotification(row: NotificationRow): AppNotification | null {
   }
 }
 
-export async function listNotifications(userId: string, limit = 20): Promise<AppNotification[]> {
-  const { data, error } = await getSupabaseAdmin()
+/**
+ * Creates a notification for one user. Best-effort: the `notifications` table
+ * arrives with migration 05, and a missing table or a failed insert must never
+ * roll back the action that triggered it (e.g. transferring a support ticket).
+ */
+export async function createNotification(input: {
+  userId: string
+  kind?: NotificationKind
+  severity?: NotificationSeverity
+  title: string
+  body?: string
+  href?: string | null
+  metadata?: Record<string, unknown>
+}): Promise<boolean> {
+  const { error } = await getSupabaseAdmin()
+    .from('notifications')
+    .insert({
+      user_id: input.userId,
+      kind: input.kind ?? 'system',
+      severity: input.severity ?? 'info',
+      title: input.title.slice(0, 200),
+      body: (input.body ?? '').slice(0, 1000),
+      href: input.href ?? null,
+      metadata: (input.metadata ?? {}) as Record<string, never>,
+    })
+  if (isMissingRelationError(error)) return false
+  if (error) {
+    console.error('createNotification_failed', error)
+    return false
+  }
+  return true
+}
+
+export async function listNotifications(userId: string, limit = 20): Promise<AppNotification[]> {  const { data, error } = await getSupabaseAdmin()
     .from('notifications')
     .select('id, kind, severity, title, body, href, read_at, created_at')
     .eq('user_id', userId)

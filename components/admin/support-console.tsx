@@ -13,7 +13,7 @@ import {
   ticketStatusLabels,
   ticketStatusTone,
 } from '@/lib/support/labels'
-import type { SupportStats, SupportTicket, TicketPriority, TicketStatus } from '@/lib/support/store'
+import type { SupportAgent, SupportStats, SupportTicket, TicketPriority, TicketStatus } from '@/lib/support/store'
 
 /**
  * The centralized support console (features 16–24).
@@ -32,14 +32,14 @@ import type { SupportStats, SupportTicket, TicketPriority, TicketStatus } from '
 const PRIORITY_BAR: Record<TicketPriority, string> = {
   critical: 'bg-rose-500',
   high: 'bg-amber-500',
-  medium: 'bg-sky-500',
+  medium: 'bg-[#a8763a]',
   low: 'bg-slate-300',
 }
 
 const PRIORITY_DOT: Record<TicketPriority, string> = {
   critical: 'bg-rose-500',
   high: 'bg-amber-500',
-  medium: 'bg-sky-500',
+  medium: 'bg-[#a8763a]',
   low: 'bg-slate-300',
 }
 
@@ -75,9 +75,11 @@ function playUrgentAlert() {
 export default function SupportConsole({
   tickets,
   stats,
+  agents,
 }: {
   tickets: SupportTicket[]
   stats: SupportStats
+  agents: SupportAgent[]
 }) {
   const [state, formAction, pending] = useActionState<SupportActionState, FormData>(bulkTicketAction, {
     ok: false,
@@ -87,9 +89,11 @@ export default function SupportConsole({
   const [now, setNow] = useState(() => Date.now())
   const [status, setStatus] = useState<TicketStatus | 'all'>('all')
   const [priority, setPriority] = useState<TicketPriority | 'all'>('all')
+  const [assignee, setAssignee] = useState<'all' | 'unassigned' | string>('all')
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const alerted = useRef(false)
+  const agentNameById = useMemo(() => new Map(agents.map((agent) => [agent.id, agent.name])), [agents])
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 30_000)
@@ -111,10 +115,15 @@ export default function SupportConsole({
     return tickets.filter((ticket) => {
       if (status !== 'all' && ticket.status !== status) return false
       if (priority !== 'all' && ticket.priority !== priority) return false
+      if (assignee === 'unassigned') {
+        if (ticket.assignedTo !== null) return false
+      } else if (assignee !== 'all' && ticket.assignedTo !== assignee) {
+        return false
+      }
       if (needle && !`${ticket.subject} ${ticket.ticketNumber}`.toLowerCase().includes(needle)) return false
       return true
     })
-  }, [tickets, status, priority, query])
+  }, [tickets, status, priority, assignee, query])
 
   const toggle = (id: string) => {
     setSelected((prev) => {
@@ -136,8 +145,8 @@ export default function SupportConsole({
       {/* ── Header ────────────────────────────────────────────────────────── */}
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-sm font-bold text-[#102444]">لوحة الدعم الفني</h1>
-          <p className="text-[11px] text-[#65768d]">
+          <h1 className="text-sm font-bold text-[#0c1c21]">لوحة الدعم الفني</h1>
+          <p className="text-[13px] text-[#5c6c71]">
             التذاكر الواردة، حالة الاستجابة، وحِمل العمل.
           </p>
         </div>
@@ -145,7 +154,7 @@ export default function SupportConsole({
             the queue they are working, not buried in platform settings. */}
         <Link
           href="/admin/support/agent-profile"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[#e3eaf2] bg-white px-3 py-2 text-[11px] font-semibold text-[#102444] transition-colors hover:border-[#c9d8ea] hover:bg-[#f8fafc]"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#e2e1d7] bg-white px-3 py-2 text-[13px] font-semibold text-[#0c1c21] transition-colors hover:border-[#cfcec3] hover:bg-[#f8f7f2]"
         >
           <UserRound size={14} />
           ملفي الشخصي وحِملي
@@ -160,7 +169,7 @@ export default function SupportConsole({
           icon={<TrendingUp size={15} />}
           label="متوسط أول رد"
           value={stats.avgFirstResponseMinutes === null ? '—' : `${stats.avgFirstResponseMinutes} د`}
-          tone="text-sky-600"
+          tone="text-[#8a5e2b]"
         />
         <StatCard
           icon={<Star size={15} />}
@@ -173,16 +182,16 @@ export default function SupportConsole({
       {/* ── Priority distribution ─────────────────────────────────────────── */}
       <GlassPanel className="p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <strong className="text-[12px] text-[#102444]">توزيع الأولويات — التذاكر غير المغلقة</strong>
-          <span className="text-[10px] text-[#65768d]">{openTotal} تذكرة</span>
+          <strong className="text-[13px] text-[#0c1c21]">توزيع الأولويات — التذاكر غير المغلقة</strong>
+          <span className="text-[13px] text-[#5c6c71]">{openTotal} تذكرة</span>
         </div>
 
         {openTotal === 0 ? (
-          <p className="mt-3 text-[11px] text-[#788699]">لا توجد تذاكر مفتوحة حاليًا.</p>
+          <p className="mt-3 text-[13px] text-[#5c6c71]">لا توجد تذاكر مفتوحة حاليًا.</p>
         ) : (
           <>
             <div
-              className="mt-3 flex h-2.5 w-full overflow-hidden rounded-full bg-[#eef2f7]"
+              className="mt-3 flex h-2.5 w-full overflow-hidden rounded-full bg-[#f6efe3]"
               role="img"
               aria-label={priorityOrder
                 .map((value) => `${priorityLabels[value]}: ${stats.openByPriority[value]}`)
@@ -203,10 +212,10 @@ export default function SupportConsole({
 
             <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
               {priorityOrder.map((value) => (
-                <span key={value} className="inline-flex items-center gap-1.5 text-[10px] text-[#475d78]">
+                <span key={value} className="inline-flex items-center gap-1.5 text-[13px] text-[#5c6c71]">
                   <span className={`size-2 rounded-full ${PRIORITY_DOT[value]}`} aria-hidden="true" />
                   {priorityLabels[value]}
-                  <strong className="text-[#102444]">{stats.openByPriority[value]}</strong>
+                  <strong className="text-[#0c1c21]">{stats.openByPriority[value]}</strong>
                 </span>
               ))}
             </div>
@@ -215,7 +224,7 @@ export default function SupportConsole({
       </GlassPanel>
 
       {stats.slaBreached > 0 && (
-        <div className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-[12px] text-rose-800">
+        <div className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-[13px] text-rose-800">
           <AlertTriangle size={16} />
           <span>
             <strong>{stats.slaBreached}</strong> تذكرة تجاوزت اتفاقية مستوى الخدمة دون رد أول. راجع التذاكر المميّزة بالأحمر.
@@ -227,18 +236,18 @@ export default function SupportConsole({
       <GlassPanel className="p-3">
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-[200px] flex-1">
-            <Search size={14} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#9aa7b8]" />
+            <Search size={14} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#5c6c71]" />
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="ابحث بالعنوان أو رقم التذكرة…"
-              className="w-full rounded-lg border border-[#e3eaf2] py-2 pr-9 pl-3 text-[12px] outline-none focus:border-[#93c5fd]"
+              className="w-full rounded-lg border border-[#e2e1d7] py-2 pr-9 pl-3 text-[13px] outline-none focus:border-[#d9b473]"
             />
           </div>
           <select
             value={status}
             onChange={(event) => setStatus(event.target.value as TicketStatus | 'all')}
-            className="rounded-lg border border-[#e3eaf2] bg-white px-3 py-2 text-[11px] text-[#33465f] outline-none"
+            className="rounded-lg border border-[#e2e1d7] bg-white px-3 py-2 text-[13px] text-[#5c6c71] outline-none"
           >
             <option value="all">كل الحالات</option>
             {statusOrder.map((value) => (
@@ -248,16 +257,30 @@ export default function SupportConsole({
           <select
             value={priority}
             onChange={(event) => setPriority(event.target.value as TicketPriority | 'all')}
-            className="rounded-lg border border-[#e3eaf2] bg-white px-3 py-2 text-[11px] text-[#33465f] outline-none"
+            className="rounded-lg border border-[#e2e1d7] bg-white px-3 py-2 text-[13px] text-[#5c6c71] outline-none"
           >
             <option value="all">كل الأولويات</option>
             {priorityOrder.map((value) => (
               <option key={value} value={value}>{priorityLabels[value]}</option>
             ))}
           </select>
+          <select
+            value={assignee}
+            onChange={(event) => setAssignee(event.target.value)}
+            aria-label="تصفية حسب الموظف المسند إليه"
+            className="rounded-lg border border-[#e2e1d7] bg-white px-3 py-2 text-[13px] text-[#5c6c71] outline-none"
+          >
+            <option value="all">كل الموظفين</option>
+            <option value="unassigned">غير مسندة</option>
+            {agents.map((agent) => (
+              <option key={agent.id} value={agent.id}>
+                {agent.name} ({agent.openCount})
+              </option>
+            ))}
+          </select>
           <a
             href="/api/admin/support/export"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#e3eaf2] bg-white px-3 py-2 text-[11px] font-medium text-[#475d78] transition hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#e2e1d7] bg-white px-3 py-2 text-[13px] font-medium text-[#5c6c71] transition hover:bg-slate-50"
           >
             <Download size={14} />
             تصدير CSV
@@ -268,14 +291,14 @@ export default function SupportConsole({
       {/* ── Bulk operations + table ───────────────────────────────────────── */}
       <form action={formAction}>
         <GlassPanel className="overflow-hidden">
-          <div className="flex flex-wrap items-center gap-2 border-b border-[#eef3f9] px-4 py-3">
-            <span className="text-[11px] text-[#65768d]">
+          <div className="flex flex-wrap items-center gap-2 border-b border-[#e2e1d7] px-4 py-3">
+            <span className="text-[13px] text-[#5c6c71]">
               {selected.size > 0 ? `${selected.size} محددة` : `${filtered.length} تذكرة`}
             </span>
             <div className="flex-1" />
             <select
               name="operation"
-              className="rounded-lg border border-[#e3eaf2] bg-white px-2.5 py-1.5 text-[11px] text-[#33465f] outline-none"
+              className="rounded-lg border border-[#e2e1d7] bg-white px-2.5 py-1.5 text-[13px] text-[#5c6c71] outline-none"
               defaultValue="close"
             >
               <option value="close">إغلاق</option>
@@ -285,13 +308,13 @@ export default function SupportConsole({
             <button
               type="submit"
               disabled={pending || selected.size === 0}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0b1f46] px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#1a3563] disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0c1c21] px-3 py-1.5 text-[13px] font-semibold text-white transition hover:bg-[#16333a] disabled:opacity-50"
             >
               {pending && <Loader2 size={13} className="animate-spin" />}
               تنفيذ على المحددة
             </button>
             {state.message && (
-              <span className={`text-[11px] ${state.ok ? 'text-emerald-600' : 'text-rose-600'}`}>{state.message}</span>
+              <span className={`text-[13px] ${state.ok ? 'text-emerald-600' : 'text-rose-600'}`}>{state.message}</span>
             )}
           </div>
 
@@ -318,6 +341,7 @@ export default function SupportConsole({
                     <th>الفئة</th>
                     <th>الأولوية</th>
                     <th>الحالة</th>
+                    <th>المسند إليه</th>
                     <th>SLA</th>
                     <th>إجراء</th>
                   </tr>
@@ -339,10 +363,10 @@ export default function SupportConsole({
                           />
                         </td>
                         <td>
-                          <Link href={`/admin/support/${ticket.id}`} className="font-medium text-[#102444] hover:underline">
+                          <Link href={`/admin/support/${ticket.id}`} className="font-medium text-[#0c1c21] hover:underline">
                             {ticket.subject}
                           </Link>
-                          <div className="text-[10px] text-[#94a3b8]" dir="ltr">{ticket.ticketNumber}</div>
+                          <div className="text-[13px] text-[#5c6c71]" dir="ltr">{ticket.ticketNumber}</div>
                         </td>
                         <td><GlassBadge tone="neutral">{categoryLabels[ticket.category]}</GlassBadge></td>
                         <td>
@@ -354,15 +378,25 @@ export default function SupportConsole({
                           <GlassBadge tone={ticketStatusTone[ticket.status]}>{ticketStatusLabels[ticket.status]}</GlassBadge>
                         </td>
                         <td>
-                          {sla === null ? (
-                            <span className="text-[10px] text-[#94a3b8]">—</span>
-                          ) : breached ? (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-rose-600">
-                              <AlertTriangle size={12} />
-                              متأخر {sla.minutes} د
+                          {ticket.assignedTo ? (
+                            <span className="inline-flex items-center gap-1.5 text-[13px] text-[#0c1c21]">
+                              <UserRound size={12} className="text-[#8a5e2b]" />
+                              {agentNameById.get(ticket.assignedTo) ?? 'موظف سابق'}
                             </span>
                           ) : (
-                            <span className="text-[10px] text-[#65768d]">خلال {sla.minutes} د</span>
+                            <span className="text-[13px] text-[#5c6c71]">غير مسندة</span>
+                          )}
+                        </td>
+                        <td>
+                          {sla === null ? (
+                            <span className="text-[13px] text-[#5c6c71]">—</span>
+                          ) : breached ? (
+                            <span className="inline-flex items-center gap-1 text-[13px] font-medium text-rose-600">
+                              <AlertTriangle size={12} />
+                              {`متأخر ${sla.minutes} د`}
+                            </span>
+                          ) : (
+                            <span className="text-[13px] text-[#5c6c71]">{`خلال ${sla.minutes} د`}</span>
                           )}
                         </td>
                         <td>
@@ -400,9 +434,9 @@ function StatCard({
 }) {
   return (
     <GlassPanel className="p-4">
-      <div className="flex items-center gap-2 text-[#65768d]">
+      <div className="flex items-center gap-2 text-[#5c6c71]">
         {icon}
-        <span className="text-[11px]">{label}</span>
+        <span className="text-[13px]">{label}</span>
       </div>
       <p className={`mt-2 text-2xl font-semibold ${tone}`}>{value}</p>
     </GlassPanel>
