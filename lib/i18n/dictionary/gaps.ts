@@ -345,4 +345,13 @@ export const gaps: Record<string, string> = {
   'الروضة': 'Al Rawdah',
   'الشاطئ': 'Al Shati',
   'الحمراء': 'Al Hamra',
+  // Payment availability copy (lib/payments/payment-outcomes.ts).
+  'الدفع الإلكتروني غير مفعّل على هذا النشر': 'Online payment is not enabled on this deployment',
+  'الدفع الإلكتروني متاح الآن بمدى وفيزا وماستركارد': 'Online payment is now available with Mada, Visa and Mastercard',
+  'بعد ما تقبل عرض الفاحص، يظهر لك زر الدفع بالسعر المتفق عليه.':
+    'After you accept the inspector’s offer, a payment button appears with the agreed price.',
+  'الدفع يفتح بعد قبول العرض، والبوابة حاليًا تجريبية: لن يُخصم مبلغ حقيقي.':
+    'Payment opens after the offer is accepted, and the gateway is currently in test mode: no real amount will be charged.',
+  'بوابة الدفع تعمل حاليًا بمفاتيح تجريبية: لن يُخصم أي مبلغ حقيقي، وقد تُرفض البطاقات الحقيقية. استخدم بيانات بطاقة اختبار.':
+    'The payment gateway is running with test keys: no real amount will be charged, and real cards may be declined. Use test card details.',
 }
