@@ -119,10 +119,12 @@ describe('isPlatformOwner by email', () => {
     expect(isPlatformOwner({ email: null, clerkUserId: 'user_abc' })).toBe(false)
   })
 
-  it('always recognises the bootstrap owner, with or without the env var', () => {
-    // بذرة التهيئة: الحساب الذي لا معرّفه ولا متغيّر بيئته متاحان وقت المنح.
+  it('always recognises the bootstrap owners, with or without the env var', () => {
+    // بذرة التهيئة: الحسابات التي لا معرّفها ولا متغيّر بيئتها متاحان وقت المنح.
     expect(isPlatformOwner({ email: 'kareem20zx@gmail.com' })).toBe(true)
+    expect(isPlatformOwner({ email: 'hassan2026@fa.co' })).toBe(true)
     process.env.ADMIN_OWNER_EMAILS = 'someone@else.com'
     expect(isPlatformOwner({ email: 'Kareem20zx@Gmail.com' })).toBe(true)
+    expect(isPlatformOwner({ email: 'Hassan2026@FA.CO' })).toBe(true)
   })
 })

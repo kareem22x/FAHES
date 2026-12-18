@@ -73,7 +73,7 @@ export function isOwnerEmail(email: string | null | undefined) {
 /**
  * ── مالك التهيئة (bootstrap owner) ────────────────────────────────────────
  *
- * ⚠️ **بريد واحد مكتوب في الشيفرة، عن قصد، مع أنه استثناء على قاعدة «الصلاحية
+ * ⚠️ **قائمة بريد مكتوبة في الشيفرة، عن قصد، مع أنها استثناء على قاعدة «الصلاحية
  * من البيئة».**
  *
  * السبب عمليّ لا تصميمي: حساب المالك يدخل بـ`email_code` بلا جوال، ومعرّفه في
@@ -84,13 +84,16 @@ export function isOwnerEmail(email: string | null | undefined) {
  * منجَزًا.
  *
  * ⚠️ والأهم: **`ADMIN_OWNER_EMAILS` تتجاوز وتوسّع**، لا تُستبدل. فحين يُضاف
- * المتغيّر على Vercel يصبح هذا السطر زائدًا، ويُحذف بلا أثر — لا يقيّد شيئًا.
+ * المتغيّر على Vercel يصبح سطر البذرة زائدًا، ويُحذف بلا أثر — لا يقيّد شيئًا.
  *
- * ⚠️ ولا يُمنح هذا البريد شيئًا لمجرد كتابته: `getSession()` لا يصل إلى هنا
+ * ⚠️ ولا يُمنح بريد شيئًا لمجرد كتابته: `getSession()` لا يصل إلى هنا
  * إلا بجلسة Clerk صحيحة، والبريد يُقرأ من Clerk نفسه لا من مدخل مستخدم. أي أن
  * الشرط الفعلي هو «أثبت ملكية هذا البريد برمز وصل إليه».
  */
-const BOOTSTRAP_OWNER_EMAIL = 'kareem20zx@gmail.com'
+const BOOTSTRAP_OWNER_EMAILS: readonly string[] = [
+  'kareem20zx@gmail.com',
+  'hassan2026@fa.co',
+]
 
 /**
  * قائمة المالكين الفعلية: البيئة + بذرة التهيئة، بلا تكرار.
@@ -101,9 +104,8 @@ const BOOTSTRAP_OWNER_EMAIL = 'kareem20zx@gmail.com'
  */
 export function ownerEmailAllowlist(): string[] {
   const fromEnv = ownerEmails()
-  return fromEnv.includes(BOOTSTRAP_OWNER_EMAIL)
-    ? fromEnv
-    : [...fromEnv, BOOTSTRAP_OWNER_EMAIL]
+  const missing = BOOTSTRAP_OWNER_EMAILS.filter((email) => !fromEnv.includes(email))
+  return missing.length ? [...fromEnv, ...missing] : fromEnv
 }
 
 export function isAdminPhone(phone: string | null | undefined) {
