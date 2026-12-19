@@ -633,4 +633,13 @@ export const inspector: Record<string, string> = {
   'التقارير': 'Reports',
   'الإعدادات': 'Settings',
   'الدعم': 'Support',
+  'عقدي': 'My contract',
+  'عقودي': 'My contracts',
+  'أداء العروض': 'Offer performance',
+  'عروض مقدَّمة': 'Offers submitted',
+  'عروض مقبولة': 'Offers accepted',
+  'نسبة القبول': 'Acceptance rate',
+  'متوسط قيمة الفحص': 'Average inspection price',
+  'لا يوجد عقد مرتبط بحسابك بعد': 'No contract is linked to your account yet',
+  'عرض العقد وطباعته': 'View and print the contract',
 }

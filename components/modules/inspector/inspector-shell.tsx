@@ -7,6 +7,7 @@ import {
   CarFront,
   CircleHelp,
   ClipboardCheck,
+  FileSignature,
   FileText,
   MapPin,
   ShieldCheck,
@@ -47,6 +48,7 @@ export type InspectorNavKey =
   | 'assigned'
   | 'schedule'
   | 'reports'
+  | 'contract'
   | 'earnings'
   | 'ratings'
   | 'notifications'
@@ -60,6 +62,7 @@ const NAV: { key: InspectorNavKey; href: string; label: string; icon: typeof Map
   { key: 'assigned', href: '/inspector/dashboard#assigned', label: 'الفحوصات المسندة', icon: CarFront },
   { key: 'schedule', href: '/inspector/dashboard#schedule', label: 'المواعيد', icon: CalendarDays },
   { key: 'reports', href: '/inspector/dashboard#reports', label: 'التقارير', icon: FileText },
+  { key: 'contract', href: '/inspector/contract', label: 'عقدي', icon: FileSignature },
   { key: 'earnings', href: '/inspector/dashboard#earnings', label: 'الأرباح', icon: WalletCards },
   { key: 'notifications', href: '/inspector/dashboard#notifications', label: 'الإشعارات', icon: Bell },
   { key: 'profile', href: '/inspector/settings', label: 'الملف الشخصي', icon: MapPin },

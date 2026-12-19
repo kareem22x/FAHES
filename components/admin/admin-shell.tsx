@@ -9,6 +9,7 @@ import {
   ClipboardCheck,
   ClipboardList,
   Gavel,
+  FileSignature,
   FileText,
   LayoutDashboard,
   LifeBuoy,
@@ -48,6 +49,7 @@ export type AdminNavKey =
   | 'inspector-map'
   | 'violations'
   | 'inspector-applications'
+  | 'recruitment'
   | 'inspectors'
   | 'users'
   | 'reports'
@@ -91,6 +93,7 @@ const navGroups: NavGroup[] = [
     caption: 'الحسابات',
     items: [
       { key: 'inspector-applications', href: '/admin/inspector-applications', label: 'طلبات التقديم', icon: ClipboardList },
+      { key: 'recruitment', href: '/admin/recruitment', label: 'التوظيف والعقود', icon: FileSignature },
       { key: 'inspectors', href: '/admin/inspectors', label: 'الفاحصون', icon: ShieldCheck },
       { key: 'users', href: '/admin/users', label: 'المستخدمون', icon: UsersRound },
     ],

@@ -9,6 +9,7 @@ import {
   ClipboardList,
   CornerDownLeft,
   ExternalLink,
+  FileSignature,
   FileText,
   LayoutDashboard,
   LifeBuoy,
@@ -62,6 +63,7 @@ export function CommandPalette() {
       { id: 'inspector-map', label: 'خريطة الفاحصين', group: 'تنقّل', icon: <MapPinned className="size-3.5" />, run: go('/admin/inspector-map'), keywords: 'map live inspectors' },
       { id: 'violations', label: 'المخالفات', group: 'تنقّل', icon: <TriangleAlert className="size-3.5" />, run: go('/admin/violations'), keywords: 'violations warnings' },
       { id: 'inspector-applications', label: 'طلبات التقديم كفاحص', group: 'تنقّل', icon: <ClipboardList className="size-3.5" />, run: go('/admin/inspector-applications'), keywords: 'applications pending join requests' },
+      { id: 'recruitment', label: 'التوظيف والعقود', group: 'تنقّل', icon: <FileSignature className="size-3.5" />, run: go('/admin/recruitment'), keywords: 'recruitment hiring contracts jobs' },
       { id: 'inspectors', label: 'الفاحصون', group: 'تنقّل', icon: <ShieldCheck className="size-3.5" />, run: go('/admin/inspectors') },
       { id: 'users', label: 'المستخدمون', group: 'تنقّل', icon: <UsersRound className="size-3.5" />, run: go('/admin/users'), keywords: 'accounts' },
       { id: 'reports', label: 'التقارير', group: 'تنقّل', icon: <FileText className="size-3.5" />, run: go('/admin/reports'), keywords: 'reports exports' },
@@ -70,6 +72,7 @@ export function CommandPalette() {
       { id: 'security', label: 'الأمان', group: 'تنقّل', icon: <Activity className="size-3.5" />, run: go('/admin/security') },
       { id: 'settings', label: 'الإعدادات', group: 'تنقّل', icon: <Settings className="size-3.5" />, run: go('/admin/settings'), keywords: 'system settings kill switch' },
       { id: 'agent-profile', label: 'ملفي الشخصي', group: 'تنقّل', icon: <UserRound className="size-3.5" />, run: go('/admin/support/agent-profile'), keywords: 'profile account my account' },
+      { id: 'canned-responses', label: 'الردود الجاهزة', group: 'تنقّل', icon: <LifeBuoy className="size-3.5" />, run: go('/admin/support/canned-responses'), keywords: 'canned responses saved replies templates' },
       { id: 'site', label: 'الموقع العام', group: 'انتقال', icon: <ExternalLink className="size-3.5" />, run: go('/') },
       { id: 'dashboard', label: 'لوحة العميل', group: 'انتقال', icon: <ExternalLink className="size-3.5" />, run: go('/dashboard') },
     ]

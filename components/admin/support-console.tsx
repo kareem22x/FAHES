@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
-import { AlertTriangle, Clock, Download, Inbox, Loader2, Search, Star, TrendingUp, UserRound } from 'lucide-react'
+import { AlertTriangle, Clock, Download, Inbox, Loader2, MessageSquareText, Search, Star, TrendingUp, UserRound } from 'lucide-react'
 import { EmptyState, GlassBadge, GlassPanel } from '@/components/admin/ui/glass'
 import { bulkTicketAction, type SupportActionState } from '@/lib/support/admin-actions'
 import {
@@ -152,13 +152,22 @@ export default function SupportConsole({
         </div>
         {/* Linked from here because an agent looks for their own profile next to
             the queue they are working, not buried in platform settings. */}
-        <Link
-          href="/admin/support/agent-profile"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[#e2e1d7] bg-white px-3 py-2 text-[13px] font-semibold text-[#0c1c21] transition-colors hover:border-[#cfcec3] hover:bg-[#f8f7f2]"
-        >
-          <UserRound size={14} />
-          ملفي الشخصي وحِملي
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/admin/support/canned-responses"
+            className="admin-btn min-h-11"
+          >
+            <MessageSquareText size={14} />
+            الردود الجاهزة
+          </Link>
+          <Link
+            href="/admin/support/agent-profile"
+            className="admin-btn min-h-11"
+          >
+            <UserRound size={14} />
+            ملفي الشخصي وحِملي
+          </Link>
+        </div>
       </header>
 
       {/* ── Stat cards ────────────────────────────────────────────────────── */}
@@ -241,13 +250,14 @@ export default function SupportConsole({
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="ابحث بالعنوان أو رقم التذكرة…"
-              className="w-full rounded-lg border border-[#e2e1d7] py-2 pr-9 pl-3 text-[13px] outline-none focus:border-[#d9b473]"
+              className="admin-input admin-input-icon"
+              aria-label="ابحث بالعنوان أو رقم التذكرة"
             />
           </div>
           <select
             value={status}
             onChange={(event) => setStatus(event.target.value as TicketStatus | 'all')}
-            className="rounded-lg border border-[#e2e1d7] bg-white px-3 py-2 text-[13px] text-[#5c6c71] outline-none"
+            className="admin-input admin-input-auto"
           >
             <option value="all">كل الحالات</option>
             {statusOrder.map((value) => (
@@ -257,7 +267,7 @@ export default function SupportConsole({
           <select
             value={priority}
             onChange={(event) => setPriority(event.target.value as TicketPriority | 'all')}
-            className="rounded-lg border border-[#e2e1d7] bg-white px-3 py-2 text-[13px] text-[#5c6c71] outline-none"
+            className="admin-input admin-input-auto"
           >
             <option value="all">كل الأولويات</option>
             {priorityOrder.map((value) => (
@@ -268,7 +278,7 @@ export default function SupportConsole({
             value={assignee}
             onChange={(event) => setAssignee(event.target.value)}
             aria-label="تصفية حسب الموظف المسند إليه"
-            className="rounded-lg border border-[#e2e1d7] bg-white px-3 py-2 text-[13px] text-[#5c6c71] outline-none"
+            className="admin-input admin-input-auto"
           >
             <option value="all">كل الموظفين</option>
             <option value="unassigned">غير مسندة</option>
@@ -280,7 +290,7 @@ export default function SupportConsole({
           </select>
           <a
             href="/api/admin/support/export"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#e2e1d7] bg-white px-3 py-2 text-[13px] font-medium text-[#5c6c71] transition hover:bg-slate-50"
+            className="admin-btn min-h-11"
           >
             <Download size={14} />
             تصدير CSV
@@ -298,7 +308,7 @@ export default function SupportConsole({
             <div className="flex-1" />
             <select
               name="operation"
-              className="rounded-lg border border-[#e2e1d7] bg-white px-2.5 py-1.5 text-[13px] text-[#5c6c71] outline-none"
+              className="admin-input admin-input-auto"
               defaultValue="close"
             >
               <option value="close">إغلاق</option>
@@ -308,7 +318,7 @@ export default function SupportConsole({
             <button
               type="submit"
               disabled={pending || selected.size === 0}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0c1c21] px-3 py-1.5 text-[13px] font-semibold text-white transition hover:bg-[#16333a] disabled:opacity-50"
+              className="admin-btn admin-btn-solid min-h-11"
             >
               {pending && <Loader2 size={13} className="animate-spin" />}
               تنفيذ على المحددة

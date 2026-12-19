@@ -11,18 +11,23 @@ import {
   addMessage,
   assignTicket,
   claimTicket,
+  createCannedResponse,
+  deleteCannedResponse,
   escalateTicket,
   getTicket,
   listCannedResponses,
   markFirstResponse,
   recordEvent,
   unassignTicket,
+  updateCannedResponse,
   updateTicketPriority,
   updateTicketStatus,
+  type CannedMutationOutcome,
   type EscalationTarget,
   type TicketPriority,
   type TicketStatus,
 } from '@/lib/support/store'
+import { validateCannedInput } from '@/lib/support/canned-rules'
 
 /**
  * Admin support-console server actions.
@@ -371,6 +376,109 @@ export async function deleteMessageAction(
     await auditAdminAction(session, 'support.message_deleted', 'support_ticket', ticketId, { messageId })
     revalidatePath(`/admin/support/${ticketId}`)
     return { ok: true, message: 'حُذفت الرسالة' }
+  } catch (error) {
+    return toState(actionError(error))
+  }
+}
+
+/* ── Canned responses (saved replies) CRUD ─────────────────────────────────
+ * Agents previously could only pick from whatever rows the migration seeded —
+ * there was no way to add a reply for a recurring question. These three
+ * actions back the manager at /admin/support/canned-responses. Validation runs
+ * twice: here (authoritative) and in the client form (instant feedback).
+ */
+
+export type CannedActionState = { ok: boolean; message: string; savedId?: string } | null
+
+function cannedOutcomeMessage(outcome: CannedMutationOutcome, success: string): { ok: boolean; message: string } {
+  if (outcome.ok) return { ok: true, message: success }
+  switch (outcome.reason) {
+    case 'not_found':
+      return { ok: false, message: 'الرد الجاهز غير موجود' }
+    case 'duplicate':
+      return { ok: false, message: 'يوجد رد جاهز بالعنوان نفسه' }
+    case 'migration_required':
+      return { ok: false, message: 'جدول الردود الجاهزة غير مُنشأ بعد. شغّل ترحيل الدعم الفني أولًا.' }
+    default:
+      return { ok: false, message: 'تعذر حفظ الرد الجاهز' }
+  }
+}
+
+export async function createCannedResponseAction(
+  _prev: CannedActionState,
+  formData: FormData,
+): Promise<CannedActionState> {
+  try {
+    const { session } = await requireAdminAction('support:canned_manage')
+    const parsed = validateCannedInput({
+      label: formData.get('label'),
+      body: formData.get('body'),
+      category: formData.get('category'),
+    })
+    if (!parsed.ok) return { ok: false, message: parsed.error }
+
+    const outcome = await createCannedResponse(parsed.value)
+    const result = cannedOutcomeMessage(outcome, 'أُضيف الرد الجاهز')
+    if (!outcome.ok) return result
+
+    await auditAdminAction(session, 'support.canned_created', 'support_canned_response', outcome.id, {
+      label: parsed.value.label,
+    })
+    revalidatePath('/admin/support/canned-responses')
+    revalidatePath('/admin/support')
+    return { ...result, savedId: outcome.id }
+  } catch (error) {
+    return toState(actionError(error))
+  }
+}
+
+export async function updateCannedResponseAction(
+  _prev: CannedActionState,
+  formData: FormData,
+): Promise<CannedActionState> {
+  try {
+    const { session } = await requireAdminAction('support:canned_manage')
+    const id = String(formData.get('id') ?? '')
+    if (!id) return { ok: false, message: 'بيانات غير صالحة' }
+    const parsed = validateCannedInput({
+      label: formData.get('label'),
+      body: formData.get('body'),
+      category: formData.get('category'),
+    })
+    if (!parsed.ok) return { ok: false, message: parsed.error }
+
+    const outcome = await updateCannedResponse(id, parsed.value)
+    const result = cannedOutcomeMessage(outcome, 'حُفظ التعديل')
+    if (!outcome.ok) return result
+
+    await auditAdminAction(session, 'support.canned_updated', 'support_canned_response', id, {
+      label: parsed.value.label,
+    })
+    revalidatePath('/admin/support/canned-responses')
+    revalidatePath('/admin/support')
+    return result
+  } catch (error) {
+    return toState(actionError(error))
+  }
+}
+
+export async function deleteCannedResponseAction(
+  _prev: CannedActionState,
+  formData: FormData,
+): Promise<CannedActionState> {
+  try {
+    const { session } = await requireAdminAction('support:canned_manage')
+    const id = String(formData.get('id') ?? '')
+    if (!id) return { ok: false, message: 'بيانات غير صالحة' }
+
+    const outcome = await deleteCannedResponse(id)
+    const result = cannedOutcomeMessage(outcome, 'حُذف الرد الجاهز')
+    if (!outcome.ok) return result
+
+    await auditAdminAction(session, 'support.canned_deleted', 'support_canned_response', id, {})
+    revalidatePath('/admin/support/canned-responses')
+    revalidatePath('/admin/support')
+    return result
   } catch (error) {
     return toState(actionError(error))
   }

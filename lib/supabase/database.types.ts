@@ -198,6 +198,80 @@ export type Database = {
         terms_accepted_at?: string | null
         submitted_at: string
       }>>
+      inspector_contracts: Table<{
+        id: string
+        contract_number: string
+        inspector_user_id: string | null
+        application_id: string | null
+        inspector_name: string
+        national_id: string
+        phone: string
+        email: string
+        city: string
+        contract_type: 'service' | 'employment' | 'trial'
+        start_date: string
+        end_date: string | null
+        fee_model: 'per_inspection' | 'percentage' | 'monthly' | 'fixed'
+        fee_amount: number
+        fee_percent: number | null
+        cities: string[]
+        scope: string
+        clauses: Json
+        notes: string
+        status: 'draft' | 'sent' | 'signed' | 'active' | 'terminated' | 'cancelled'
+        signed_at: string | null
+        signed_by_name: string
+        created_by: string | null
+        created_at: string
+        updated_at: string
+      }, {
+        contract_number?: string
+        inspector_user_id?: string | null
+        application_id?: string | null
+        inspector_name: string
+        national_id?: string
+        phone?: string
+        email?: string
+        city?: string
+        contract_type?: 'service' | 'employment' | 'trial'
+        start_date: string
+        end_date?: string | null
+        fee_model?: 'per_inspection' | 'percentage' | 'monthly' | 'fixed'
+        fee_amount?: number
+        fee_percent?: number | null
+        cities?: string[]
+        scope?: string
+        clauses?: Json
+        notes?: string
+        status?: 'draft' | 'sent' | 'signed' | 'active' | 'terminated' | 'cancelled'
+        signed_at?: string | null
+        signed_by_name?: string
+        created_by?: string | null
+      }, Partial<{
+        contract_number: string
+        inspector_user_id: string | null
+        application_id: string | null
+        inspector_name: string
+        national_id: string
+        phone: string
+        email: string
+        city: string
+        contract_type: 'service' | 'employment' | 'trial'
+        start_date: string
+        end_date: string | null
+        fee_model: 'per_inspection' | 'percentage' | 'monthly' | 'fixed'
+        fee_amount: number
+        fee_percent: number | null
+        cities: string[]
+        scope: string
+        clauses: Json
+        notes: string
+        status: 'draft' | 'sent' | 'signed' | 'active' | 'terminated' | 'cancelled'
+        signed_at: string | null
+        signed_by_name: string
+        created_by: string | null
+        updated_at: string
+      }>>
       inspections: Table<
         InspectionRow,
         Partial<InspectionRow> & Pick<InspectionRow, 'id' | 'customer_id' | 'vehicle' | 'city' | 'district' | 'address' | 'services' | 'scheduled_at'>,

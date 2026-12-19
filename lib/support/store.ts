@@ -678,3 +678,70 @@ export async function claimTicket(ticketId: string, adminId: string): Promise<st
   }
   return typeof data === 'string' ? data : 'unavailable'
 }
+
+/* ── Canned responses: CRUD for the support console manager ─────────────── */
+
+export type CannedMutationOutcome =
+  | { ok: true; id: string }
+  | { ok: false; reason: 'not_found' | 'duplicate' | 'migration_required' | 'failed'; message?: string }
+
+export async function createCannedResponse(input: {
+  label: string
+  body: string
+  category: string | null
+}): Promise<CannedMutationOutcome> {
+  const { data, error } = await getSupabaseAdmin()
+    .from('support_canned_responses')
+    .insert({ label: input.label, body: input.body, category: input.category })
+    .select('id')
+    .single()
+  if (error) {
+    if (isMissingRelationError(error)) return { ok: false, reason: 'migration_required' }
+    if (error.code === '23505') return { ok: false, reason: 'duplicate' }
+    console.error('canned_create_failed', error.message)
+    return { ok: false, reason: 'failed', message: error.message }
+  }
+  return { ok: true, id: String((data as { id?: string }).id ?? '') }
+}
+
+export async function updateCannedResponse(
+  id: string,
+  input: { label: string; body: string; category: string | null },
+): Promise<CannedMutationOutcome> {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+    return { ok: false, reason: 'not_found' }
+  }
+  const { data, error } = await getSupabaseAdmin()
+    .from('support_canned_responses')
+    .update({ label: input.label, body: input.body, category: input.category })
+    .eq('id', id)
+    .select('id')
+    .maybeSingle()
+  if (error) {
+    if (isMissingRelationError(error)) return { ok: false, reason: 'migration_required' }
+    if (error.code === '23505') return { ok: false, reason: 'duplicate' }
+    console.error('canned_update_failed', error.message)
+    return { ok: false, reason: 'failed', message: error.message }
+  }
+  if (!data) return { ok: false, reason: 'not_found' }
+  return { ok: true, id }
+}
+
+export async function deleteCannedResponse(id: string): Promise<CannedMutationOutcome> {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+    return { ok: false, reason: 'not_found' }
+  }
+  const { data, error } = await getSupabaseAdmin()
+    .from('support_canned_responses')
+    .delete()
+    .eq('id', id)
+    .select('id')
+    .maybeSingle()
+  if (error) {
+    if (isMissingRelationError(error)) return { ok: false, reason: 'migration_required' }
+    console.error('canned_delete_failed', error.message)
+    return { ok: false, reason: 'failed', message: error.message }
+  }
+  if (!data) return { ok: false, reason: 'not_found' }
+  return { ok: true, id }
+}

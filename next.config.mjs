@@ -24,6 +24,7 @@ const nextConfig = {
   // are read from disk at runtime, so trace them into the inspection routes.
   outputFileTracingIncludes: {
     '/api/inspections/**': ['./assets/fonts/**'],
+    '/api/admin/recruitment/**': ['./assets/fonts/**'],
   },
 
   // Enable React strict mode for better development experience

@@ -10,6 +10,7 @@ import {
   CircleHelp,
   ClipboardCheck,
   Clock3,
+  FileSignature,
   FileText,
   MapPin,
   Navigation,
@@ -30,6 +31,8 @@ import {
 } from '@/lib/inspection-store'
 import { formatArabicDate, formatArabicNumber, statusOf } from '@/lib/inspection-status'
 import { getUserById } from '@/lib/user-store'
+import { getLatestContractForInspector } from '@/lib/admin/recruitment'
+import { contractStatusLabels, feeSummary } from '@/lib/admin/recruitment-rules'
 import { splitBookingNotes } from '@/types/booking'
 // Relative until this file is committed: the build refuses `@/` imports git does not track.
 import FilterList from '../../../components/ui/filter-list'
@@ -67,9 +70,10 @@ export default async function InspectorDashboardPage() {
     listAssignedInspectionsForInspector(session.sub),
     listCompletedInspectionsForInspector(session.sub),
   ])
-  const [notifications, unreadNotifications] = await Promise.all([
+  const [notifications, unreadNotifications, contract] = await Promise.all([
     listNotifications(session.sub),
     countUnreadNotifications(session.sub),
+    getLatestContractForInspector(session.sub).catch(() => null),
   ])
   const now = new Date().getTime()
   const newRequests = requests.filter((request) => !request.myOffer)
@@ -79,6 +83,12 @@ export default async function InspectorDashboardPage() {
   const sumPrices = (rows: typeof paidWork) => rows.reduce((total, row) => total + row.price, 0)
   const thisMonth = paidWork.filter((row) => row.day.slice(0, 7) === riyadhDay(now).slice(0, 7))
   const waitingOffers = requests.filter((request) => request.myOffer)
+  // Offer performance: accepted offers are those already assigned or completed
+  // (an offer only becomes assigned after the customer accepts it).
+  const acceptedOffers = assigned.length + completed.length
+  const submittedOffers = waitingOffers.length + acceptedOffers
+  const acceptanceRate = submittedOffers > 0 ? Math.round((acceptedOffers / submittedOffers) * 100) : 0
+  const averageAcceptedPrice = paidWork.length > 0 ? Math.round(sumPrices(paidWork) / paidWork.length) : 0
   // Shared formatters so prices and dates read identically across the product.
   const currency = { format: (value: number) => formatArabicNumber(value) }
   const dateFormat = { format: (value: Date | number | string) => formatArabicDate(value instanceof Date ? value.getTime() : value) }
@@ -198,6 +208,24 @@ export default async function InspectorDashboardPage() {
                 <a href="#requests" className="inspector-details-link">استعراض الطلبات <ArrowLeft size={15} /></a>
               </aside>
             </div>
+
+            {contract && (
+              <section id="contract" className="inspector-panel inspector-contract-panel">
+                <div className="inspector-section-heading">
+                  <div>
+                    <span className="inspector-section-kicker"><FileSignature size={14} /> التوظيف</span>
+                    <h2>عقدي مع المنصة</h2>
+                  </div>
+                  <span className="inspector-section-count">{contractStatusLabels[contract.status]}</span>
+                </div>
+                <div className="inspector-contract-summary">
+                  <div><small>رقم العقد</small><strong dir="ltr">{contract.contractNumber}</strong></div>
+                  <div><small>الأتعاب</small><strong>{feeSummary(contract.feeModel, contract.feeAmount, contract.feePercent)}</strong></div>
+                  <div><small>المدة</small><strong>{contract.endDate ? `حتى ${contract.endDate}` : 'غير محددة المدة'}</strong></div>
+                  <Link href="/inspector/contract" className="inspector-details-link">عرض العقد كاملًا <ArrowLeft size={15} /></Link>
+                </div>
+              </section>
+            )}
 
             <section id="requests" className="inspector-requests-section">
               <div className="inspector-requests-heading">
@@ -319,6 +347,34 @@ export default async function InspectorDashboardPage() {
                 </dl>
               )}
               <p className="inspector-money-note">هذي أسعار عروضك المقبولة، مو رصيد محوّل لك.</p>
+            </section>
+
+            <section id="performance" className="inspector-panel inspector-performance" aria-labelledby="performance-title">
+              <div className="inspector-section-heading">
+                <div><span className="inspector-section-kicker"><BadgeCheck size={14} /> مؤشرات الأداء</span><h2 id="performance-title">أداء العروض</h2></div>
+              </div>
+              <div className="inspector-performance-grid">
+                <div>
+                  <small>عروض مقدَّمة</small>
+                  <strong>{formatArabicNumber(submittedOffers)}</strong>
+                  <span>خلال الفترة الحالية</span>
+                </div>
+                <div>
+                  <small>عروض مقبولة</small>
+                  <strong>{formatArabicNumber(acceptedOffers)}</strong>
+                  <span>اختارها العملاء</span>
+                </div>
+                <div>
+                  <small>نسبة القبول</small>
+                  <strong>{formatArabicNumber(acceptanceRate)}%</strong>
+                  <span>من إجمالي عروضك</span>
+                </div>
+                <div>
+                  <small>متوسط قيمة الفحص</small>
+                  <strong>{averageAcceptedPrice > 0 ? <Price amount={averageAcceptedPrice} /> : '—'}</strong>
+                  <span>من العروض المقبولة</span>
+                </div>
+              </div>
             </section>
 
             <section id="notifications" className="inspector-panel inspector-money" aria-labelledby="notifications-title">

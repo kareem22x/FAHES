@@ -21,55 +21,57 @@
 --     لا ينجو منه. يعمل ضمن `pnpm build`.
 --
 --  ℹ️  التشغيل في محرر SQL يلفّ الملف في معاملة واحدة. إن أردت تشغيله على مراحل،
---      كل قسم يبدأ بسطر `--  NN/20 — <اسم الملف>` وهو مستقل وقابل للتشغيل وحده
+--      كل قسم يبدأ بسطر `--  NN/21 — <اسم الملف>` وهو مستقل وقابل للتشغيل وحده
 --      بالترتيب.
 --
---  المحتويات (20 ترحيلًا، بالترتيب):
---   01/20  20261001000001_core_schema.sql
+--  المحتويات (21 ترحيلًا، بالترتيب):
+--   01/21  20261001000001_core_schema.sql
 --         المخطط الأساسي: المستخدمون، الطلبات، الفحوصات، التقارير، الوسائط، سجل التدقيق
---   02/20  20261001000002_core_rpc_functions.sql
+--   02/21  20261001000002_core_rpc_functions.sql
 --         دوال RPC الأساسية: إنشاء الطلب، قبول العرض، رفع التقرير
---   03/20  20261001000003_clerk_identity.sql
+--   03/21  20261001000003_clerk_identity.sql
 --         ربط الهوية بـ Clerk + التحقق من الهوية الوطنية
---   04/20  20261001000004_inspector_applications.sql
+--   04/21  20261001000004_inspector_applications.sql
 --         جدول طلبات التقديم كفاحص
---   05/20  20261001000005_inspection_terms.sql
+--   05/21  20261001000005_inspection_terms.sql
 --         شروط الفحص
---   06/20  20261001000006_admin_audit_logs_view.sql
+--   06/21  20261001000006_admin_audit_logs_view.sql
 --         عرض سجل التدقيق للقراءة فقط
---   07/20  20261001000007_inspector_device_lock.sql
+--   07/21  20261001000007_inspector_device_lock.sql
 --         قفل الجهاز للفاحص + منع تعديل سجل التدقيق
---   08/20  20261001000008_field_tables.sql
+--   08/21  20261001000008_field_tables.sql
 --         جداول الميدان: الإجراءات، المواقع، الملاحظات
---   09/20  20261001000009_field_functions.sql
+--   09/21  20261001000009_field_functions.sql
 --         دوال الميدان
---   10/20  20261001000010_rls_deny_by_default.sql
+--   10/21  20261001000010_rls_deny_by_default.sql
 --         RLS: الرفض افتراضيًا
---   11/20  20261001000011_owner_inspector_view.sql
+--   11/21  20261001000011_owner_inspector_view.sql
 --         وضع عرض الفاحص للمالك
---   12/20  20261001000012_region_coverage_and_offers.sql
+--   12/21  20261001000012_region_coverage_and_offers.sql
 --         تغطية المناطق والعروض
---   13/20  20261003180000_fahes_admin_40_modules.sql
+--   13/21  20261003180000_fahes_admin_40_modules.sql
 --         وحدات لوحة الإدارة الأربعون
---   14/20  20261004000000_national_id_verification.sql
+--   14/21  20261004000000_national_id_verification.sql
 --         التحقق من رقم الهوية الوطنية
---   15/20  20261005000000_support_suite_and_phone_gate.sql
+--   15/21  20261005000000_support_suite_and_phone_gate.sql
 --         حزمة الدعم الفني + بوابة الجوال
---   16/20  20261006000000_phone_otp_gate.sql
+--   16/21  20261006000000_phone_otp_gate.sql
 --         بوابة رمز التحقق (OTP) للجوال
---   17/20  20261006000001_inspector_intake_fields.sql
+--   17/21  20261006000001_inspector_intake_fields.sql
 --         حقول طلب الفاحص الجديدة (الاسم الثلاثي، الهوية، الجوال، العمر، الخبرة، الشهادات)
---   18/20  20261007000000_moyasar_payments.sql
+--   18/21  20261007000000_moyasar_payments.sql
 --         الدفع الإلكتروني (Moyasar) + تسوية الدفع
---   19/20  20261022000000_live_dispatch.sql
+--   19/21  20261022000000_live_dispatch.sql
 --         البث المباشر: فاحصون بموقع PostGIS + طلبات فورية + قبول ذرّي
---   20/20  20261218000000_public_inspector_applications.sql
---         
+--   20/21  20261218000000_public_inspector_applications.sql
+--         التقديم العام كفاحص بالبريد والجوال (بلا حساب) + قرارات الاعتماد
+--   21/21  20261219000000_inspector_contracts.sql
+--         التوظيف وعقود الفاحصين: إنشاء العقد وترقيمه وتتبّع حالته وطباعته
 --
 -- ==============================================================================
 
 -- ==============================================================================
---  01/20 — 20261001000001_core_schema.sql
+--  01/21 — 20261001000001_core_schema.sql
 --  المخطط الأساسي: المستخدمون، الطلبات، الفحوصات، التقارير، الوسائط، سجل التدقيق
 -- ==============================================================================
 
@@ -284,7 +286,7 @@ set public = false,
 
 
 -- ==============================================================================
---  02/20 — 20261001000002_core_rpc_functions.sql
+--  02/21 — 20261001000002_core_rpc_functions.sql
 --  دوال RPC الأساسية: إنشاء الطلب، قبول العرض، رفع التقرير
 -- ==============================================================================
 
@@ -698,7 +700,7 @@ $$;
 
 
 -- ==============================================================================
---  03/20 — 20261001000003_clerk_identity.sql
+--  03/21 — 20261001000003_clerk_identity.sql
 --  ربط الهوية بـ Clerk + التحقق من الهوية الوطنية
 -- ==============================================================================
 
@@ -822,7 +824,7 @@ $$;
 
 
 -- ==============================================================================
---  04/20 — 20261001000004_inspector_applications.sql
+--  04/21 — 20261001000004_inspector_applications.sql
 --  جدول طلبات التقديم كفاحص
 -- ==============================================================================
 
@@ -925,7 +927,7 @@ $$;
 
 
 -- ==============================================================================
---  05/20 — 20261001000005_inspection_terms.sql
+--  05/21 — 20261001000005_inspection_terms.sql
 --  شروط الفحص
 -- ==============================================================================
 
@@ -991,7 +993,7 @@ where id = 'inspection-media';
 
 
 -- ==============================================================================
---  06/20 — 20261001000006_admin_audit_logs_view.sql
+--  06/21 — 20261001000006_admin_audit_logs_view.sql
 --  عرض سجل التدقيق للقراءة فقط
 -- ==============================================================================
 
@@ -1035,7 +1037,7 @@ grant select on public.admin_audit_logs to service_role;
 
 
 -- ==============================================================================
---  07/20 — 20261001000007_inspector_device_lock.sql
+--  07/21 — 20261001000007_inspector_device_lock.sql
 --  قفل الجهاز للفاحص + منع تعديل سجل التدقيق
 -- ==============================================================================
 
@@ -1255,7 +1257,7 @@ create trigger audit_events_no_mutation
 
 
 -- ==============================================================================
---  08/20 — 20261001000008_field_tables.sql
+--  08/21 — 20261001000008_field_tables.sql
 --  جداول الميدان: الإجراءات، المواقع، الملاحظات
 -- ==============================================================================
 
@@ -1631,7 +1633,7 @@ $$;
 
 
 -- ==============================================================================
---  09/20 — 20261001000009_field_functions.sql
+--  09/21 — 20261001000009_field_functions.sql
 --  دوال الميدان
 -- ==============================================================================
 
@@ -1951,7 +1953,7 @@ $$;
 
 
 -- ==============================================================================
---  10/20 — 20261001000010_rls_deny_by_default.sql
+--  10/21 — 20261001000010_rls_deny_by_default.sql
 --  RLS: الرفض افتراضيًا
 -- ==============================================================================
 
@@ -1998,7 +2000,7 @@ $$;
 
 
 -- ==============================================================================
---  11/20 — 20261001000011_owner_inspector_view.sql
+--  11/21 — 20261001000011_owner_inspector_view.sql
 --  وضع عرض الفاحص للمالك
 -- ==============================================================================
 
@@ -2089,7 +2091,7 @@ update public.user_profiles
 
 
 -- ==============================================================================
---  12/20 — 20261001000012_region_coverage_and_offers.sql
+--  12/21 — 20261001000012_region_coverage_and_offers.sql
 --  تغطية المناطق والعروض
 -- ==============================================================================
 
@@ -2463,7 +2465,7 @@ $$;
 
 
 -- ==============================================================================
---  13/20 — 20261003180000_fahes_admin_40_modules.sql
+--  13/21 — 20261003180000_fahes_admin_40_modules.sql
 --  وحدات لوحة الإدارة الأربعون
 -- ==============================================================================
 
@@ -2994,7 +2996,7 @@ $$;
 
 
 -- ==============================================================================
---  14/20 — 20261004000000_national_id_verification.sql
+--  14/21 — 20261004000000_national_id_verification.sql
 --  التحقق من رقم الهوية الوطنية
 -- ==============================================================================
 
@@ -3027,7 +3029,7 @@ create unique index if not exists user_profiles_national_id_idx
 
 
 -- ==============================================================================
---  15/20 — 20261005000000_support_suite_and_phone_gate.sql
+--  15/21 — 20261005000000_support_suite_and_phone_gate.sql
 --  حزمة الدعم الفني + بوابة الجوال
 -- ==============================================================================
 
@@ -3459,7 +3461,7 @@ on conflict (id) do nothing;
 
 
 -- ==============================================================================
---  16/20 — 20261006000000_phone_otp_gate.sql
+--  16/21 — 20261006000000_phone_otp_gate.sql
 --  بوابة رمز التحقق (OTP) للجوال
 -- ==============================================================================
 
@@ -3626,7 +3628,7 @@ $$;
 
 
 -- ==============================================================================
---  17/20 — 20261006000001_inspector_intake_fields.sql
+--  17/21 — 20261006000001_inspector_intake_fields.sql
 --  حقول طلب الفاحص الجديدة (الاسم الثلاثي، الهوية، الجوال، العمر، الخبرة، الشهادات)
 -- ==============================================================================
 
@@ -3801,7 +3803,7 @@ $$;
 
 
 -- ==============================================================================
---  18/20 — 20261007000000_moyasar_payments.sql
+--  18/21 — 20261007000000_moyasar_payments.sql
 --  الدفع الإلكتروني (Moyasar) + تسوية الدفع
 -- ==============================================================================
 
@@ -4074,7 +4076,7 @@ $$;
 
 
 -- ==============================================================================
---  19/20 — 20261022000000_live_dispatch.sql
+--  19/21 — 20261022000000_live_dispatch.sql
 --  البث المباشر: فاحصون بموقع PostGIS + طلبات فورية + قبول ذرّي
 -- ==============================================================================
 
@@ -4553,8 +4555,8 @@ $$;
 
 
 -- ==============================================================================
---  20/20 — 20261218000000_public_inspector_applications.sql
---  
+--  20/21 — 20261218000000_public_inspector_applications.sql
+--  التقديم العام كفاحص بالبريد والجوال (بلا حساب) + قرارات الاعتماد
 -- ==============================================================================
 
 -- ============================================================================
@@ -4859,6 +4861,100 @@ begin
   end if;
 end;
 $$;
+
+
+-- ==============================================================================
+--  21/21 — 20261219000000_inspector_contracts.sql
+--  التوظيف وعقود الفاحصين: إنشاء العقد وترقيمه وتتبّع حالته وطباعته
+-- ==============================================================================
+
+-- ============================================================================
+-- 21 — التوظيف وعقود الفاحصين (inspector_contracts)
+-- ----------------------------------------------------------------------------
+-- يمنح مالك المنصة (والمدير المصرّح) دورة توظيف كاملة: إنشاء عقد لفاحص من
+-- طلب تقديم أو من قائمة الفاحصين أو يدويًّا، حفظه، إرساله، تسجيل توقيعه،
+-- تفعيله، ثم إنهاؤه أو إلغاؤه — مع ترقيم تلقائي وطباعة/PDF وسجل تدقيق.
+--
+-- لا يحمل الجدول أي سياسة RLS: الوصول كله عبر الخادم بمفتاح الخدمة
+-- (service_role) بعد `requireAdminPage()`، والقراءة/الكتابة المباشرة من
+-- المتصفح ممنوعة (revoke + force row level security) — كبقية جداول اللوحة.
+--
+-- الترحيل idempotent — يُعاد تشغيله بلا أثر.
+-- ============================================================================
+
+create sequence if not exists public.inspector_contract_seq;
+
+create table if not exists public.inspector_contracts (
+  id                 uuid primary key default gen_random_uuid(),
+  contract_number    text not null unique default (
+    'CTR-' || to_char(now(), 'YYYY') || '-' ||
+    lpad(nextval('public.inspector_contract_seq')::text, 4, '0')
+  ),
+  inspector_user_id  uuid references public.user_profiles(id) on delete set null,
+  application_id     uuid,
+  inspector_name     text not null check (char_length(btrim(inspector_name)) between 2 and 120),
+  national_id        text not null default '',
+  phone              text not null default '',
+  email              text not null default '',
+  city               text not null default '',
+  contract_type      text not null default 'service'
+                     check (contract_type in ('service', 'employment', 'trial')),
+  start_date         date not null,
+  end_date           date,
+  fee_model          text not null default 'per_inspection'
+                     check (fee_model in ('per_inspection', 'percentage', 'monthly', 'fixed')),
+  fee_amount         numeric(12, 2) not null default 0 check (fee_amount >= 0),
+  fee_percent        numeric(5, 2)
+                     check (fee_percent is null or (fee_percent >= 0 and fee_percent <= 100)),
+  cities             text[] not null default '{}',
+  scope              text not null default '',
+  clauses            jsonb not null default '[]'::jsonb,
+  notes              text not null default '',
+  status             text not null default 'draft'
+                     check (status in ('draft', 'sent', 'signed', 'active', 'terminated', 'cancelled')),
+  signed_at          timestamptz,
+  signed_by_name     text not null default '',
+  created_by         uuid references public.user_profiles(id) on delete set null,
+  created_at         timestamptz not null default now(),
+  updated_at         timestamptz not null default now(),
+  constraint inspector_contracts_dates_check
+    check (end_date is null or end_date >= start_date)
+);
+
+create index if not exists inspector_contracts_status_idx
+  on public.inspector_contracts (status, created_at desc);
+
+create index if not exists inspector_contracts_inspector_idx
+  on public.inspector_contracts (inspector_user_id);
+
+create index if not exists inspector_contracts_application_idx
+  on public.inspector_contracts (application_id);
+
+-- ربط اختياري بطلب التقديم إن كان جدول الطلبات موجودًا (الترحيل 20 قد لا يكون
+-- مُطبَّقًا بعد؛ لا نُفشل هذا الترحيل بسببه).
+do $$
+begin
+  if to_regclass('public.inspector_applications') is not null
+     and not exists (
+       select 1 from pg_constraint
+       where conrelid = 'public.inspector_contracts'::regclass
+         and conname = 'inspector_contracts_application_fk'
+     ) then
+    alter table public.inspector_contracts
+      add constraint inspector_contracts_application_fk
+      foreign key (application_id) references public.inspector_applications(id) on delete set null;
+  end if;
+end;
+$$;
+
+-- RLS: رفض افتراضيًا — الخادم وحده يقرأ ويكتب بمفتاح الخدمة.
+alter table public.inspector_contracts enable row level security;
+alter table public.inspector_contracts force row level security;
+revoke all on public.inspector_contracts from public, anon, authenticated;
+grant all on public.inspector_contracts to service_role;
+
+revoke all on sequence public.inspector_contract_seq from public, anon, authenticated;
+grant usage, select on sequence public.inspector_contract_seq to service_role;
 
 -- ==============================================================================
 --  التحقق بعد التشغيل — آخر استعلام هو ما يعرضه محرر SQL

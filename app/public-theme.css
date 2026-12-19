@@ -612,3 +612,47 @@
    on Windows machines with animation effects off — and on every RDP session —
    the OS reports `reduce`, and a barrier here would silently switch off every
    hover transition, reveal and entrance animation on the public site. */
+
+/* ══════════════════════════════════════════════════════════════════════════
+   All-devices pass: public header, footer and shared controls
+   --------------------------------------------------------------------------
+   At 320px the header (brand + locale switch + sign-in text + menu button)
+   was wider than the viewport, so the account area slid off the left edge.
+   Below 640px the mobile panel already carries the account links and the
+   sign-in button, so the header keeps: brand · locale switch · avatar chip
+   (signed in) · menu button. Footer links and the locale switch were 38px and
+   36px tall; both now meet the 44px touch floor.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.gv-footer-in a { min-height: 44px; }
+
+.locale-switch { min-height: 40px; min-width: 40px; }
+.gv-header .site-login {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding-inline: 4px;
+}
+.gv-header .account-trigger { min-height: 44px; }
+
+@media (max-width: 1100px) {
+  .locale-switch { min-height: 44px; min-width: 44px; }
+}
+
+@media (max-width: 640px) {
+  .gv-header-in { gap: 6px; }
+  .gv-header-end { gap: 6px; }
+  .gv-header .gv-header-end .site-login { display: none; }
+  .gv-header .gv-header-end .account-trigger { min-width: 44px; padding: .2rem; justify-content: center; }
+  .gv-header .gv-header-end .account-trigger .account-trigger-text,
+  .gv-header .gv-header-end .account-trigger .account-chevron { display: none; }
+  .gv-header-end .account-menu { min-width: 0; }
+}
+
+@media (max-width: 380px) {
+  .gv-wrap { width: calc(100% - 24px); }
+  .gv-brand { gap: 8px; }
+  .gv-brand-mark { width: 34px; height: 34px; }
+  .gv-brand b { font-size: 18px; }
+  .gv-header-end .locale-switch { padding: 0 8px; }
+}

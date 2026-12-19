@@ -1165,3 +1165,243 @@
   .admin-root .admin-table th,
   .admin-root .admin-table td { padding-inline: 10px; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Shared admin inputs + recruitment / contracts
+   --------------------------------------------------------------------------
+   `.admin-input` gives every console form control (contracts form, filters)
+   one height, radius and focus ring so option/button dimensions stay uniform
+   across phone, tablet and desktop. The contract document is a print-ready
+   article; `@media print` hides the console chrome and prints the contract
+   alone on A4.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.admin-root .admin-input {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid var(--admin-line);
+  border-radius: 9px;
+  background: var(--admin-surface);
+  padding: 8px 12px;
+  color: var(--admin-ink);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.6;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.admin-root .admin-input::placeholder { color: var(--admin-faint); }
+.admin-root .admin-input:focus {
+  outline: none;
+  border-color: var(--admin-brass);
+  box-shadow: 0 0 0 3px rgb(168 118 58 / 14%);
+}
+.admin-root textarea.admin-input { min-height: 44px; }
+.admin-root .admin-input-auto { width: auto; flex: 0 1 auto; }
+.admin-root .admin-input-icon { padding-right: 36px; }
+@media (max-width: 1100px) {
+  .admin-root .admin-input { min-height: 44px; font-size: 14px; }
+}
+
+/* ── Contract document ── */
+.contract-doc {
+  color: var(--admin-ink, #0c1c21);
+  font-size: 13px;
+  line-height: 1.9;
+  padding: clamp(4px, 1vw, 10px);
+  overflow-wrap: anywhere;
+}
+.contract-doc-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 2px solid var(--admin-ink, #0c1c21);
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+}
+.contract-doc-brand { display: flex; align-items: center; gap: 10px; }
+.contract-doc-mark {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--admin-ink, #0c1c21);
+  color: var(--admin-paper, #f8f7f2);
+  font-size: 14px;
+  font-weight: 800;
+}
+.contract-doc-brand strong { display: block; font-size: 16px; font-weight: 800; }
+.contract-doc-brand small { display: block; color: var(--admin-muted, #5c6c71); font-size: 12px; }
+.contract-doc-meta { text-align: end; }
+.contract-doc-meta small { display: block; margin-top: 2px; color: var(--admin-muted, #5c6c71); font-size: 11.5px; }
+.contract-doc-number { display: block; font-size: 14px; font-weight: 800; letter-spacing: .02em; }
+.contract-doc-title h1 { margin: 0; font-size: clamp(19px, 3vw, 23px); font-weight: 800; letter-spacing: -.01em; }
+.contract-doc-title p { margin: 6px 0 0; color: var(--admin-muted, #5c6c71); font-size: 13px; line-height: 1.9; }
+
+.contract-doc-parties { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+.contract-doc-parties > div { border: 1px solid var(--admin-line, #e2e1d7); border-radius: 12px; background: var(--admin-bg, #f8f7f2); padding: 13px 14px; }
+.contract-doc-parties h2 { margin: 0 0 8px; color: var(--admin-brass-deep, #8a5e2b); font-size: 12.5px; font-weight: 700; }
+.contract-doc-parties dl { display: flex; flex-direction: column; gap: 6px; margin: 0; }
+.contract-doc-parties dl > div { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.contract-doc-parties dt { flex: 0 0 auto; color: var(--admin-muted, #5c6c71); font-size: 12px; }
+.contract-doc-parties dd { margin: 0; min-width: 0; text-align: end; font-size: 13px; font-weight: 600; }
+
+.contract-doc-terms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.contract-doc-terms > div { border: 1px solid var(--admin-line, #e2e1d7); border-radius: 12px; background: var(--admin-surface, #fff); padding: 11px 13px; }
+.contract-doc-terms span { display: block; color: var(--admin-muted, #5c6c71); font-size: 11.5px; }
+.contract-doc-terms strong { display: block; margin-top: 2px; font-size: 13px; font-weight: 700; }
+
+.contract-doc-scope, .contract-doc-clauses { margin-top: 20px; }
+.contract-doc-scope h2, .contract-doc-clauses h2 { margin: 0 0 10px; font-size: 14px; font-weight: 800; }
+.contract-doc-scope p { margin: 0; color: var(--admin-ink-soft, #16333a); line-height: 1.95; }
+.contract-doc-clauses ol { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.contract-doc-clauses li { break-inside: avoid; }
+.contract-doc-clauses h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 3px; font-size: 13.5px; font-weight: 700; }
+.contract-doc-clauses h3 span {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--admin-accent-light, #f6efe3);
+  color: var(--admin-brass-deep, #8a5e2b);
+  font-size: 12px;
+  font-weight: 800;
+}
+.contract-doc-clauses p { margin: 0; color: var(--admin-muted, #5c6c71); font-size: 13px; line-height: 1.95; }
+
+.contract-doc-signatures { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 24px; break-inside: avoid; }
+.contract-doc-signatures > div { border: 1px solid var(--admin-line, #e2e1d7); border-radius: 12px; background: var(--admin-surface, #fff); padding: 13px 14px; }
+.contract-doc-signatures h2 { margin: 0 0 8px; font-size: 12.5px; font-weight: 700; }
+.contract-doc-sign-line { display: flex; align-items: center; gap: 8px; min-height: 34px; font-size: 12.5px; }
+.contract-doc-sign-line > span { flex: 0 0 auto; width: 46px; color: var(--admin-muted, #5c6c71); }
+.contract-doc-sign-line > i { flex: 1; height: 18px; border-bottom: 1px solid var(--admin-ink, #0c1c21); }
+.contract-doc-sign-line > b { font-weight: 600; }
+.contract-doc-signed { display: inline-flex; align-items: center; gap: 5px; color: var(--admin-ok, #146b4a); }
+
+.contract-doc-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 14px;
+  margin-top: 20px;
+  border-top: 1px solid var(--admin-line, #e2e1d7);
+  padding-top: 10px;
+  color: var(--admin-muted, #5c6c71);
+  font-size: 11.5px;
+}
+
+@media (max-width: 680px) {
+  .contract-doc-parties,
+  .contract-doc-terms,
+  .contract-doc-signatures { grid-template-columns: 1fr; }
+  .contract-doc-parties dl > div { flex-wrap: wrap; }
+}
+
+/* ── Print: the contract only, on A4 ── */
+@media print {
+  @page { size: A4; margin: 14mm; }
+  html, body { background: #fff !important; }
+  .admin-root { background: #fff !important; }
+  .admin-root .admin-sidebar,
+  .admin-root .admin-topbar,
+  .admin-root .admin-mobile-nav,
+  .admin-root .admin-more-sheet,
+  .admin-root .admin-more-backdrop,
+  .no-print { display: none !important; }
+  .admin-root .admin-layout { display: block !important; min-height: 0 !important; padding: 0 !important; }
+  .admin-root .admin-workspace { display: block !important; }
+  .admin-root .admin-content { width: auto !important; max-width: none !important; margin: 0 !important; padding: 0 !important; }
+  .admin-root .admin-panel { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; padding: 0 !important; overflow: visible !important; }
+  .contract-doc { padding: 0 !important; font-size: 11.5pt; }
+  .contract-doc-clauses li, .contract-doc-signatures { break-inside: avoid; }
+}
+
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Legibility floor — no console text below 12px
+   --------------------------------------------------------------------------
+   The console carried ~60 rules at 10–11.5px (sidebar captions, badges, table
+   headers, KPI footnotes). On a laptop at 1366×768 and on tablets those
+   become unreadable, and they broke the 12px minimum used by the rest of the
+   product. One grouped rule raises every one of them to 12px at every width;
+   spacing was already sized for 11.5px, so the 0.5–2px growth fits.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.admin-root .admin-logo small,
+.admin-root .admin-nav-section,
+.admin-root .admin-nav-count,
+.admin-root .admin-side-stats span,
+.admin-root .admin-sidebar-help > strong,
+.admin-root .admin-sidebar-help > a,
+.admin-root .admin-sidebar-user strong,
+.admin-root .admin-sidebar-user small,
+.admin-root .admin-sidebar-user > button,
+.admin-root .admin-topbar-date,
+.admin-root .admin-status-pill,
+.admin-root .admin-cmd-trigger,
+.admin-root .admin-cmd-trigger kbd,
+.admin-root .admin-page-kicker,
+.admin-root .admin-page-badge,
+.admin-root .ov-head-btn,
+.admin-root .admin-section-count,
+.admin-root .admin-stat-label,
+.admin-root .admin-stat-card > small,
+.admin-root .ov-kpi-foot > small,
+.admin-root .admin-mini-stat > span,
+.admin-root .admin-table th,
+.admin-root .admin-table-sub,
+.admin-root .admin-table-count,
+.admin-root .admin-btn-sm,
+.admin-root .admin-filter-pill,
+.admin-root .admin-code,
+.admin-root .admin-badge,
+.admin-root .admin-footer,
+.admin-root .ov-stuck-head p,
+.admin-root .ui-filter-tabs button,
+.admin-root .ui-filter-tabs span,
+.admin-root .ui-filter-search input,
+.admin-root .admin-stuck-row small,
+.admin-root .admin-stuck-next,
+.admin-root .admin-stuck-row em,
+.admin-root .ov-panel-head .admin-section-count,
+.admin-root .ov-sum,
+.admin-root .ov-filter-input,
+.admin-root .ov-bars .ov-bar-val,
+.admin-root .ov-bars .ov-bar-lbl,
+.admin-root .admin-event-row > span:nth-child(2),
+.admin-root .admin-event-row > time,
+.admin-root .ov-lead-row,
+.admin-root .ov-rank,
+.admin-root .ov-lead-who b,
+.admin-root .ov-lead-who small,
+.admin-root .ov-lead-num,
+.admin-root .ov-city-top,
+.admin-root .ov-goal-top,
+.admin-root .ov-goal-top b small,
+.admin-root .ov-goal-note,
+.admin-root .ov-sub,
+.admin-root .ov-svc > div,
+.admin-root .ov-svc span,
+.admin-root .ov-foot,
+.admin-root .admin-mobile-nav a,
+.admin-root .admin-mobile-nav button,
+.admin-root .trend-x-label,
+.contract-doc-meta small,
+.contract-doc-terms span,
+.contract-doc-foot {
+  font-size: 12px;
+}
+
+/* Inline links inside console footnotes are tap targets too (44px tall). */
+.admin-root .admin-footnote a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
